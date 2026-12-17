@@ -108,6 +108,12 @@ vraća i na drugom računaru.
   dobavljača otvara mejl (Outlook/Gmail) sa popunjenom porukom ili kopira tekst.
 - **Istorija:** svaka poslata narudžbina, status „čeka isporuku / stiglo”,
   „🔁 Ponovi” vraća iste stavke u listu.
+- **📋 Popis:** artikal ima *minimum na stanju*; u popisu se upiše koliko je
+  ostalo, a aplikacija u listu stavi *minimum − stanje − ono što je na putu*.
+- **📦 Prijem robe:** u istoriji se čekira šta je stiglo; ono što fali ostaje
+  „na putu” (🚚, „🟡 Fali”), a „↪ Ostatak u listu” ga ponovo naručuje.
+- **⏰ Podsetnik:** za artikle naručene bar dvaput aplikacija računa prosečan
+  razmak i, kad prođe, nudi ih gore („Verovatno uskoro treba”).
 - ⚙️ uvod i potpis mejla.
 
 ## Postavljanje na besplatan GitHub Pages

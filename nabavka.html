@@ -209,6 +209,39 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .chip.in .cn { border: 0; background: transparent; padding: 0 4px; display: inline-flex; gap: 6px; align-items: center; min-width: 0; font-weight: 600; }
 .chip.in .badge { background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 1px 8px; font-size: 13px; font-weight: 800; min-width: 26px; text-align: center; }
 .pend { font-size: 13px; cursor: help; }
+/* popis (stock count) */
+.popis { width: 100%; border-collapse: collapse; font-size: 14px; }
+.popis th { text-align: center; font-size: 11px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 8px 4px; }
+.popis th:first-child { text-align: left; }
+.popis td { padding: 6px 4px; border-top: 1px solid var(--border); vertical-align: middle; }
+.popis td.c { text-align: center; }
+.popis tr.dev td { font-weight: 700; color: var(--text2); background: var(--primary-light); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; padding: 7px 10px; }
+.popis .sub { display: block; font-size: 11px; color: var(--text3); }
+.pi { width: 64px; text-align: center; font-weight: 700; padding: 7px 4px; border: 1px solid var(--border); background: var(--surface2); border-radius: 10px; outline: none; -moz-appearance: textfield; }
+.pi::-webkit-outer-spin-button, .pi::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pi:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.pi.min { font-weight: 500; color: var(--text2); }
+.need { font-weight: 800; font-size: 16px; color: var(--text3); min-width: 40px; display: inline-block; }
+.need.go { color: var(--accent2); }
+.need.ok { color: var(--success); font-size: 14px; }
+.popis-bar { position: sticky; bottom: 12px; z-index: 15; margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  padding: 12px 14px; background: var(--surface2); border: 1px solid var(--accent2); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.popis-bar .grow b { color: var(--accent2); font-size: 18px; }
+.popis-on { background: var(--accent2) !important; border-color: var(--accent2) !important; color: #fff !important; }
+/* reminders */
+.due-card { padding: 12px 14px; margin-bottom: 14px; border-color: rgba(217,119,6,.35); }
+.due-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.due-head h3 { font-size: 16px; flex: 1; }
+.due-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border); }
+.due-row .why { font-size: 12px; color: var(--text3); }
+.due { font-size: 13px; cursor: help; }
+.sup-tab .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); display: inline-block; }
+/* receiving */
+.rc-in { width: 58px; text-align: center; font-weight: 700; padding: 5px 4px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; }
+.rc-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.rc-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--success); }
+.rc-row.short td { color: var(--warning); }
+.st.partial { background: var(--warning-light); color: var(--warning); }
 .pulse { animation: flash .6s; }
 .chip.editing { border-style: dashed; border-color: var(--accent2); }
 .chip.add { color: var(--primary); border-style: dashed; background: transparent; font-weight: 600; }
@@ -323,6 +356,8 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
   main.cat { padding-bottom: 80px; }
   .cat-bar { margin: -12px -12px 6px; padding: 10px 12px 4px; }
   .search-wrap .kbd { display: none; }
+  .pi { width: 52px; }
+  .popis th.hide-m, .popis td.hide-m { display: none; }
   .toast-wrap { bottom: 86px; }
   .brand .sub { display: none; }
 }
@@ -392,7 +427,8 @@ let data = emptyData();
 let PENDING = {};       // itemId -> { sentAt, qty } for orders still waiting for delivery
 let collapsed = lsGet('nabavka-collapsed') || {};
 let pulseId = null;
-let state = { view: 'katalog', sup: null, edit: false, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
+let DUE = {};           // itemId -> { every, since, qty } for items that are usually re-ordered about now
+let state = { view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
 
 function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {} }; }
 function normalize(d) {
@@ -468,13 +504,42 @@ function agoText(ts) {
   const d = daysSince(ts);
   return d <= 0 ? 'danas' : d === 1 ? 'juče' : `pre ${d} dana`;
 }
+// What is still on its way: ordered quantity minus what has arrived (`got`),
+// over every order that is not closed yet.
 function pendingMap() {
   const m = {};
-  list('orders').filter(o => o.status === 'sent').forEach(o => Object.entries(o.items || {}).forEach(([id, x]) => {
-    if (!m[id] || m[id].sentAt < o.sentAt) m[id] = { sentAt: o.sentAt, qty: x.qty, unit: x.unit };
+  list('orders').filter(o => o.status !== 'received').forEach(o => Object.entries(o.items || {}).forEach(([id, x]) => {
+    const left = (Number(x.qty) || 0) - (Number(x.got) || 0);
+    if (left <= 0) return;
+    const e = m[id] || { sentAt: 0, qty: 0, unit: x.unit };
+    e.qty += left;
+    e.sentAt = Math.max(e.sentAt, o.sentAt);
+    m[id] = e;
   }));
   return m;
 }
+// Items ordered at least twice: average gap between orders. When that much
+// time has passed since the last order (2 days early), suggest it again.
+function dueMap() {
+  const hist = {};
+  list('orders').forEach(o => Object.entries(o.items || {}).forEach(([id, x]) => {
+    (hist[id] = hist[id] || []).push({ t: o.sentAt, qty: Number(x.qty) || 1 });
+  }));
+  const m = {};
+  Object.entries(hist).forEach(([id, arr]) => {
+    const it = data.items[id];
+    if (!it || arr.length < 2) return;
+    arr.sort((a, b) => a.t - b.t);
+    const every = (arr[arr.length - 1].t - arr[0].t) / (arr.length - 1) / 86400000;
+    if (every < 3) return;
+    const since = daysSince(arr[arr.length - 1].t);
+    if (since < every - 2) return;
+    if ((it.snooze || 0) > Date.now() || cartQty(id) > 0 || PENDING[id]) return;
+    m[id] = { every: Math.round(every), since, qty: Math.max(1, Math.round(arr.reduce((n, a) => n + a.qty, 0) / arr.length)) };
+  });
+  return m;
+}
+function dueTitle(d) { return `Obično se naručuje na ~${d.every} dana; poslednji put pre ${d.since} dana (prosečno ${d.qty})`; }
 function pendTitle(p) { return `Naručeno ${fmtDate(p.sentAt, false)} (${agoText(p.sentAt)}), ${p.qty} ${p.unit || 'kom'} — još nije stiglo`; }
 function highlight(text, q) {
   const t = String(text || '');
@@ -521,6 +586,7 @@ function save(updates, silent) {
 function setView(v) { state.view = v; render(); window.scrollTo(0, 0); }
 function render() {
   PENDING = pendingMap();
+  DUE = dueMap();
   const searchFocused = document.activeElement && document.activeElement.id === 'search';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
   document.getElementById('banner').innerHTML = bannerHtml();
@@ -580,9 +646,31 @@ function catalogHtml() {
   if (state.search.trim()) return `<div class="cat-bar">${search}</div>` + searchResultsHtml(state.search.trim());
   const tabs = sups.map(s => {
     const n = cartCountFor(s.id);
-    return `<button class="sup-tab ${s.id === state.sup ? 'active' : ''}" id="tab-${s.id}" onclick="pickSup('${s.id}')">${esc(s.name)}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</button>`;
+    const due = Object.keys(DUE).some(id => { const p = itemPath(id); return p && p.supId === s.id; });
+    return `<button class="sup-tab ${s.id === state.sup ? 'active' : ''}" id="tab-${s.id}" onclick="pickSup('${s.id}')">${esc(s.name)}${due ? `<span class="dot" title="Ima artikala koje je vreme naručiti"></span>` : ''}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</button>`;
   }).join('') + `<button class="sup-tab add" onclick="openSupplierModal()">＋ Dobavljač</button>`;
-  return `<div class="cat-bar">${search}<div class="sup-tabs" id="sup-tabs">${tabs}</div></div>` + supplierHtml(data.suppliers[state.sup], state.sup);
+  if (state.popis && state.popis !== state.sup) state.popis = null;
+  return `<div class="cat-bar">${search}<div class="sup-tabs" id="sup-tabs">${tabs}</div></div>` +
+    (state.popis || state.edit ? '' : dueHtml()) + supplierHtml(data.suppliers[state.sup], state.sup);
+}
+function dueHtml() {
+  const ids = Object.keys(DUE).filter(id => itemPath(id)).sort((a, b) => (DUE[b].since - DUE[b].every) - (DUE[a].since - DUE[a].every));
+  if (!ids.length) return '';
+  const shown = state.dueAll ? ids : ids.slice(0, 4);
+  return `<section class="card due-card">
+    <div class="due-head"><h3>⏰ Verovatno uskoro treba</h3>
+      <button class="btn btn-sm" onclick="addAllDue()">＋ Dodaj sve (${ids.length})</button></div>
+    ${shown.map(id => {
+      const d = DUE[id], p = itemPath(id);
+      return `<div class="due-row">
+        <div class="grow"><b>${esc(p.it.name)}</b> <span class="small muted">${esc(p.sup.name)} › ${esc(p.dev.name)}</span>
+          <div class="why">obično na ~${d.every} dana · poslednji put pre ${d.since} dana</div></div>
+        <button class="btn btn-sm btn-primary" onclick="addDue('${id}')" title="Dodaj ${d.qty} (prosečna količina)">＋ ${d.qty}</button>
+        <button class="icon-btn" onclick="snoozeDue('${id}')" title="Ne podsećaj 7 dana">✕</button>
+      </div>`;
+    }).join('')}
+    ${ids.length > shown.length ? `<button class="linkish" onclick="state.dueAll=true;render()">Prikaži još ${ids.length - shown.length}</button>` : ''}
+  </section>`;
 }
 function supplierHtml(s, supId) {
   const devs = devicesOf(supId);
@@ -597,6 +685,7 @@ function supplierHtml(s, supId) {
   const allCollapsed = devs.length && devs.every(d => collapsed[d.id]);
   const devHtml = devs.map(d => deviceHtml(d)).join('') || `<div class="card empty"><div class="big">🔬</div><h3>Nema aparata</h3><p>Dodajte aparat (npr. INTEGRA 400+, C501, E601) pa u njega artikle.</p>
       <button class="btn btn-primary" style="margin-top:10px" onclick="openDeviceModal('${supId}')">➕ Dodaj aparat</button></div>`;
+  if (state.popis === supId) return popisHtml(s, supId, devs);
   const hint = state.edit
     ? `<p class="hint">✏️ Režim uređivanja: klik na artikal ga menja ili briše; strelice menjaju redosled aparata.</p>`
     : (!cartEntries().length && nItems ? `<p class="hint">👆 Klik na artikal ga stavlja u listu. Posle se količina menja sa − / + na samom artiklu.</p>` : '');
@@ -607,6 +696,7 @@ function supplierHtml(s, supId) {
       </div>
       <div class="row-wrap">
         ${devs.length > 1 ? `<button class="linkish" onclick="collapseAll('${supId}', ${allCollapsed ? 'false' : 'true'})">${allCollapsed ? '⇣ Raširi sve' : '⇡ Skupi sve'}</button>` : ''}
+        ${!state.edit && nItems ? `<button class="btn btn-sm" onclick="startPopis('${supId}')" title="Upišite šta je ostalo na stanju — aplikacija izračuna šta treba naručiti">📋 Popis</button>` : ''}
         <button class="btn btn-sm ${state.edit ? 'edit-on' : ''}" onclick="toggleEdit()">${state.edit ? '✔ Gotovo uređivanje' : '✏️ Uredi katalog'}</button>
         <button class="btn btn-sm" onclick="openSupplierModal('${supId}')">⚙️ Dobavljač</button>
       </div>
@@ -642,7 +732,8 @@ function chipHtml(i) {
   const q = cartQty(i.id);
   const def = Number(i.qty) || 1;
   const pend = PENDING[i.id];
-  const pendHtml = pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span>` : '';
+  const pendHtml = (pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span>` : '') +
+    (DUE[i.id] ? `<span class="due" title="${esc(dueTitle(DUE[i.id]))}">⏰</span>` : '');
   const label = `<span>${esc(i.name)}${i.code ? ` <span class="code">#${esc(i.code)}</span>` : ''}</span>`;
   if (state.edit) return `<button class="chip editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">✏️ ${label}</button>`;
   if (q) return `<span class="chip in" data-item="${i.id}">
@@ -722,7 +813,120 @@ function pickSup(id) {
   const bar = document.querySelector('.cat-bar');
   if (bar && window.scrollY > bar.offsetTop) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function toggleEdit() { state.edit = !state.edit; render(); }
+function toggleEdit() { state.edit = !state.edit; state.popis = null; render(); }
+
+/* ---------- reminders ---------- */
+function addDue(id) {
+  const d = DUE[id];
+  pulseId = id;
+  save({ ['cart/' + id]: { qty: d.qty, at: Date.now() } });
+}
+function addAllDue() {
+  const up = {};
+  Object.keys(DUE).filter(id => itemPath(id)).forEach(id => { up['cart/' + id] = { qty: DUE[id].qty, at: Date.now() }; });
+  const n = Object.keys(up).length;
+  save(up);
+  toast(`⏰ ${n} ${n === 1 ? 'artikal dodat' : 'artikala dodato'} u listu — proverite količine.`, 'ok');
+}
+function snoozeDue(id) {
+  const before = snapshot();
+  save({ [`items/${id}/snooze`]: Date.now() + 7 * 86400000 });
+  undoable(`Podsetnik za „${data.items[id].name}” je sklonjen na 7 dana.`, before);
+}
+
+/* ---------- popis (stock count → order) ---------- */
+function startPopis(supId) {
+  state.popis = supId; state.edit = false; state.search = '';
+  devicesOf(supId).forEach(d => { delete collapsed[d.id]; });
+  render();
+  window.scrollTo({ top: 0 });
+  const first = document.querySelector('.pi.stock');
+  if (first) first.focus();
+}
+function popisHtml(s, supId, devs) {
+  const rows = devs.map(d => {
+    const items = itemsOf(d.id);
+    if (!items.length) return '';
+    return `<tr class="dev"><td colspan="5">${esc(d.name)}</td></tr>` + items.map(i => {
+      const pend = PENDING[i.id];
+      const sub = [
+        i.stockAt ? `prošli popis: ${i.stock} (${fmtDate(i.stockAt, false)})` : '',
+        pend ? `🚚 na putu ${pend.qty}` : ''
+      ].filter(Boolean).join(' · ');
+      return `<tr>
+        <td>${esc(i.name)} <span class="small muted">${esc(i.unit || 'kom')}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</td>
+        <td class="c"><input class="pi min" type="number" min="0" inputmode="numeric" id="pm-${i.id}" value="${i.min ?? ''}" placeholder="—" oninput="popisCalc('${i.id}')" title="Minimum koji treba da imate na stanju"></td>
+        <td class="c"><input class="pi stock" type="number" min="0" inputmode="numeric" id="ps-${i.id}" data-id="${i.id}" placeholder="?" oninput="popisCalc('${i.id}')" onkeydown="popisKey(event)" title="Koliko je sada na stanju"></td>
+        <td class="c hide-m">${pend ? pend.qty : ''}</td>
+        <td class="c"><span class="need" id="pn-${i.id}">—</span></td>
+      </tr>`;
+    }).join('');
+  }).join('');
+  return `<div class="sup-head">
+      <div class="grow">
+        <h2>📋 Popis — ${esc(s.name)}</h2>
+        <div class="sup-meta"><span>Upišite <b>koliko je ostalo na stanju</b>. Ako artikal ima <b>minimum</b>, aplikacija izračuna koliko treba naručiti (minimum − stanje − ono što je već na putu). Enter prelazi na sledeći red.</span></div>
+      </div>
+    </div>
+    <div class="card" style="padding:4px 10px 8px;overflow-x:auto">
+      <table class="popis">
+        <thead><tr><th>Artikal</th><th title="Minimum na stanju">Min</th><th>Stanje</th><th class="hide-m" title="Naručeno, još nije stiglo">Na putu</th><th>Treba</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="popis-bar">
+      <div class="grow">Za naručivanje: <b id="popis-sum">0</b> <span id="popis-sum-l">artikala</span></div>
+      <button class="btn" onclick="state.popis=null;render()">Odustani</button>
+      <button class="btn btn-accent" onclick="applyPopis('${supId}')">✔ Završi popis i ubaci u listu</button>
+    </div>`;
+}
+function popisNeed(id) {
+  const minEl = document.getElementById('pm-' + id), stEl = document.getElementById('ps-' + id);
+  if (!minEl || !stEl || minEl.value === '' || stEl.value === '') return null;
+  const pend = PENDING[id] ? PENDING[id].qty : 0;
+  return Math.max(0, Number(minEl.value) - Number(stEl.value) - pend);
+}
+function popisCalc(id) {
+  const n = popisNeed(id);
+  const el = document.getElementById('pn-' + id);
+  el.className = 'need' + (n === null ? '' : n > 0 ? ' go' : ' ok');
+  el.textContent = n === null ? '—' : n > 0 ? n : '✓';
+  let sum = 0;
+  document.querySelectorAll('.pi.stock').forEach(x => { if ((popisNeed(x.dataset.id) || 0) > 0) sum++; });
+  document.getElementById('popis-sum').textContent = sum;
+  document.getElementById('popis-sum-l').textContent = sum === 1 ? 'artikal' : 'artikala';
+}
+function popisKey(e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const all = [...document.querySelectorAll('.pi.stock')];
+  const next = all[all.indexOf(e.target) + 1];
+  if (next) { next.focus(); next.select(); } else e.target.blur();
+}
+function applyPopis(supId) {
+  const before = snapshot();
+  const up = {};
+  let added = 0, counted = 0;
+  devicesOf(supId).forEach(d => itemsOf(d.id).forEach(i => {
+    const minEl = document.getElementById('pm-' + i.id), stEl = document.getElementById('ps-' + i.id);
+    if (!minEl) return;
+    const min = minEl.value === '' ? null : Math.max(0, Math.round(Number(minEl.value)));
+    if ((i.min ?? null) !== min) up[`items/${i.id}/min`] = min;
+    if (stEl.value !== '') {
+      counted++;
+      up[`items/${i.id}/stock`] = Math.max(0, Number(stEl.value));
+      up[`items/${i.id}/stockAt`] = Date.now();
+      const need = popisNeed(i.id);
+      if (need > 0) { up['cart/' + i.id] = { qty: Math.max(need, cartQty(i.id)), at: Date.now() }; added++; }
+    }
+  }));
+  state.popis = null;
+  save(up);
+  if (window.innerWidth <= 900 && added) toggleCart(true);
+  undoable(counted
+    ? `📋 Popis sačuvan (${counted} art.) — u listu ${added === 1 ? 'ubačen 1 artikal' : `ubačeno ${added} artikala`}.`
+    : 'Minimumi su sačuvani.', before);
+}
 
 /* ---------- suppliers / devices / items ---------- */
 function openSupplierModal(id) {
@@ -846,6 +1050,8 @@ function openItemModal(devId, id) {
         <div style="width:100px"><label class="fl">Jedinica</label><select class="input" id="im-unit">${unitOptions(i.unit)}</select></div>
       </div>
       <div class="small muted" style="margin-top:4px">Količina je koliko se doda u listu jednim klikom.</div>
+      <label class="fl">Minimum na stanju (za 📋 Popis)</label>
+      <input class="input" id="im-min" type="number" min="0" inputmode="numeric" value="${esc(i.min ?? '')}" placeholder="npr. 4 — opciono" style="max-width:200px">
     </div>
     ${id ? '' : `<div id="im-bulk" class="hidden">
       <label class="fl">Više artikala odjednom — svaki u svom redu</label>
@@ -897,11 +1103,13 @@ function saveItem(devId, id, again) {
   save({ ['items/' + iid]: { ...prev, deviceId: devId, name,
     code: document.getElementById('im-code').value.trim(),
     qty: Math.max(1, parseInt(document.getElementById('im-qty').value, 10) || 1),
-    unit: document.getElementById('im-unit').value } });
+    unit: document.getElementById('im-unit').value,
+    min: document.getElementById('im-min').value === '' ? null : Math.max(0, parseInt(document.getElementById('im-min').value, 10) || 0) } });
   if (again) {
     toast(`„${name}” dodat.`, 'ok');
     ['im-name', 'im-code'].forEach(f => { document.getElementById(f).value = ''; });
     document.getElementById('im-qty').value = 1;
+    document.getElementById('im-min').value = '';
     document.getElementById('im-name').focus();
   } else closeModal();
 }
@@ -1126,10 +1334,10 @@ function historyHtml() {
   const supIds = [...new Set(all.map(o => o.supplierId))];
   const supName = id => (data.suppliers[id] && data.suppliers[id].name) || (all.find(o => o.supplierId === id) || {}).supplierName || '?';
   let lastMonth = '';
-  const rows = all.filter(o => (state.histSup === 'all' || o.supplierId === state.histSup) && (state.histStatus === 'all' || o.status === state.histStatus));
+  const rows = all.filter(o => (state.histSup === 'all' || o.supplierId === state.histSup) && (state.histStatus === 'all' || (state.histStatus === 'sent' ? o.status !== 'received' : o.status === state.histStatus)));
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-  const waiting = all.filter(o => o.status === 'sent').length;
+  const waiting = all.filter(o => o.status !== 'received').length;
   const chips = [['all', 'Svi dobavljači'], ...supIds.map(id => [id, supName(id)])]
     .map(([id, l]) => `<button class="fchip ${state.histSup === id ? 'active' : ''}" onclick="state.histSup='${id}';render()">${esc(l)}</button>`).join('');
   const st = [['all', 'Sve'], ['sent', '📤 Čeka isporuku'], ['received', '✅ Stiglo']]
@@ -1156,43 +1364,109 @@ function historyHtml() {
         </div>
         <div class="h-side">
           ${o.status === 'received'
-            ? `<span class="st received">✅ Stiglo</span>`
+            ? `<span class="st received">✅ Stiglo${orderShort(o) ? ' delimično' : ''}</span>`
+            : o.status === 'partial'
+            ? `<span class="st partial">🟡 Fali ${orderShort(o)}</span>
+               <div class="h-age ${age >= 7 ? 'late' : ''}">čeka ${age <= 0 ? 'od danas' : age === 1 ? '1 dan' : age + ' dana'}</div>`
             : `<button class="btn btn-sm" onclick="event.stopPropagation();setOrderStatus('${o.id}','received')" title="Označi da je isporuka stigla">✅ Stiglo?</button>
                <div class="h-age ${age >= 7 ? 'late' : ''}">čeka ${age <= 0 ? 'od danas' : age === 1 ? '1 dan' : age + ' dana'}</div>`}
         </div>
       </div>`;
     }).join('') || `<div class="empty">Nema narudžbina za ovaj filter.</div>`}</div>`;
 }
+// Number of items in an order that did not (fully) arrive.
+function orderShort(o) {
+  if (o.status === 'sent') return 0;
+  return orderItems(o).filter(x => o.status === 'partial' ? (Number(x.got) || 0) < Number(x.qty) : (x.got != null && Number(x.got) < Number(x.qty))).length;
+}
 function openOrder(id) {
   const o = data.orders[id];
   if (!o) return;
   const its = orderItems(o);
+  const open = o.status !== 'received';
   let dev = null;
   const rows = its.map(x => {
     let h = '';
     if (x.device !== dev) { dev = x.device; h += `<tr class="dev"><td colspan="2">${esc(dev)}</td></tr>`; }
-    return h + `<tr><td>${esc(x.name)}${x.code ? ` <span class="small muted">#${esc(x.code)}</span>` : ''}</td><td class="q">${x.qty} ${esc(x.unit || 'kom')}</td></tr>`;
+    const got = Number(x.got) || 0, q = Number(x.qty);
+    const name = `${esc(x.name)}${x.code ? ` <span class="small muted">#${esc(x.code)}</span>` : ''}`;
+    if (open) return h + `<tr class="rc-row">
+        <td><label><input type="checkbox" id="rk-${x.id}" ${got >= q ? 'checked' : ''} onchange="rcCheck('${x.id}', ${q})"> ${name}</label></td>
+        <td class="q"><input class="rc-in" type="number" min="0" inputmode="numeric" id="rg-${x.id}" value="${got || ''}" placeholder="0" oninput="rcInput('${x.id}', ${q})"> / ${q} ${esc(x.unit || 'kom')}</td></tr>`;
+    const short = o.status === 'received' && x.got != null && got < q;
+    return h + `<tr class="${short ? 'rc-row short' : ''}"><td>${name}</td><td class="q">${short ? `stiglo ${got} / ` : ''}${q} ${esc(x.unit || 'kom')}</td></tr>`;
   }).join('');
   const viaL = { gmail: '📤 poslato iz aplikacije', mejl: '📧 iz svog mejla', kopirano: '📋 kopirano' }[o.via] || o.via || '';
+  const missing = its.filter(x => (Number(x.got) || 0) < Number(x.qty)).length;
+  const badge = o.status === 'received' ? '✅ Stiglo ' + fmtDate(o.receivedAt, false) + (o.restReordered ? ' · ostatak ponovo naručen' : '')
+    : o.status === 'partial' ? `🟡 Delimično stiglo — fali ${missing}` : '📤 Čeka isporuku';
   openModal(`🧾 ${esc(o.supplierName)}`, `
     <div class="small muted">
       ${fmtDate(o.sentAt)}${o.sentBy ? ' · ' + esc(o.sentBy) : ''} · ${viaL}${o.email ? `<br>✉️ ${esc(o.email)}` : ''}
     </div>
-    <div style="margin-top:8px"><span class="st ${o.status}">${o.status === 'received' ? '✅ Stiglo ' + fmtDate(o.receivedAt, false) + (o.receivedBy ? ' · ' + esc(o.receivedBy) : '') : '📤 Čeka isporuku'}</span></div>
+    <div style="margin-top:8px"><span class="st ${o.status}">${badge}</span></div>
     ${o.note ? `<p style="margin:10px 0 0"><b>Napomena:</b> ${esc(o.note)}</p>` : ''}
-    <table class="items"><thead><tr><th>Artikal</th><th style="text-align:right">Količina</th></tr></thead><tbody>${rows}</tbody></table>
+    ${open ? `<p class="small" style="margin:12px 0 0"><b>📦 Prijem robe:</b> čekirajte šta je stiglo (ili upišite koliko). Ono što fali ostaje „na putu” 🚚.</p>` : ''}
+    <table class="items"><thead><tr><th>Artikal</th><th style="text-align:right">${open ? 'Stiglo' : 'Količina'}</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="modal-foot">
-      <button class="btn btn-danger" style="margin-right:auto" onclick="deleteOrder('${id}')">🗑</button>
-      <button class="btn" onclick="copyOrder('${id}')">📋 Kopiraj</button>
+      <button class="btn btn-danger" style="margin-right:auto" onclick="deleteOrder('${id}')" title="Obriši iz istorije">🗑</button>
+      <button class="btn" onclick="copyOrder('${id}')" title="Kopiraj tekst">📋</button>
+      <button class="btn" onclick="repeatOrder('${id}')">🔁 Ponovi</button>
       ${o.status === 'received'
         ? `<button class="btn" onclick="setOrderStatus('${id}','sent')">↩ Nije stiglo</button>`
-        : `<button class="btn" onclick="setOrderStatus('${id}','received')">✅ Stiglo</button>`}
-      <button class="btn btn-primary" onclick="repeatOrder('${id}')">🔁 Ponovi</button>
+        : `${o.status === 'partial' ? `<button class="btn" onclick="reorderRest('${id}')" title="Ono što fali stavi u listu, a ovu narudžbinu zatvori">↪ Ostatak u listu</button>` : ''}
+           <button class="btn" onclick="saveReceipt('${id}')">💾 Sačuvaj prijem</button>
+           <button class="btn btn-primary" onclick="setOrderStatus('${id}','received')">✅ Sve stiglo</button>`}
     </div>`, 'wide');
+}
+function rcCheck(id, q) { document.getElementById('rg-' + id).value = document.getElementById('rk-' + id).checked ? q : ''; }
+function rcInput(id, q) { document.getElementById('rk-' + id).checked = Number(document.getElementById('rg-' + id).value) >= q; }
+function saveReceipt(id) {
+  const o = data.orders[id];
+  const before = snapshot();
+  const up = {};
+  let full = 0, any = 0;
+  const its = orderItems(o);
+  its.forEach(x => {
+    const v = document.getElementById('rg-' + x.id).value;
+    const got = v === '' ? 0 : Math.max(0, Math.round(Number(v)));
+    up[`orders/${id}/items/${x.id}/got`] = got;
+    if (got >= Number(x.qty)) full++;
+    if (got > 0) any++;
+  });
+  const status = full === its.length ? 'received' : any ? 'partial' : 'sent';
+  up[`orders/${id}/status`] = status;
+  up[`orders/${id}/receivedAt`] = status === 'received' ? Date.now() : null;
+  save(up);
+  closeModal();
+  undoable(status === 'received' ? `✅ ${o.supplierName}: sve je stiglo.`
+    : status === 'partial' ? `🟡 ${o.supplierName}: stiglo ${full} od ${its.length} — ostatak je i dalje „na putu”.`
+    : 'Ništa nije označeno kao stiglo.', before);
+}
+function reorderRest(id) {
+  const o = data.orders[id];
+  const before = snapshot();
+  const up = { [`orders/${id}/status`]: 'received', [`orders/${id}/receivedAt`]: Date.now(), [`orders/${id}/restReordered`]: true };
+  let n = 0;
+  orderItems(o).forEach(x => {
+    const left = Number(x.qty) - (Number(x.got) || 0);
+    if (left > 0) up[`orders/${id}/items/${x.id}/got`] = Number(x.got) || 0;
+    if (left > 0 && data.items[x.id]) { up['cart/' + x.id] = { qty: cartQty(x.id) + left, at: Date.now() }; n++; }
+  });
+  save(up);
+  closeModal();
+  state.view = 'katalog';
+  state.sup = o.supplierId in data.suppliers ? o.supplierId : state.sup;
+  render();
+  if (window.innerWidth <= 900 && n) toggleCart(true);
+  undoable(`↪ ${n} ${n === 1 ? 'artikal koji fali je' : 'artikala koji fale su'} u listi za ${o.supplierName}.`, before);
 }
 function setOrderStatus(id, status) {
   const before = snapshot();
-  save({ [`orders/${id}/status`]: status, [`orders/${id}/receivedAt`]: status === 'received' ? Date.now() : null, [`orders/${id}/receivedBy`]: null });
+  const up = { [`orders/${id}/status`]: status, [`orders/${id}/receivedAt`]: status === 'received' ? Date.now() : null, [`orders/${id}/receivedBy`]: null, [`orders/${id}/restReordered`]: null };
+  // „Sve stiglo” fills in every quantity; „Nije stiglo” clears them.
+  orderItems(data.orders[id]).forEach(x => { up[`orders/${id}/items/${x.id}/got`] = status === 'received' ? Number(x.qty) : null; });
+  save(up);
   closeModal();
   undoable(status === 'received' ? `✅ ${data.orders[id].supplierName}: isporuka je stigla.` : 'Vraćeno na „čeka isporuku”.', before);
 }
