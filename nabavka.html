@@ -221,6 +221,7 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .pi::-webkit-outer-spin-button, .pi::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .pi:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
 .pi.min { font-weight: 500; color: var(--text2); }
+.pi::placeholder { color: var(--text3); font-weight: 400; opacity: .55; }
 .need { font-weight: 800; font-size: 16px; color: var(--text3); min-width: 40px; display: inline-block; }
 .need.go { color: var(--accent2); }
 .need.ok { color: var(--success); font-size: 14px; }
@@ -696,7 +697,8 @@ function supplierHtml(s, supId) {
       </div>
       <div class="row-wrap">
         ${devs.length > 1 ? `<button class="linkish" onclick="collapseAll('${supId}', ${allCollapsed ? 'false' : 'true'})">${allCollapsed ? '⇣ Raširi sve' : '⇡ Skupi sve'}</button>` : ''}
-        ${!state.edit && nItems ? `<button class="btn btn-sm" onclick="startPopis('${supId}')" title="Upišite šta je ostalo na stanju — aplikacija izračuna šta treba naručiti">📋 Popis</button>` : ''}
+        ${!state.edit && nItems ? `<button class="btn btn-sm" onclick="openPrintModal('${supId}')" title="Odštampaj praznu listu za ručni popis (aparat + magacin)">🖨️</button>
+        <button class="btn btn-sm" onclick="startPopis('${supId}')" title="Upišite šta je ostalo na stanju — aplikacija izračuna šta treba naručiti">📋 Popis</button>` : ''}
         <button class="btn btn-sm ${state.edit ? 'edit-on' : ''}" onclick="toggleEdit()">${state.edit ? '✔ Gotovo uređivanje' : '✏️ Uredi katalog'}</button>
         <button class="btn btn-sm" onclick="openSupplierModal('${supId}')">⚙️ Dobavljač</button>
       </div>
@@ -843,34 +845,40 @@ function startPopis(supId) {
   const first = document.querySelector('.pi.stock');
   if (first) first.focus();
 }
+function fmtNum(x) { return String(Math.round(Number(x) * 10) / 10).replace('.', ','); }
+function packLabel(i) { return i.perBox ? `${i.perBox} test/${i.unit || 'kom'}` : (i.unit || 'kom'); }
 function popisHtml(s, supId, devs) {
   const rows = devs.map(d => {
     const items = itemsOf(d.id);
     if (!items.length) return '';
-    return `<tr class="dev"><td colspan="5">${esc(d.name)}</td></tr>` + items.map(i => {
+    return `<tr class="dev"><td colspan="7">${esc(d.name)}</td></tr>` + items.map(i => {
       const pend = PENDING[i.id];
+      const unit = esc(i.unit || 'kom');
       const sub = [
-        i.stockAt ? `prošli popis: ${i.stock} (${fmtDate(i.stockAt, false)})` : '',
+        i.stockAt ? `prošli popis: ${fmtNum(i.stock)} ${unit} (${fmtDate(i.stockAt, false)})` : '',
         pend ? `🚚 na putu ${pend.qty}` : ''
       ].filter(Boolean).join(' · ');
       return `<tr>
-        <td>${esc(i.name)} <span class="small muted">${esc(i.unit || 'kom')}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</td>
-        <td class="c"><input class="pi min" type="number" min="0" inputmode="numeric" id="pm-${i.id}" value="${i.min ?? ''}" placeholder="—" oninput="popisCalc('${i.id}')" title="Minimum koji treba da imate na stanju"></td>
-        <td class="c"><input class="pi stock" type="number" min="0" inputmode="numeric" id="ps-${i.id}" data-id="${i.id}" placeholder="?" oninput="popisCalc('${i.id}')" onkeydown="popisKey(event)" title="Koliko je sada na stanju"></td>
+        <td>${esc(i.name)} <span class="small muted">${esc(packLabel(i))}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</td>
+        <td class="c"><input class="pi min" type="number" min="0" inputmode="numeric" id="pm-${i.id}" value="${i.min ?? ''}" placeholder="—" oninput="popisCalc('${i.id}')" title="Minimum na stanju (${unit})"></td>
+        <td class="c hide-m"><input class="pi min" type="number" min="1" inputmode="numeric" id="pb-${i.id}" value="${i.perBox || ''}" placeholder="—" oninput="popisCalc('${i.id}')" title="Koliko testova ima u jednom pakovanju (${unit}) — prazno ako se ne broji na testove"></td>
+        <td class="c"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="pa-${i.id}" data-id="${i.id}" placeholder="${i.perBox ? 'test' : unit}" oninput="popisCalc('${i.id}')" onkeydown="popisKey(event)" title="Na aparatu — ${i.perBox ? 'broj preostalih testova' : unit}"></td>
+        <td class="c"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="ps-${i.id}" data-id="${i.id}" placeholder="${unit}" oninput="popisCalc('${i.id}')" onkeydown="popisKey(event)" title="U magacinu (${unit})"></td>
         <td class="c hide-m">${pend ? pend.qty : ''}</td>
-        <td class="c"><span class="need" id="pn-${i.id}">—</span></td>
+        <td class="c"><span class="need" id="pn-${i.id}">—</span><span class="sub" id="ph-${i.id}"></span></td>
       </tr>`;
     }).join('');
   }).join('');
   return `<div class="sup-head">
       <div class="grow">
         <h2>📋 Popis — ${esc(s.name)}</h2>
-        <div class="sup-meta"><span>Upišite <b>koliko je ostalo na stanju</b>. Ako artikal ima <b>minimum</b>, aplikacija izračuna koliko treba naručiti (minimum − stanje − ono što je već na putu). Enter prelazi na sledeći red.</span></div>
+        <div class="sup-meta"><span>Upišite koliko je ostalo <b>na aparatu</b> (u testovima, ako je zadato „test/pak.”) i <b>u magacinu</b> (u pakovanjima). Aplikacija preračuna stanje u pakovanja i izračuna koliko treba: <b>minimum − stanje − na putu</b>. Enter prelazi na sledeće polje.</span></div>
       </div>
+      <div class="row-wrap"><button class="btn btn-sm" onclick="openPrintModal('${supId}')">🖨️ Lista za popis</button></div>
     </div>
     <div class="card" style="padding:4px 10px 8px;overflow-x:auto">
       <table class="popis">
-        <thead><tr><th>Artikal</th><th title="Minimum na stanju">Min</th><th>Stanje</th><th class="hide-m" title="Naručeno, još nije stiglo">Na putu</th><th>Treba</th></tr></thead>
+        <thead><tr><th>Artikal</th><th title="Minimum na stanju (u pakovanjima)">Min</th><th class="hide-m" title="Testova u jednom pakovanju">Test/pak.</th><th>Aparat</th><th>Magacin</th><th class="hide-m" title="Naručeno, još nije stiglo">Na putu</th><th>Treba</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
@@ -880,19 +888,32 @@ function popisHtml(s, supId, devs) {
       <button class="btn btn-accent" onclick="applyPopis('${supId}')">✔ Završi popis i ubaci u listu</button>
     </div>`;
 }
+function popisVal(prefix, id) {
+  const el = document.getElementById(prefix + id);
+  return !el || el.value === '' ? null : Math.max(0, Number(el.value));
+}
+// Stock in packs: store + (tests on the analyzer / tests per pack).
+function popisStock(id) {
+  const a = popisVal('pa-', id), m = popisVal('ps-', id);
+  if (a === null && m === null) return null;
+  const pb = popisVal('pb-', id) || (data.items[id] && Number(data.items[id].perBox)) || 0;
+  return (m || 0) + (a ? (pb ? a / pb : a) : 0);
+}
 function popisNeed(id) {
-  const minEl = document.getElementById('pm-' + id), stEl = document.getElementById('ps-' + id);
-  if (!minEl || !stEl || minEl.value === '' || stEl.value === '') return null;
+  const min = popisVal('pm-', id), stock = popisStock(id);
+  if (min === null || stock === null) return null;
   const pend = PENDING[id] ? PENDING[id].qty : 0;
-  return Math.max(0, Number(minEl.value) - Number(stEl.value) - pend);
+  return Math.max(0, Math.ceil(min - stock - pend - 1e-9));
 }
 function popisCalc(id) {
-  const n = popisNeed(id);
+  const n = popisNeed(id), stock = popisStock(id);
   const el = document.getElementById('pn-' + id);
   el.className = 'need' + (n === null ? '' : n > 0 ? ' go' : ' ok');
   el.textContent = n === null ? '—' : n > 0 ? n : '✓';
+  document.getElementById('ph-' + id).textContent = stock === null ? '' : `ima ${fmtNum(stock)}`;
+  const ids = new Set([...document.querySelectorAll('.pi.stock')].map(x => x.dataset.id));
   let sum = 0;
-  document.querySelectorAll('.pi.stock').forEach(x => { if ((popisNeed(x.dataset.id) || 0) > 0) sum++; });
+  ids.forEach(x => { if ((popisNeed(x) || 0) > 0) sum++; });
   document.getElementById('popis-sum').textContent = sum;
   document.getElementById('popis-sum-l').textContent = sum === 1 ? 'artikal' : 'artikala';
 }
@@ -908,13 +929,18 @@ function applyPopis(supId) {
   const up = {};
   let added = 0, counted = 0;
   devicesOf(supId).forEach(d => itemsOf(d.id).forEach(i => {
-    const minEl = document.getElementById('pm-' + i.id), stEl = document.getElementById('ps-' + i.id);
-    if (!minEl) return;
-    const min = minEl.value === '' ? null : Math.max(0, Math.round(Number(minEl.value)));
-    if ((i.min ?? null) !== min) up[`items/${i.id}/min`] = min;
-    if (stEl.value !== '') {
+    if (!document.getElementById('pm-' + i.id)) return;
+    const min = popisVal('pm-', i.id), pb = popisVal('pb-', i.id);
+    const minR = min === null ? null : Math.round(min);
+    const pbR = pb ? Math.round(pb) : null;
+    if ((i.min ?? null) !== minR) up[`items/${i.id}/min`] = minR;
+    if (document.getElementById('pb-' + i.id) && (i.perBox || null) !== pbR) up[`items/${i.id}/perBox`] = pbR;
+    const stock = popisStock(i.id);
+    if (stock !== null) {
       counted++;
-      up[`items/${i.id}/stock`] = Math.max(0, Number(stEl.value));
+      up[`items/${i.id}/stock`] = Math.round(stock * 100) / 100;
+      up[`items/${i.id}/stockDev`] = popisVal('pa-', i.id);
+      up[`items/${i.id}/stockStore`] = popisVal('ps-', i.id);
       up[`items/${i.id}/stockAt`] = Date.now();
       const need = popisNeed(i.id);
       if (need > 0) { up['cart/' + i.id] = { qty: Math.max(need, cartQty(i.id)), at: Date.now() }; added++; }
@@ -925,7 +951,104 @@ function applyPopis(supId) {
   if (window.innerWidth <= 900 && added) toggleCart(true);
   undoable(counted
     ? `📋 Popis sačuvan (${counted} art.) — u listu ${added === 1 ? 'ubačen 1 artikal' : `ubačeno ${added} artikala`}.`
-    : 'Minimumi su sačuvani.', before);
+    : 'Minimumi i pakovanja su sačuvani.', before);
+}
+
+/* ---------- printed count sheets ---------- */
+function openPrintModal(supId) {
+  const sups = suppliers().filter(s => devicesOf(s.id).some(d => itemsOf(d.id).length));
+  openModal('🖨️ Lista za popis', `
+    <p class="small muted" style="margin:0 0 6px">Prazna lista za ručni popis: za svaki artikal upisujete koliko je ostalo <b>na aparatu (testova)</b> i <b>u magacinu (kutija)</b>. Posle brojeve prepišete u „📋 Popis”.</p>
+    <label class="fl">Dobavljači</label>
+    <div style="display:grid;gap:6px;max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px">
+      <label class="row"><input type="checkbox" id="pr-all" onchange="document.querySelectorAll('.pr-sup').forEach(c => c.checked = this.checked)"> <b>Svi</b></label>
+      ${sups.map(s => `<label class="row"><input type="checkbox" class="pr-sup" value="${s.id}" ${s.id === supId ? 'checked' : ''}> ${esc(s.name)} <span class="small muted">· ${devicesOf(s.id).reduce((n, d) => n + itemsOf(d.id).length, 0)} art.</span></label>`).join('')}
+    </div>
+    <label class="fl">Kolone</label>
+    <div style="display:grid;gap:6px">
+      <label class="row"><input type="checkbox" id="pr-last" checked> Prošli popis (za poređenje)</label>
+      <label class="row"><input type="checkbox" id="pr-min" checked> Minimum</label>
+      <label class="row"><input type="checkbox" id="pr-code"> Šifra artikla</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" onclick="printSelected()">🖨️ Štampaj</button>
+    </div>`);
+}
+function printSelected() {
+  const ids = [...document.querySelectorAll('.pr-sup:checked')].map(c => c.value);
+  if (!ids.length) return toast('Izaberite bar jednog dobavljača.', 'error');
+  const opts = { last: document.getElementById('pr-last').checked, min: document.getElementById('pr-min').checked, code: document.getElementById('pr-code').checked };
+  closeModal();
+  printHtml(countSheetHtml(ids, opts));
+}
+function countSheetHtml(supIds, opts) {
+  const date = fmtDate(Date.now(), false);
+  const pages = supIds.map(sid => {
+    const s = data.suppliers[sid];
+    let n = 0;
+    const body = devicesOf(sid).map(d => {
+      const items = itemsOf(d.id);
+      if (!items.length) return '';
+      const cols = 5 + (opts.min ? 1 : 0) + (opts.last ? 1 : 0);
+      return `<tr class="dev"><td colspan="${cols}">${esc(d.name)}</td></tr>` + items.map(i => `<tr>
+          <td class="n">${++n}</td>
+          <td class="name">${esc(i.name)}${opts.code && i.code ? `<span class="code"> #${esc(i.code)}</span>` : ''}</td>
+          <td class="pack">${esc(packLabel(i))}</td>
+          ${opts.min ? `<td class="c">${i.min ?? ''}</td>` : ''}
+          ${opts.last ? `<td class="c last">${i.stockAt ? fmtNum(i.stock) + `<br><small>${fmtDate(i.stockAt, false)}</small>` : ''}</td>` : ''}
+          <td class="blank">${i.perBox ? '<small>test.</small>' : ''}</td>
+          <td class="blank"></td>
+        </tr>`).join('');
+    }).join('');
+    return `<section class="sheet">
+      <div class="head"><h1>Popis — ${esc(s.name)}</h1><div>Datum: <b>${date}</b></div></div>
+      <div class="sub">Na aparatu: broj preostalih <b>testova</b> (gde piše „test/…”), inače komada. U magacinu: broj <b>pakovanja</b> (kutija, boca…).</div>
+      <table>
+        <thead><tr><th class="n">#</th><th>Artikal</th><th>Pakovanje</th>${opts.min ? '<th>Min</th>' : ''}${opts.last ? '<th>Prošli<br>popis</th>' : ''}<th>Na aparatu<br><small>(testova)</small></th><th>Magacin<br><small>(pakovanja)</small></th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+      <div class="sign"><span>Popisao/la: ______________________</span><span>Potpis: ______________________</span></div>
+    </section>`;
+  }).join('');
+  return `<!DOCTYPE html><html lang="sr"><head><meta charset="UTF-8"><title>Popis ${date}</title><style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; font-size: 10.5pt; }
+    .sheet { page-break-after: always; }
+    .sheet:last-child { page-break-after: auto; }
+    .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #000; padding-bottom: 4px; }
+    h1 { font-size: 17pt; margin: 0; }
+    .sub { font-size: 8.5pt; color: #333; margin: 5px 0 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { display: table-header-group; }
+    th, td { border: 1px solid #000; padding: 5px 6px; vertical-align: middle; }
+    th { background: #e6e6e6; font-size: 9pt; text-align: center; }
+    th small { font-weight: normal; }
+    tr { page-break-inside: avoid; }
+    tr.dev td { background: #d0d0d0; font-weight: bold; text-transform: uppercase; letter-spacing: .04em; font-size: 9.5pt; }
+    td.n { width: 8mm; text-align: center; font-size: 9pt; color: #444; }
+    td.name { font-weight: bold; }
+    td.name .code { font-weight: normal; font-size: 8.5pt; color: #444; }
+    td.pack { font-size: 9pt; white-space: nowrap; width: 26mm; }
+    td.c { text-align: center; width: 12mm; }
+    td.last { font-size: 9pt; color: #333; width: 16mm; }
+    td.last small { font-size: 7pt; }
+    td.blank { width: 25mm; height: 9mm; text-align: right; vertical-align: bottom; }
+    td.blank small { font-size: 7pt; color: #777; }
+    .sign { display: flex; justify-content: space-between; margin-top: 14mm; font-size: 10pt; }
+  </style></head><body>${pages}</body></html>`;
+}
+// Print through a hidden iframe — no popup window to be blocked.
+function printHtml(html) {
+  const old = document.getElementById('print-frame');
+  if (old) old.remove();
+  const f = document.createElement('iframe');
+  f.id = 'print-frame';
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  const doc = f.contentWindow.document;
+  doc.open(); doc.write(html); doc.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 250);
 }
 
 /* ---------- suppliers / devices / items ---------- */
@@ -1050,13 +1173,18 @@ function openItemModal(devId, id) {
         <div style="width:100px"><label class="fl">Jedinica</label><select class="input" id="im-unit">${unitOptions(i.unit)}</select></div>
       </div>
       <div class="small muted" style="margin-top:4px">Količina je koliko se doda u listu jednim klikom.</div>
-      <label class="fl">Minimum na stanju (za 📋 Popis)</label>
-      <input class="input" id="im-min" type="number" min="0" inputmode="numeric" value="${esc(i.min ?? '')}" placeholder="npr. 4 — opciono" style="max-width:200px">
+      <div class="row" style="gap:10px">
+        <div class="grow"><label class="fl">Minimum na stanju (pakovanja)</label>
+          <input class="input" id="im-min" type="number" min="0" inputmode="numeric" value="${esc(i.min ?? '')}" placeholder="npr. 4 — opciono"></div>
+        <div class="grow"><label class="fl">Testova u pakovanju</label>
+          <input class="input" id="im-pb" type="number" min="1" inputmode="numeric" value="${esc(i.perBox || '')}" placeholder="npr. 100 — opciono"></div>
+      </div>
+      <div class="small muted" style="margin-top:4px">„Testova u pakovanju” služi za popis: na aparatu se broje testovi, a aplikacija ih preračuna u pakovanja.</div>
     </div>
     ${id ? '' : `<div id="im-bulk" class="hidden">
       <label class="fl">Više artikala odjednom — svaki u svom redu</label>
       <textarea class="input" id="im-bulk-text" rows="7" placeholder="Kivetice za aparat\nPlave čašice; 12345\nCleaner za aparat 1L; ; 2; boca"></textarea>
-      <div class="small muted" style="margin-top:4px">Format reda: <b>naziv; šifra; količina; jedinica</b> — sve posle naziva je opciono.</div>
+      <div class="small muted" style="margin-top:4px">Format reda: <b>naziv; šifra; količina; jedinica; testova u pakovanju</b> — sve posle naziva je opciono.</div>
     </div>`}
     <div class="modal-foot">
       ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteItem('${id}')">🗑 Obriši</button>` :
@@ -1084,10 +1212,10 @@ function saveItem(devId, id, again) {
     let order = nextOrder(existing), added = 0, skipped = 0;
     const seen = new Set(existing.map(x => norm(x.name)));
     lines.forEach(line => {
-      const [name, code, qty, unit] = line.split(/[;\t]/).map(x => (x || '').trim());
+      const [name, code, qty, unit, perBox] = line.split(/[;\t]/).map(x => (x || '').trim());
       if (!name || seen.has(norm(name))) { skipped++; return; }
       seen.add(norm(name));
-      up['items/' + newId()] = { deviceId: devId, name, code: code || '', qty: Math.max(1, parseInt(qty, 10) || 1), unit: unit || 'kom', order: order++ };
+      up['items/' + newId()] = { deviceId: devId, name, code: code || '', qty: Math.max(1, parseInt(qty, 10) || 1), unit: unit || 'kom', perBox: parseInt(perBox, 10) || null, order: order++ };
       added++;
     });
     if (added) save(up);
@@ -1104,12 +1232,14 @@ function saveItem(devId, id, again) {
     code: document.getElementById('im-code').value.trim(),
     qty: Math.max(1, parseInt(document.getElementById('im-qty').value, 10) || 1),
     unit: document.getElementById('im-unit').value,
-    min: document.getElementById('im-min').value === '' ? null : Math.max(0, parseInt(document.getElementById('im-min').value, 10) || 0) } });
+    min: document.getElementById('im-min').value === '' ? null : Math.max(0, parseInt(document.getElementById('im-min').value, 10) || 0),
+    perBox: Math.max(0, parseInt(document.getElementById('im-pb').value, 10) || 0) || null } });
   if (again) {
     toast(`„${name}” dodat.`, 'ok');
     ['im-name', 'im-code'].forEach(f => { document.getElementById(f).value = ''; });
     document.getElementById('im-qty').value = 1;
     document.getElementById('im-min').value = '';
+    document.getElementById('im-pb').value = '';
     document.getElementById('im-name').focus();
   } else closeModal();
 }
