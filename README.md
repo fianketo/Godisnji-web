@@ -94,23 +94,21 @@ Bez ovog koraka, brisanje radnika i dalje radi normalno (profil i podaci se ukla
 
 Trebovanje potrošnog materijala od dobavljača — naslednik stare React
 aplikacije. Adresa: `https://fianketo.github.io/Godisnji-web/nabavka.html`.
-Prijava je ista kao za OdmorPro, ali ulaze **samo admini**.
+**Radi samo lokalno:** nema prijave ni baze, sve se čuva u browseru na tom
+računaru. Rezervnu kopiju (⚙️ → ⬇️ Preuzmi kopiju) pravite povremeno —
+aplikacija podseti posle 14 dana; sa kopijom (⬆️ Vrati iz kopije) se sve
+vraća i na drugom računaru.
 
 - **Katalog:** dobavljač (ADOC, VICOR…) → aparat (INTEGRA 400+, E601…) →
   artikal (naziv, šifra, podrazumevana količina, jedinica). „✏️ Uredi
   katalog” uključuje menjanje/brisanje; „📋 Više odjednom” dodaje mnogo
   artikala (`naziv; šifra; količina; jedinica`, svaki u svom redu).
 - **Pretraga** kroz sve dobavljače po nazivu ili šifri.
-- **Lista trebovanja** je zajednička za sve admine, grupisana po dobavljaču i
-  aparatu. „✉️ Pošalji” pored dobavljača: otvara mejl na uređaju, šalje
-  direktno preko OdmorPro Gmail skripte ili samo kopira tekst.
+- **Lista trebovanja** grupisana po dobavljaču i aparatu. „✉️ Pošalji” pored
+  dobavljača otvara mejl (Outlook/Gmail) sa popunjenom porukom ili kopira tekst.
 - **Istorija:** svaka poslata narudžbina, status „čeka isporuku / stiglo”,
   „🔁 Ponovi” vraća iste stavke u listu.
-- ⚙️ uvod i potpis mejla, rezervna kopija (JSON).
-
-Podaci su u bazi pod `nabavka` (pravilo: samo admini). Dok nova pravila nisu
-objavljena u Firebase konzoli, aplikacija radi lokalno na uređaju i kasnije
-(„🔄 Proveri bazu”) prebaci podatke u bazu.
+- ⚙️ uvod i potpis mejla.
 
 ## Postavljanje na besplatan GitHub Pages
 
