@@ -110,6 +110,10 @@ vraća i na drugom računaru.
   „🔁 Ponovi” vraća iste stavke u listu.
 - **📋 Popis:** artikal ima *minimum na stanju*; u popisu se upiše koliko je
   ostalo, a aplikacija u listu stavi *minimum − stanje − ono što je na putu*.
+- **🖨️ Lista za popis:** štampana lista po dobavljaču (ili za sve) sa praznim
+  kolonama *Na aparatu (testova)* i *Magacin (pakovanja)*, uz minimum i prošli
+  popis. Artikal može imati *testova u pakovanju*; u popisu se testovi sa
+  aparata preračunaju u pakovanja (npr. 40 testova + 1 kutija = 1,4).
 - **📦 Prijem robe:** u istoriji se čekira šta je stiglo; ono što fali ostaje
   „na putu” (🚚, „🟡 Fali”), a „↪ Ostatak u listu” ga ponovo naručuje.
 - **⏰ Podsetnik:** za artikle naručene bar dvaput aplikacija računa prosečan
