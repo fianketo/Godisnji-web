@@ -157,11 +157,16 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .pad { padding: 16px; }
 
 /* ---------- catalog ---------- */
-.search-wrap { position: relative; margin-bottom: 12px; }
+.cat-bar {
+  position: sticky; top: var(--top-h, 60px); z-index: 20; margin: -16px -16px 6px; padding: 12px 16px 4px;
+  background: linear-gradient(var(--bg) 82%, transparent);
+}
+.search-wrap { position: relative; margin-bottom: 10px; }
+.search-wrap .kbd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--text3); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; pointer-events: none; }
 .search-wrap .input { padding-left: 40px; border-radius: 999px; height: 46px; }
 .search-wrap .s-ico { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); opacity: .6; }
 .search-wrap .s-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
-.sup-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: thin; }
+.sup-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
 .sup-tab {
   flex: none; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 8px 14px;
   font-weight: 700; font-size: 14px; display: inline-flex; gap: 8px; align-items: center; letter-spacing: .02em;
@@ -175,12 +180,22 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .sup-meta a { color: var(--primary); text-decoration: none; }
 .warn-chip { background: var(--warning-light); color: var(--warning); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
 .edit-on { background: var(--accent2-light) !important; border-color: var(--accent2) !important; color: var(--accent2) !important; }
-.dev { padding: 14px 16px; margin-bottom: 12px; }
+.dev { padding: 12px 16px 14px; margin-bottom: 12px; }
 .dev-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.dev-head h3 { font-size: 17px; flex: 1; min-width: 0; }
+.dev-toggle { border: 0; background: transparent; display: flex; align-items: center; gap: 8px; padding: 4px 0; flex: 1; min-width: 0; text-align: left; }
+.dev-toggle h3 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dev-toggle .cnt { font-size: 12px; color: var(--text3); white-space: nowrap; }
+.caret { display: inline-block; color: var(--text3); transition: transform .15s; font-size: 12px; width: 12px; }
+.dev.collapsed .caret { transform: rotate(-90deg); }
+.dev.collapsed .dev-head { margin-bottom: 0; }
+.dev.collapsed .chips { display: none; }
+.in-badge { background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.hint { font-size: 13px; color: var(--text3); margin: -2px 0 12px; }
+.linkish { border: 0; background: transparent; color: var(--primary); font-weight: 600; font-size: 13px; padding: 4px 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  border: 1px solid var(--border); background: var(--surface2); border-radius: 999px; padding: 7px 12px;
+  min-height: 38px;
+  border: 1px solid var(--border); background: var(--surface2); border-radius: 999px; padding: 7px 14px;
   font-size: 14px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; text-align: left;
   transition: transform .1s, border-color .15s, background .15s;
 }
@@ -188,8 +203,13 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .chip:active { transform: scale(.96); }
 .chip .code { font-size: 11px; color: var(--text3); }
 .chip .q { font-size: 12px; color: var(--text3); }
-.chip.in { background: var(--primary-light); border-color: var(--primary); }
-.chip.in .badge { background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 700; }
+.chip.in { background: var(--primary-light); border-color: var(--primary); padding: 0 2px; gap: 0; }
+.chip.in .cs { width: 34px; height: 36px; border: 0; background: transparent; color: var(--primary); font-size: 19px; font-weight: 700; border-radius: 999px; flex: none; }
+.chip.in .cs:hover { background: var(--primary-light); }
+.chip.in .cn { border: 0; background: transparent; padding: 0 4px; display: inline-flex; gap: 6px; align-items: center; min-width: 0; font-weight: 600; }
+.chip.in .badge { background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 1px 8px; font-size: 13px; font-weight: 800; min-width: 26px; text-align: center; }
+.pend { font-size: 13px; cursor: help; }
+.pulse { animation: flash .6s; }
 .chip.editing { border-style: dashed; border-color: var(--accent2); }
 .chip.add { color: var(--primary); border-style: dashed; background: transparent; font-weight: 600; }
 .fab.flash { animation: bump .45s; }
@@ -214,7 +234,7 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 .cart-sup-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--primary-light); }
 .cart-sup-head b { flex: 1; letter-spacing: .02em; }
 .cart-dev { padding: 8px 12px 2px; font-size: 12px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
-.cart-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 12px; }
+.cart-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 12px; border-radius: 10px; }
 .cart-item .nm { flex: 1; min-width: 0; font-size: 14px; }
 .cart-item .nm .code { display: block; font-size: 11px; color: var(--text3); }
 .step { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; flex: none; }
@@ -230,12 +250,18 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
   background: var(--primary); color: var(--on-primary); border: 0; border-radius: 999px; padding: 14px 20px;
   font-weight: 700; box-shadow: var(--shadow-lg); font-size: 15px; gap: 8px; align-items: center;
 }
+.fab.hide { display: none !important; }
 .fab .b { background: var(--accent2); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 13px; }
 
 /* ---------- history ---------- */
 .hist-filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
 .fchip { flex: none; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
 .fchip.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.month { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); padding: 14px 14px 6px; border-bottom: 1px solid var(--border); }
+.month:first-child { padding-top: 10px; }
+.h-age { font-size: 11px; color: var(--text3); text-align: right; margin-top: 3px; }
+.h-age.late { color: var(--warning); font-weight: 700; }
+.h-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
 .h-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
 .h-row:hover { background: var(--primary-light); }
 .h-row:last-child { border-bottom: 0; }
@@ -283,6 +309,9 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
 .toast { background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg); animation: pop .2s; text-align: center; }
 .toast.error { background: var(--danger); color: #fff; }
 .toast.ok { background: var(--success); color: #fff; }
+.toast .ta { margin-left: 12px; border: 0; background: rgba(255,255,255,.18); color: inherit; font-weight: 800; border-radius: 999px; padding: 3px 12px; }
+@media (prefers-color-scheme: dark) { .toast .ta { background: rgba(0,0,0,.12); } }
+.status-pill { cursor: pointer; border: 0; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0,1fr); padding: 12px; }
@@ -292,6 +321,8 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
   .fab { display: inline-flex; }
   .fab.hide { display: none; }
   main.cat { padding-bottom: 80px; }
+  .cat-bar { margin: -12px -12px 6px; padding: 10px 12px 4px; }
+  .search-wrap .kbd { display: none; }
   .toast-wrap { bottom: 86px; }
   .brand .sub { display: none; }
 }
@@ -315,7 +346,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
         <div class="sub">Trebovanje potrošnog materijala</div>
       </div>
     </div>
-    <span id="status-pill" class="status-pill">💾 Na ovom računaru</span>
+    <button id="status-pill" class="status-pill" onclick="openSettings()" title="Podaci su sačuvani u ovom browseru — kliknite za rezervnu kopiju">💾 Na ovom računaru</button>
     <nav class="tabs">
       <button class="tab" data-view="katalog" onclick="setView('katalog')">🗂️ Katalog</button>
       <button class="tab" data-view="istorija" onclick="setView('istorija')">🕘 Istorija</button>
@@ -350,6 +381,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
                         items: { itemId: { name, code, unit, qty, device } } }
      settings       = { intro, signature }
    ================================================================ */
+const MONTHS = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
 const UNITS = ['kom', 'pak', 'kutija', 'boca', 'set', 'kit', 'l', 'ml', 'rolna', 'kesa'];
 const DEFAULT_INTRO = 'Poštovani,\n\nmolimo Vas za isporuku sledećeg materijala:';
 const LS_LOCAL = 'nabavka-local';
@@ -357,6 +389,9 @@ const LS_BACKUP_AT = 'nabavka-backup-at';
 const BACKUP_REMIND_DAYS = 14;
 
 let data = emptyData();
+let PENDING = {};       // itemId -> { sentAt, qty } for orders still waiting for delivery
+let collapsed = lsGet('nabavka-collapsed') || {};
+let pulseId = null;
 let state = { view: 'katalog', sup: null, edit: false, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
 
 function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {} }; }
@@ -402,15 +437,45 @@ function norm(s) {
   return String(s || '').toLowerCase().replace(/[šđčćž]/g, c => m[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 function slugifyName(name) { return norm(name).replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, ''); }
-function toast(msg, type = '') {
+function toast(msg, type = '', action) {
   const el = document.createElement('div');
   el.className = 'toast ' + type;
   el.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'ta';
+    b.textContent = action.label;
+    b.onclick = () => { el.remove(); action.fn(); };
+    el.appendChild(b);
+  }
   const wrap = document.getElementById('toasts');
   wrap.appendChild(el);
   while (wrap.children.length > 2) wrap.firstChild.remove();
-  setTimeout(() => el.remove(), type === 'error' ? 5000 : 2600);
+  setTimeout(() => el.remove(), action ? 7000 : type === 'error' ? 5000 : 2600);
 }
+// Destructive actions run right away and offer „Poništi” instead of asking first.
+function snapshot() { return JSON.stringify(data); }
+function undoable(msg, before) {
+  toast(msg, '', { label: '↩ Poništi', fn: () => {
+    data = normalize(JSON.parse(before));
+    lsSet(LS_LOCAL, data);
+    render();
+    toast('Vraćeno.', 'ok');
+  } });
+}
+function daysSince(ts) { return Math.floor((Date.now() - ts) / 86400000); }
+function agoText(ts) {
+  const d = daysSince(ts);
+  return d <= 0 ? 'danas' : d === 1 ? 'juče' : `pre ${d} dana`;
+}
+function pendingMap() {
+  const m = {};
+  list('orders').filter(o => o.status === 'sent').forEach(o => Object.entries(o.items || {}).forEach(([id, x]) => {
+    if (!m[id] || m[id].sentAt < o.sentAt) m[id] = { sentAt: o.sentAt, qty: x.qty, unit: x.unit };
+  }));
+  return m;
+}
+function pendTitle(p) { return `Naručeno ${fmtDate(p.sentAt, false)} (${agoText(p.sentAt)}), ${p.qty} ${p.unit || 'kom'} — još nije stiglo`; }
 function highlight(text, q) {
   const t = String(text || '');
   if (!q) return esc(t);
@@ -455,12 +520,26 @@ function save(updates, silent) {
 /* ---------- render ---------- */
 function setView(v) { state.view = v; render(); window.scrollTo(0, 0); }
 function render() {
+  PENDING = pendingMap();
+  const searchFocused = document.activeElement && document.activeElement.id === 'search';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
   document.getElementById('banner').innerHTML = bannerHtml();
   const main = document.getElementById('main');
   main.className = state.view === 'katalog' ? 'cat' : '';
   main.innerHTML = state.view === 'istorija' ? historyHtml() : catalogHtml();
   renderCart();
+  if (searchFocused) {
+    const el = document.getElementById('search');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+  if (pulseId) {
+    document.querySelectorAll(`[data-item="${pulseId}"]`).forEach(el => el.classList.add('pulse'));
+    pulseId = null;
+  }
+}
+function measureTop() {
+  const h = document.querySelector('.topbar').offsetHeight;
+  document.documentElement.style.setProperty('--top-h', h + 'px');
 }
 function backupAge() {
   let at = 0;
@@ -483,11 +562,11 @@ function catalogHtml() {
   if (!state.sup && sups.length) state.sup = sups[0].id;
   const search = `<div class="search-wrap">
       <span class="s-ico">🔍</span>
-      <input class="input" id="search" placeholder="Pretraži sve artikle — naziv ili šifra" value="${esc(state.search)}" oninput="onSearch(this.value)" autocomplete="off">
-      ${state.search ? `<button class="icon-btn s-clear" onclick="onSearch('', true)" title="Obriši pretragu">✕</button>` : ''}
+      <input class="input" id="search" placeholder="Pretraži sve artikle — naziv, šifra ili aparat" value="${esc(state.search)}" oninput="onSearch(this.value)" onkeydown="searchKey(event)" autocomplete="off">
+      ${state.search ? `<button class="icon-btn s-clear" onclick="onSearch('', true)" title="Obriši pretragu (Esc)">✕</button>` : `<span class="kbd">/</span>`}
     </div>`;
   if (!sups.length) {
-    return search + `<div class="card empty">
+    return `<div class="cat-bar">${search}</div><div class="card empty">
       <div class="big">📦</div>
       <h3>Katalog je prazan</h3>
       <p>Dodajte dobavljače (npr. ADOC, VICOR…), u njima aparate, a u aparate artikle koje naručujete.</p>
@@ -498,12 +577,12 @@ function catalogHtml() {
       <p class="small muted" style="margin-top:10px">„Prenesi” upisuje dobavljače, aparate i artikle koji se vide na slici stare aplikacije — posle dopunite ostalo.</p>
     </div>`;
   }
-  if (state.search.trim()) return search + searchResultsHtml(state.search.trim());
+  if (state.search.trim()) return `<div class="cat-bar">${search}</div>` + searchResultsHtml(state.search.trim());
   const tabs = sups.map(s => {
     const n = cartCountFor(s.id);
-    return `<button class="sup-tab ${s.id === state.sup ? 'active' : ''}" onclick="pickSup('${s.id}')">${esc(s.name)}${n ? `<span class="n">${n}</span>` : ''}</button>`;
+    return `<button class="sup-tab ${s.id === state.sup ? 'active' : ''}" id="tab-${s.id}" onclick="pickSup('${s.id}')">${esc(s.name)}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</button>`;
   }).join('') + `<button class="sup-tab add" onclick="openSupplierModal()">＋ Dobavljač</button>`;
-  return search + `<div class="sup-tabs" id="sup-tabs">${tabs}</div>` + supplierHtml(data.suppliers[state.sup], state.sup);
+  return `<div class="cat-bar">${search}<div class="sup-tabs" id="sup-tabs">${tabs}</div></div>` + supplierHtml(data.suppliers[state.sup], state.sup);
 }
 function supplierHtml(s, supId) {
   const devs = devicesOf(supId);
@@ -514,20 +593,27 @@ function supplierHtml(s, supId) {
     s.phone ? `<a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>` : '',
     last ? `<span>🕘 Poslednja: ${fmtDate(last.sentAt, false)} <button class="btn btn-sm btn-ghost" style="padding:2px 8px" onclick="repeatOrder('${last.id}')">🔁 Ponovi</button></span>` : ''
   ].filter(Boolean).join('');
-  const devHtml = devs.map(d => deviceHtml(d)).join('') || `<div class="card empty"><div class="big">🔬</div><h3>Nema aparata</h3><p>Dodajte aparat (npr. INTEGRA 400+, C501, E601) pa u njega artikle.</p></div>`;
+  const nItems = devs.reduce((n, d) => n + itemsOf(d.id).length, 0);
+  const allCollapsed = devs.length && devs.every(d => collapsed[d.id]);
+  const devHtml = devs.map(d => deviceHtml(d)).join('') || `<div class="card empty"><div class="big">🔬</div><h3>Nema aparata</h3><p>Dodajte aparat (npr. INTEGRA 400+, C501, E601) pa u njega artikle.</p>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="openDeviceModal('${supId}')">➕ Dodaj aparat</button></div>`;
+  const hint = state.edit
+    ? `<p class="hint">✏️ Režim uređivanja: klik na artikal ga menja ili briše; strelice menjaju redosled aparata.</p>`
+    : (!cartEntries().length && nItems ? `<p class="hint">👆 Klik na artikal ga stavlja u listu. Posle se količina menja sa − / + na samom artiklu.</p>` : '');
   return `<div class="sup-head">
       <div class="grow">
-        <h2>${esc(s.name)}</h2>
+        <h2>${esc(s.name)} <span class="small muted" style="font-family:Inter;font-weight:500">· ${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></h2>
         <div class="sup-meta">${meta}</div>
       </div>
       <div class="row-wrap">
+        ${devs.length > 1 ? `<button class="linkish" onclick="collapseAll('${supId}', ${allCollapsed ? 'false' : 'true'})">${allCollapsed ? '⇣ Raširi sve' : '⇡ Skupi sve'}</button>` : ''}
         <button class="btn btn-sm ${state.edit ? 'edit-on' : ''}" onclick="toggleEdit()">${state.edit ? '✔ Gotovo uređivanje' : '✏️ Uredi katalog'}</button>
         <button class="btn btn-sm" onclick="openSupplierModal('${supId}')">⚙️ Dobavljač</button>
       </div>
     </div>
-    ${state.edit ? `<p class="small muted" style="margin:-4px 0 12px">Režim uređivanja: klik na artikal ga menja ili briše. Strelicama menjate redosled aparata.</p>` : ''}
+    ${hint}
     ${devHtml}
-    <button class="btn" onclick="openDeviceModal('${supId}')">➕ Aparat</button>`;
+    ${devs.length ? `<button class="btn" onclick="openDeviceModal('${supId}')">➕ Aparat</button>` : ''}`;
 }
 function deviceHtml(d) {
   const items = itemsOf(d.id);
@@ -536,11 +622,14 @@ function deviceHtml(d) {
       <button class="icon-btn" title="Pomeri gore" onclick="moveDevice('${d.id}',-1)">↑</button>
       <button class="icon-btn" title="Pomeri dole" onclick="moveDevice('${d.id}',1)">↓</button>
       <button class="icon-btn" title="Preimenuj / obriši" onclick="openDeviceModal('${d.supplierId}','${d.id}')">✏️</button>` : '';
-  const inCart = items.reduce((s, i) => s + (cartQty(i.id) > 0 ? 1 : 0), 0);
-  return `<section class="card dev">
+  const inCart = items.filter(i => cartQty(i.id) > 0).length;
+  const isCol = !!collapsed[d.id] && !state.edit;
+  return `<section class="card dev ${isCol ? 'collapsed' : ''}">
     <div class="dev-head">
-      <h3>${esc(d.name)}</h3>
-      ${inCart ? `<span class="small muted">${inCart} u listi</span>` : ''}
+      <button class="dev-toggle" onclick="toggleDev('${d.id}')" title="${isCol ? 'Raširi' : 'Skupi'}">
+        <span class="caret">▼</span><h3>${esc(d.name)}</h3><span class="cnt">${items.length} art.</span>
+      </button>
+      ${inCart ? `<span class="in-badge">🛒 ${inCart}</span>` : ''}
       ${editBtns}
     </div>
     <div class="chips">
@@ -551,25 +640,43 @@ function deviceHtml(d) {
 }
 function chipHtml(i) {
   const q = cartQty(i.id);
-  const action = state.edit ? `openItemModal('${i.deviceId}','${i.id}')` : `addToCart('${i.id}', this)`;
-  return `<button class="chip ${q ? 'in' : ''} ${state.edit ? 'editing' : ''}" onclick="${action}" title="${state.edit ? 'Uredi artikal' : 'Dodaj u listu'}">
-      ${state.edit ? '✏️ ' : ''}<span>${esc(i.name)}${i.code ? ` <span class="code">#${esc(i.code)}</span>` : ''}</span>
-      ${q ? `<span class="badge">${q}</span>` : `<span class="q">+${esc(i.qty || 1)}</span>`}
+  const def = Number(i.qty) || 1;
+  const pend = PENDING[i.id];
+  const pendHtml = pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span>` : '';
+  const label = `<span>${esc(i.name)}${i.code ? ` <span class="code">#${esc(i.code)}</span>` : ''}</span>`;
+  if (state.edit) return `<button class="chip editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">✏️ ${label}</button>`;
+  if (q) return `<span class="chip in" data-item="${i.id}">
+      <button class="cs" onclick="stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button>
+      <button class="cn" onclick="addToCart('${i.id}')" title="Dodaj još ${def} ${esc(i.unit || 'kom')}">${pendHtml}${label}</button>
+      <b class="badge" title="${q} ${esc(i.unit || 'kom')} u listi">${q}</b>
+      <button class="cs" onclick="stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button>
+    </span>`;
+  return `<button class="chip" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${esc(i.unit || 'kom')}">
+      ${pendHtml}${label}${def > 1 ? `<span class="q">×${def}</span>` : ''}
     </button>`;
 }
+function toggleDev(id) {
+  if (state.edit) return;
+  if (collapsed[id]) delete collapsed[id]; else collapsed[id] = 1;
+  lsSet('nabavka-collapsed', collapsed);
+  render();
+}
+function collapseAll(supId, on) {
+  devicesOf(supId).forEach(d => { if (on) collapsed[d.id] = 1; else delete collapsed[d.id]; });
+  lsSet('nabavka-collapsed', collapsed);
+  render();
+}
 function searchResultsHtml(q) {
-  const nq = norm(q);
-  const res = list('items').map(i => ({ i, p: itemPath(i.id) })).filter(r => r.p &&
-    (norm(r.i.name).includes(nq) || norm(r.i.code).includes(nq) || norm(r.p.dev.name).includes(nq)))
-    .sort((a, b) => String(a.i.name).localeCompare(String(b.i.name), 'sr')).slice(0, 80);
+  const res = searchItems(q);
   if (!res.length) return `<div class="card empty"><div class="big">🔍</div><h3>Nema rezultata</h3><p>Nijedan artikal ne sadrži „${esc(q)}”.</p></div>`;
   return `<div class="card pad">
-    <div class="small muted" style="margin-bottom:4px">${res.length} ${res.length === 1 ? 'artikal' : 'artikala'}</div>
+    <div class="small muted" style="margin-bottom:4px">${res.length} ${res.length === 1 ? 'artikal' : 'artikala'} · <b>Enter</b> dodaje prvi</div>
     ${res.map(({ i, p }) => {
       const qn = cartQty(i.id);
-      return `<div class="res-row">
+      const pend = PENDING[i.id];
+      return `<div class="res-row" data-item="${i.id}">
         <div class="grow">
-          <div><b>${highlight(i.name, q)}</b>${i.code ? ` <span class="small muted">#${highlight(i.code, q)}</span>` : ''}</div>
+          <div>${pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span> ` : ''}<b>${highlight(i.name, q)}</b>${i.code ? ` <span class="small muted">#${highlight(i.code, q)}</span>` : ''}</div>
           <div class="res-path">${esc(p.sup.name)} › ${highlight(p.dev.name, q)}</div>
         </div>
         ${qn ? `<span class="small" style="font-weight:700;color:var(--primary)">${qn} ${esc(i.unit || 'kom')} u listi</span>` : ''}
@@ -578,6 +685,21 @@ function searchResultsHtml(q) {
     }).join('')}
   </div>`;
 }
+function searchItems(q) {
+  const nq = norm(q);
+  // Names that start with the query come first.
+  return list('items').map(i => ({ i, p: itemPath(i.id) })).filter(r => r.p &&
+    (norm(r.i.name).includes(nq) || norm(r.i.code).includes(nq) || norm(r.p.dev.name).includes(nq)))
+    .sort((a, b) => (norm(b.i.name).startsWith(nq) - norm(a.i.name).startsWith(nq)) || String(a.i.name).localeCompare(String(b.i.name), 'sr')).slice(0, 80);
+}
+function searchKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); onSearch('', true); e.target.blur(); }
+  else if (e.key === 'Enter') {
+    const first = searchItems(state.search.trim())[0];
+    if (state.search.trim() && first) { e.preventDefault(); addToCart(first.i.id); }
+  }
+}
+
 let searchTimer = null;
 function onSearch(v, focus) {
   state.search = v;
@@ -595,6 +717,10 @@ function pickSup(id) {
   render();
   const t2 = document.getElementById('sup-tabs');
   if (t2) t2.scrollLeft = sl;
+  const tab = document.getElementById('tab-' + id);
+  if (tab) tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  const bar = document.querySelector('.cat-bar');
+  if (bar && window.scrollY > bar.offsetTop) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function toggleEdit() { state.edit = !state.edit; render(); }
 
@@ -639,6 +765,7 @@ function saveSupplier(id) {
 function deleteSupplier(id) {
   const s = data.suppliers[id];
   if (!confirm(`Obrisati dobavljača „${s.name}” sa svim aparatima i artiklima?`)) return;
+  const before = snapshot();
   const up = { ['suppliers/' + id]: null };
   devicesOf(id).forEach(d => {
     up['devices/' + d.id] = null;
@@ -647,7 +774,7 @@ function deleteSupplier(id) {
   state.sup = null;
   save(up);
   closeModal();
-  toast('Dobavljač je obrisan.');
+  undoable(`Dobavljač „${s.name}” je obrisan.`, before);
 }
 function swapOrder(col, arr, id, dir) {
   const idx = arr.findIndex(x => x.id === id);
@@ -693,11 +820,12 @@ function saveDevice(supId, id) {
 }
 function deleteDevice(id) {
   const d = data.devices[id];
-  if (!confirm(`Obrisati aparat „${d.name}” sa svim artiklima?`)) return;
+  const before = snapshot();
   const up = { ['devices/' + id]: null };
   itemsOf(id).forEach(i => { up['items/' + i.id] = null; up['cart/' + i.id] = null; });
   save(up);
   closeModal();
+  undoable(`Aparat „${d.name}” je obrisan.`, before);
 }
 
 function unitOptions(sel) {
@@ -778,33 +906,42 @@ function saveItem(devId, id, again) {
   } else closeModal();
 }
 function deleteItem(id) {
-  if (!confirm(`Obrisati artikal „${data.items[id].name}”?`)) return;
+  const before = snapshot(), name = data.items[id].name;
   save({ ['items/' + id]: null, ['cart/' + id]: null });
   closeModal();
+  undoable(`Artikal „${name}” je obrisan.`, before);
 }
 
 /* ---------- cart ---------- */
-function addToCart(itemId, el) {
+function addToCart(itemId) {
   const it = data.items[itemId];
   if (!it) return;
   const q = cartQty(itemId) + (Number(it.qty) || 1);
+  pulseId = itemId;
   save({ ['cart/' + itemId]: { qty: q, at: Date.now() } });
-  const p = itemPath(itemId);
-  toast(`🛒 ${it.name} — ${q} ${it.unit || 'kom'}` + (state.search ? ` (${p.sup.name})` : ''));
   const fab = document.getElementById('fab');
   fab.classList.remove('flash'); void fab.offsetWidth; fab.classList.add('flash');
+  const pend = PENDING[itemId];
+  if (pend && q === (Number(it.qty) || 1)) toast(`🚚 „${it.name}” je već naručen ${agoText(pend.sentAt)} i još nije stigao.`);
+  else if (state.search) toast(`🛒 ${it.name} — ${q} ${it.unit || 'kom'} (${itemPath(itemId).sup.name})`);
 }
 function setQty(itemId, q) {
   q = Math.max(0, Math.round(Number(q) || 0));
+  pulseId = itemId;
   if (!q) save({ ['cart/' + itemId]: null });
   else save({ ['cart/' + itemId + '/qty']: q });
 }
 function stepQty(itemId, d) { setQty(itemId, cartQty(itemId) + d); }
+function removeFromCart(itemId) {
+  const before = snapshot();
+  save({ ['cart/' + itemId]: null });
+  undoable(`„${data.items[itemId].name}” je skinut sa liste.`, before);
+}
 function clearCart() {
   if (!cartEntries().length) return;
-  if (!confirm('Obrisati celu listu trebovanja?')) return;
+  const before = snapshot();
   save({ cart: null });
-  toast('Lista je obrisana.');
+  undoable('Lista je obrisana.', before);
 }
 function clearSupplierCart(supId) {
   const up = {};
@@ -826,7 +963,7 @@ function renderCart() {
   const total = cartTotal();
   const groups = groupedCart();
   document.getElementById('fab-n').textContent = total;
-  document.getElementById('fab').classList.toggle('hide', state.view !== 'katalog');
+  document.getElementById('fab').classList.toggle('hide', state.view !== 'katalog' || !total);
   const col = document.getElementById('cart-col');
   col.classList.toggle('open', state.cartOpen);
   col.style.display = state.view === 'katalog' ? '' : 'none';
@@ -834,22 +971,22 @@ function renderCart() {
     const n = g.devices.reduce((s, d) => s + d.items.length, 0);
     return `<div class="cart-sup">
       <div class="cart-sup-head">
-        <b>${esc(g.sup.name)}</b><span class="small muted">${n} st.</span>
+        <b>${esc(g.sup.name)}</b><span class="small muted">${n} ${n === 1 ? 'stavka' : n < 5 ? 'stavke' : 'stavki'}</span>
         <button class="btn btn-sm btn-primary" onclick="openSendModal('${g.supId}')">✉️ Pošalji</button>
       </div>
       ${g.devices.map(d => `<div class="cart-dev">${esc(d.dev.name)}</div>` + d.items.map(x => `
-        <div class="cart-item">
-          <div class="nm">${esc(x.it.name)}${x.it.code ? `<span class="code">#${esc(x.it.code)}</span>` : ''}</div>
+        <div class="cart-item" data-item="${x.id}">
+          <div class="nm">${PENDING[x.id] ? `<span class="pend" title="${esc(pendTitle(PENDING[x.id]))}">🚚</span> ` : ''}${esc(x.it.name)}${x.it.code ? `<span class="code">#${esc(x.it.code)}</span>` : ''}</div>
           <div class="step">
             <button onclick="stepQty('${x.id}',-1)" aria-label="Manje">−</button>
             <input type="number" min="0" inputmode="numeric" value="${x.qty}" onchange="setQty('${x.id}', this.value)" aria-label="Količina">
             <button onclick="stepQty('${x.id}',1)" aria-label="Više">+</button>
           </div>
           <span class="unit">${esc(x.it.unit || 'kom')}</span>
-          <button class="icon-btn" onclick="setQty('${x.id}',0)" title="Ukloni">🗑</button>
+          <button class="icon-btn" onclick="removeFromCart('${x.id}')" title="Skini sa liste">🗑</button>
         </div>`).join('')).join('')}
     </div>`;
-  }).join('') : `<div class="empty" style="padding:30px 10px"><div class="big">🛒</div><p>Lista je prazna.<br>Kliknite na artikal u katalogu da ga dodate.</p></div>`;
+  }).join('') : `<div class="empty" style="padding:30px 10px"><div class="big">🛒</div><p><b>Lista je prazna.</b><br>Kliknite na artikal u katalogu da ga dodate.${Object.keys(data.orders).length ? '<br>Ili u „Istoriji” ponovite neku raniju narudžbinu.' : ''}</p></div>`;
   document.getElementById('cart').innerHTML = `
     <div class="cart-head">
       <span class="cart-ico">🛒${total ? `<span class="b">${total}</span>` : ''}</span>
@@ -961,7 +1098,7 @@ function askSent(f, via) {
         <button class="btn btn-primary" id="sd-confirm">✔ Poslato — sačuvaj</button>
       </div>
     </div>`;
-  document.getElementById('sd-confirm').onclick = () => { recordOrder(f, via); toast('Sačuvano u istoriju ✔', 'ok'); };
+  document.getElementById('sd-confirm').onclick = () => recordOrder(f, via);
 }
 function recordOrder(f, via) {
   const s = data.suppliers[sendCtx.supId];
@@ -970,6 +1107,7 @@ function recordOrder(f, via) {
   sendCtx.items.forEach((x, k) => { items[x.id] = { name: x.name, code: x.code, unit: x.unit, qty: x.qty, device: x.device, n: k }; });
   const up = { ['orders/' + id]: { supplierId: sendCtx.supId, supplierName: s.name, email: f.to || '', subject: f.subject, note: f.note || '',
     sentAt: Date.now(), via, status: 'sent', items } };
+  const before = snapshot();
   // Only take off what was sent — something added meanwhile stays.
   sendCtx.items.forEach(x => { if (cartQty(x.id) === x.qty) up['cart/' + x.id] = null; else up['cart/' + x.id + '/qty'] = Math.max(0, cartQty(x.id) - x.qty) || null; });
   save(up);
@@ -977,6 +1115,7 @@ function recordOrder(f, via) {
   closeModal();
   if (!cartEntries().length) state.cartOpen = false;
   render();
+  undoable(`✔ Narudžbina za ${s.name} je u istoriji.`, before);
 }
 
 /* ---------- history ---------- */
@@ -986,6 +1125,7 @@ function historyHtml() {
   if (!all.length) return `<div class="card empty"><div class="big">🕘</div><h3>Još nema poslatih narudžbina</h3><p>Kad pošaljete listu dobavljaču, narudžbina se čuva ovde — može da se ponovi jednim klikom.</p></div>`;
   const supIds = [...new Set(all.map(o => o.supplierId))];
   const supName = id => (data.suppliers[id] && data.suppliers[id].name) || (all.find(o => o.supplierId === id) || {}).supplierName || '?';
+  let lastMonth = '';
   const rows = all.filter(o => (state.histSup === 'all' || o.supplierId === state.histSup) && (state.histStatus === 'all' || o.status === state.histStatus));
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -1004,13 +1144,22 @@ function historyHtml() {
     <div class="card">${rows.map(o => {
       const its = orderItems(o);
       const d = new Date(o.sentAt);
-      return `<div class="h-row" onclick="openOrder('${o.id}')">
+      const mk = MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+      const head = mk !== lastMonth ? `<div class="month">${mk}</div>` : '';
+      lastMonth = mk;
+      const age = daysSince(o.sentAt);
+      return head + `<div class="h-row" onclick="openOrder('${o.id}')">
         <div class="h-date"><b>${d.getDate()}.${d.getMonth() + 1}.</b>${d.getFullYear()}</div>
         <div class="h-main">
           <div class="t">${esc(o.supplierName)}</div>
           <div class="d">${its.length} st. · ${esc(its.map(x => x.name).join(', '))}</div>
         </div>
-        <span class="st ${o.status}">${o.status === 'received' ? '✅ Stiglo' : '📤 Poslato'}</span>
+        <div class="h-side">
+          ${o.status === 'received'
+            ? `<span class="st received">✅ Stiglo</span>`
+            : `<button class="btn btn-sm" onclick="event.stopPropagation();setOrderStatus('${o.id}','received')" title="Označi da je isporuka stigla">✅ Stiglo?</button>
+               <div class="h-age ${age >= 7 ? 'late' : ''}">čeka ${age <= 0 ? 'od danas' : age === 1 ? '1 dan' : age + ' dana'}</div>`}
+        </div>
       </div>`;
     }).join('') || `<div class="empty">Nema narudžbina za ovaj filter.</div>`}</div>`;
 }
@@ -1042,9 +1191,10 @@ function openOrder(id) {
     </div>`, 'wide');
 }
 function setOrderStatus(id, status) {
+  const before = snapshot();
   save({ [`orders/${id}/status`]: status, [`orders/${id}/receivedAt`]: status === 'received' ? Date.now() : null, [`orders/${id}/receivedBy`]: null });
   closeModal();
-  toast(status === 'received' ? 'Označeno kao stiglo ✅' : 'Vraćeno na „čeka isporuku”.');
+  undoable(status === 'received' ? `✅ ${data.orders[id].supplierName}: isporuka je stigla.` : 'Vraćeno na „čeka isporuku”.', before);
 }
 async function copyOrder(id) {
   const o = data.orders[id];
@@ -1052,9 +1202,10 @@ async function copyOrder(id) {
   toast(ok ? 'Kopirano 📋' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
 }
 function deleteOrder(id) {
-  if (!confirm('Obrisati ovu narudžbinu iz istorije?')) return;
+  const before = snapshot();
   save({ ['orders/' + id]: null });
   closeModal();
+  undoable('Narudžbina je obrisana iz istorije.', before);
 }
 function repeatOrder(id) {
   const o = data.orders[id];
@@ -1155,16 +1306,24 @@ function openModal(title, body, wide) {
 }
 function closeModal() { document.getElementById('modal-root').innerHTML = ''; sendCtx = null; }
 document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '');
+  if (e.key === '/' && !typing && !document.getElementById('modal-root').innerHTML && state.view === 'katalog') {
+    const el = document.getElementById('search');
+    if (el) { e.preventDefault(); el.focus(); }
+    return;
+  }
   if (e.key !== 'Escape') return;
   if (document.getElementById('modal-root').innerHTML) closeModal();
   else if (state.cartOpen) toggleCart(false);
 });
+window.addEventListener('resize', measureTop);
 window.addEventListener('resize', () => { if (window.innerWidth > 900 && state.cartOpen) toggleCart(false); });
 
 /* ---------- start ---------- */
 data = normalize(lsGet(LS_LOCAL));
 // Ask the browser not to evict this site's storage when disk is low.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+measureTop();
 render();
 </script>
 </body>
