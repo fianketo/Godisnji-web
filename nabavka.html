@@ -128,17 +128,6 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .row-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }
 
-/* ---------- login ---------- */
-#login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.login-card {
-  width: 100%; max-width: 380px; background: var(--surface); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--border); border-radius: 26px; padding: 28px 24px; box-shadow: var(--shadow-lg);
-}
-.login-logo { font-size: 40px; margin-bottom: 6px; }
-.login-card h1 { font-size: 26px; }
-.login-card p { color: var(--text2); margin: 4px 0 16px; font-size: 14px; }
-.err { background: var(--danger-light); color: var(--danger); padding: 9px 12px; border-radius: var(--radius-sm); font-size: 13px; margin-top: 10px; }
-
 /* ---------- app shell ---------- */
 .topbar {
   position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px;
@@ -317,21 +306,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
 </head>
 <body>
 
-<div id="login-screen" class="hidden">
-  <form class="login-card" id="login-form" autocomplete="on">
-    <div class="login-logo">📦</div>
-    <h1>Nabavka</h1>
-    <p>Trebovanje potrošnog materijala od dobavljača. Prijavite se istim podacima kao u OdmorPro (samo admini).</p>
-    <label class="fl" for="li-user">Korisničko ime ili email</label>
-    <input class="input" id="li-user" autocomplete="username" required>
-    <label class="fl" for="li-pass">Lozinka</label>
-    <input class="input" id="li-pass" type="password" autocomplete="current-password" required>
-    <div id="li-err" class="err hidden"></div>
-    <button class="btn btn-primary btn-block" style="margin-top:16px;height:44px" id="li-btn">Prijava</button>
-  </form>
-</div>
-
-<div id="app" class="hidden">
+<div id="app">
   <header class="topbar">
     <div class="brand">
       <div class="brand-ico">📦</div>
@@ -340,7 +315,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
         <div class="sub">Trebovanje potrošnog materijala</div>
       </div>
     </div>
-    <span id="status-pill" class="status-pill">☁️ Baza</span>
+    <span id="status-pill" class="status-pill">💾 Na ovom računaru</span>
     <nav class="tabs">
       <button class="tab" data-view="katalog" onclick="setView('katalog')">🗂️ Katalog</button>
       <button class="tab" data-view="istorija" onclick="setView('istorija')">🕘 Istorija</button>
@@ -360,55 +335,28 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
 <div id="modal-root"></div>
 <div class="toast-wrap" id="toasts"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script>
 /* ================================================================
    NABAVKA — trebovanje potrošnog materijala od dobavljača.
-   Posebna aplikacija; koristi istu Firebase bazu i prijavu kao
-   OdmorPro, ali je dostupna samo adminima. Svi podaci su pod
-   čvorom `nabavka`:
+   Radi samo lokalno: nema prijave ni baze, sve se čuva u ovom
+   browseru na ovom računaru (localStorage). Zato postoji rezervna
+   kopija (JSON) u ⚙️ i podsetnik kad je dugo nije bilo.
      suppliers/{id} = { name, email, contact, phone, order }
      devices/{id}   = { supplierId, name, order }
      items/{id}     = { deviceId, name, code, unit, qty, order }
-     cart/{itemId}  = { qty, at, by }          (zajednička lista)
-     orders/{id}    = { supplierId, supplierName, email, sentAt, sentBy,
-                        via, note, status: sent|received, receivedAt,
+     cart/{itemId}  = { qty, at }
+     orders/{id}    = { supplierId, supplierName, email, sentAt, via, note,
+                        status: sent|received, receivedAt,
                         items: { itemId: { name, code, unit, qty, device } } }
      settings       = { intro, signature }
-   Ako baza još ne prihvata upis (pravila nisu objavljena), aplikacija
-   radi lokalno na tom uređaju, a podatke kasnije prebaci u bazu.
    ================================================================ */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBJeQmJIs3M2rIiBV3_Llm1S1nld-JM2DQ",
-  authDomain: "odmorpro.firebaseapp.com",
-  databaseURL: "https://odmorpro-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "odmorpro",
-  storageBucket: "odmorpro.firebasestorage.app",
-  messagingSenderId: "962274205149",
-  appId: "1:962274205149:web:6ae91809721b0484deaa34"
-};
-const MAIL_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTc-zITh_pT2OuGYS3e2odDGCE3gOJdHN0JzzAAaT01WZ_sxjHr6sS5TLRt_p_pSGaBA/exec';
-const LOCAL_LOGIN_DOMAIN = 'odmorpro.local';
 const UNITS = ['kom', 'pak', 'kutija', 'boca', 'set', 'kit', 'l', 'ml', 'rolna', 'kesa'];
 const DEFAULT_INTRO = 'Poštovani,\n\nmolimo Vas za isporuku sledećeg materijala:';
-const LS_LOCAL = 'nabavka-local';     // data while the database refuses writes
-const LS_CACHE = 'nabavka-cache';     // last copy from the database (fast start / offline)
+const LS_LOCAL = 'nabavka-local';
+const LS_BACKUP_AT = 'nabavka-backup-at';
+const BACKUP_REMIND_DAYS = 14;
 
-const CLOUD = FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY';
-let db = null, auth = null;
-if (CLOUD) {
-  firebase.initializeApp(FIREBASE_CONFIG);
-  db = firebase.database();
-  auth = firebase.auth();
-}
-
-let me = { uid: '', name: '' };
-let mode = CLOUD ? 'cloud' : 'local';   // 'cloud' | 'local'
-let localReason = CLOUD ? '' : 'demo';
 let data = emptyData();
-let dataRef = null;
 let state = { view: 'katalog', sup: null, edit: false, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
 
 function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {} }; }
@@ -418,14 +366,13 @@ function normalize(d) {
   return out;
 }
 function lsGet(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
-function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* full or blocked */ } }
+function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
 
 /* ---------- helpers ---------- */
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function newId() {
-  if (db && mode === 'cloud') return db.ref('nabavka').push().key;
   return 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 function byOrder(a, b) { return (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), 'sr'); }
@@ -501,153 +448,32 @@ function setPath(obj, path, val) {
 function save(updates, silent) {
   Object.entries(updates).forEach(([p, v]) => setPath(data, p, v));
   data = normalize(data);
-  if (mode === 'cloud' && db) {
-    lsSet(LS_CACHE, data);
-    // JSON round-trip drops undefined fields, which Firebase rejects.
-    db.ref('nabavka').update(JSON.parse(JSON.stringify(updates))).catch(err => {
-      console.error(err);
-      if (isDenied(err)) {
-        goLocal('rules');
-        toast('Baza ne prihvata upis — radim lokalno na ovom uređaju.', 'error');
-      } else toast('Greška pri čuvanju: ' + (err.message || err), 'error');
-    });
-  } else lsSet(LS_LOCAL, data);
+  if (!lsSet(LS_LOCAL, data)) toast('Čuvanje nije uspelo — browser ne dozvoljava lokalno čuvanje.', 'error');
   if (!silent) render();
-}
-function isDenied(err) { return /permission/i.test(String(err && (err.code || err.message))); }
-
-/* ---------- auth & sync ---------- */
-function toLoginEmail(id) { return id.includes('@') ? id : slugifyName(id) + '@' + LOCAL_LOGIN_DOMAIN; }
-function authErr(ex) {
-  const c = ex && ex.code || '';
-  if (/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)) return 'Pogrešno korisničko ime ili lozinka.';
-  if (/too-many-requests/.test(c)) return 'Previše pokušaja, sačekajte malo pa probajte ponovo.';
-  if (/network/.test(c)) return 'Nema interneta.';
-  return 'Prijava nije uspela (' + (c || ex.message) + ').';
-}
-document.getElementById('login-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const err = document.getElementById('li-err');
-  const btn = document.getElementById('li-btn');
-  err.classList.add('hidden');
-  btn.disabled = true;
-  try {
-    await auth.signInWithEmailAndPassword(toLoginEmail(document.getElementById('li-user').value.trim()), document.getElementById('li-pass').value);
-  } catch (ex) {
-    err.textContent = authErr(ex);
-    err.classList.remove('hidden');
-  }
-  btn.disabled = false;
-});
-
-async function onSignedIn(user) {
-  let role = null, profile = null;
-  try {
-    const r = await db.ref('roles/' + user.uid).once('value');
-    role = r.val();
-  } catch (ex) { console.warn(ex); }
-  if (!role || role.role !== 'admin') {
-    await auth.signOut();
-    const err = document.getElementById('li-err');
-    err.textContent = 'Nabavka je dostupna samo adminima OdmorPro-a.';
-    err.classList.remove('hidden');
-    showLogin();
-    return;
-  }
-  try {
-    const u = await db.ref('users').once('value');
-    profile = Object.values(u.val() || {}).find(x => x && x.uid === user.uid);
-  } catch (ex) { /* name is optional */ }
-  me = { uid: user.uid, name: (profile && profile.name) || user.email.split('@')[0] };
-  // Show the last known copy right away, then go live.
-  const cached = lsGet(LS_CACHE);
-  if (cached) data = normalize(cached);
-  showApp();
-  listen();
-}
-function listen() {
-  if (dataRef) dataRef.off();
-  dataRef = db.ref('nabavka');
-  dataRef.on('value', snap => {
-    mode = 'cloud'; localReason = '';
-    data = normalize(snap.val());
-    lsSet(LS_CACHE, data);
-    render();
-  }, err => {
-    console.warn('nabavka:', err);
-    goLocal(isDenied(err) ? 'rules' : 'offline');
-  });
-}
-function goLocal(reason) {
-  if (mode === 'local' && localReason === reason) return;
-  mode = 'local'; localReason = reason;
-  if (dataRef) { dataRef.off(); dataRef = null; }
-  const local = lsGet(LS_LOCAL);
-  if (local) data = normalize(local);
-  else lsSet(LS_LOCAL, data);
-  render();
-}
-function retryCloud() {
-  if (!CLOUD || !auth.currentUser) return;
-  toast('Proveravam bazu…');
-  db.ref('nabavka').once('value').then(snap => {
-    const cloud = normalize(snap.val());
-    const local = normalize(lsGet(LS_LOCAL));
-    const cloudEmpty = !Object.keys(cloud.suppliers).length;
-    const localHas = Object.keys(local.suppliers).length || Object.keys(local.orders).length;
-    if (cloudEmpty && localHas) {
-      if (!confirm('Baza sada radi. Prebaciti katalog, listu i istoriju sa ovog uređaja u bazu?')) { listen(); return; }
-      return db.ref('nabavka').set(local).then(() => {
-        localStorage.removeItem(LS_LOCAL);
-        toast('Podaci su prebačeni u bazu ✔', 'ok');
-        listen();
-      });
-    }
-    listen();
-    toast('Baza radi ✔', 'ok');
-  }).catch(err => {
-    toast(isDenied(err) ? 'Baza još ne prihvata — pravila nisu objavljena.' : 'Nema veze sa bazom.', 'error');
-  });
-}
-function logout() {
-  if (!confirm('Odjaviti se?')) return;
-  if (dataRef) dataRef.off();
-  closeModal();
-  auth.signOut();
-}
-
-function showLogin() {
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('login-screen').classList.remove('hidden');
-}
-function showApp() {
-  document.getElementById('login-screen').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  render();
 }
 
 /* ---------- render ---------- */
 function setView(v) { state.view = v; render(); window.scrollTo(0, 0); }
 function render() {
-  if (document.getElementById('app').classList.contains('hidden')) return;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
-  const pill = document.getElementById('status-pill');
-  pill.className = 'status-pill' + (mode === 'local' ? ' local' : '');
-  pill.textContent = mode === 'cloud' ? '☁️ Baza' : (localReason === 'demo' ? '🧪 Demo' : '📱 Lokalno');
-  pill.title = mode === 'cloud' ? 'Podaci se čuvaju u bazi i vide ih svi admini.' : 'Podaci su sačuvani samo na ovom uređaju.';
   document.getElementById('banner').innerHTML = bannerHtml();
   const main = document.getElementById('main');
   main.className = state.view === 'katalog' ? 'cat' : '';
   main.innerHTML = state.view === 'istorija' ? historyHtml() : catalogHtml();
   renderCart();
 }
+function backupAge() {
+  let at = 0;
+  try { at = Number(localStorage.getItem(LS_BACKUP_AT) || 0); } catch (e) { /* ignore */ }
+  return at ? Math.floor((Date.now() - at) / 86400000) : null;
+}
 function bannerHtml() {
-  if (mode !== 'local' || localReason === 'demo') return '';
-  const why = localReason === 'rules'
-    ? 'Baza još ne prihvata Nabavku jer nova pravila nisu objavljena u Firebase konzoli (OdmorPro → Podešavanja → 🔒 Zaštita baze → Kopiraj pravila → Publish).'
-    : 'Nema veze sa bazom.';
-  return `<div class="banner"><b>📱 Radim lokalno.</b> ${why} Sve što unesete čuva se na ovom uređaju i prebaciće se u bazu kad proradi.
-    <button class="btn btn-sm" style="margin-left:6px" onclick="retryCloud()">🔄 Proveri bazu</button></div>`;
+  if (!Object.keys(data.items).length) return '';
+  const age = backupAge();
+  if (age !== null && age < BACKUP_REMIND_DAYS) return '';
+  return `<div class="banner"><b>💾 Napravite rezervnu kopiju.</b> Podaci su samo u ovom browseru na ovom računaru — ako se obriše istorija pregledača ili promeni računar, nestaju.
+    ${age === null ? 'Kopija još nije pravljena.' : `Poslednja kopija pre ${age} dana.`}
+    <button class="btn btn-sm" style="margin-left:6px" onclick="exportJson()">⬇️ Preuzmi kopiju</button></div>`;
 }
 
 /* ---------- catalog ---------- */
@@ -962,7 +788,7 @@ function addToCart(itemId, el) {
   const it = data.items[itemId];
   if (!it) return;
   const q = cartQty(itemId) + (Number(it.qty) || 1);
-  save({ ['cart/' + itemId]: { qty: q, at: Date.now(), by: me.name } });
+  save({ ['cart/' + itemId]: { qty: q, at: Date.now() } });
   const p = itemPath(itemId);
   toast(`🛒 ${it.name} — ${q} ${it.unit || 'kom'}` + (state.search ? ` (${p.sup.name})` : ''));
   const fab = document.getElementById('fab');
@@ -1035,7 +861,6 @@ function renderCart() {
     ${groups.length ? `<div class="cart-foot">
       ${groups.length > 1 ? `<div class="cart-note">Svaki dobavljač dobija svoj mejl — „✉️ Pošalji” pored imena.</div>` : ''}
       <button class="btn btn-danger btn-block" onclick="clearCart()">🗑 Obriši celu listu</button>
-      ${mode === 'cloud' ? `<div class="cart-note">Lista je zajednička — vide je i dopunjuju svi admini.</div>` : ''}
     </div>` : ''}`;
 }
 function toggleCart(open) { state.cartOpen = open; renderCart(); }
@@ -1089,8 +914,7 @@ function openSendModal(supId) {
     <label class="fl">Tekst mejla (${items.length} ${items.length === 1 ? 'stavka' : 'stavki'})</label>
     <div class="preview" id="sd-preview"></div>
     <div class="send-opts">
-      <button class="send-opt" onclick="sendMailto()"><span class="i">📧</span><div><b>Otvori u mom mejlu</b><span>Otvara Gmail/Outlook na ovom uređaju sa popunjenim mejlom — šaljete sa svoje adrese.</span></div></button>
-      <button class="send-opt" onclick="sendDirect()" id="sd-direct"><span class="i">📤</span><div><b>Pošalji odmah</b><span>Šalje se preko OdmorPro Gmail-a (odmorpro@gmail.com), bez otvaranja mejla.</span></div></button>
+      <button class="send-opt" onclick="sendMailto()"><span class="i">📧</span><div><b>Otvori u mom mejlu</b><span>Otvara Outlook/Gmail sa popunjenim mejlom — proverite i pošaljite sa svoje adrese.</span></div></button>
       <button class="send-opt" onclick="sendCopy()"><span class="i">📋</span><div><b>Samo kopiraj tekst</b><span>Za Viber, WhatsApp ili poruku — nalepite gde treba.</span></div></button>
     </div>`, 'wide');
   updatePreview();
@@ -1127,33 +951,6 @@ async function sendCopy() {
   toast(ok ? 'Tekst je kopiran 📋' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
   askSent(f, 'kopirano');
 }
-async function sendDirect() {
-  const f = sendFields(true);
-  if (!f) return;
-  if (!CLOUD || !auth || !auth.currentUser) return toast('Direktno slanje radi samo kad ste prijavljeni.', 'error');
-  const btn = document.getElementById('sd-direct');
-  btn.disabled = true;
-  btn.querySelector('b').textContent = 'Šaljem…';
-  try {
-    const idToken = await auth.currentUser.getIdToken();
-    const to = f.to.split(', ');
-    let quota = null;
-    for (const addr of to) {
-      const res = await fetch(MAIL_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ idToken, to: addr, toName: '', subject: f.subject, message: f.text }) });
-      const r = await res.json();
-      if (!r.ok) throw new Error(r.error || 'greška');
-      quota = r.quota;
-    }
-    rememberEmail(f.to);
-    recordOrder(f, 'gmail');
-    toast(`Poslato ✔${quota != null ? ` (danas još ${quota} mejlova)` : ''}`, 'ok');
-  } catch (err) {
-    console.error(err);
-    btn.disabled = false;
-    btn.querySelector('b').textContent = 'Pošalji odmah';
-    toast('Slanje nije uspelo: ' + (err.message || err) + ' — probajte „Otvori u mom mejlu”.', 'error');
-  }
-}
 function askSent(f, via) {
   document.getElementById('modal-body').innerHTML = `<div class="done-box">
       <div class="big">${via === 'mejl' ? '📧' : '📋'}</div>
@@ -1172,7 +969,7 @@ function recordOrder(f, via) {
   const items = {};
   sendCtx.items.forEach((x, k) => { items[x.id] = { name: x.name, code: x.code, unit: x.unit, qty: x.qty, device: x.device, n: k }; });
   const up = { ['orders/' + id]: { supplierId: sendCtx.supId, supplierName: s.name, email: f.to || '', subject: f.subject, note: f.note || '',
-    sentAt: Date.now(), sentBy: me.name, via, status: 'sent', items } };
+    sentAt: Date.now(), via, status: 'sent', items } };
   // Only take off what was sent — something added meanwhile stays.
   sendCtx.items.forEach(x => { if (cartQty(x.id) === x.qty) up['cart/' + x.id] = null; else up['cart/' + x.id + '/qty'] = Math.max(0, cartQty(x.id) - x.qty) || null; });
   save(up);
@@ -1230,7 +1027,7 @@ function openOrder(id) {
   const viaL = { gmail: '📤 poslato iz aplikacije', mejl: '📧 iz svog mejla', kopirano: '📋 kopirano' }[o.via] || o.via || '';
   openModal(`🧾 ${esc(o.supplierName)}`, `
     <div class="small muted">
-      ${fmtDate(o.sentAt)} · ${esc(o.sentBy || '')} · ${viaL}${o.email ? `<br>✉️ ${esc(o.email)}` : ''}
+      ${fmtDate(o.sentAt)}${o.sentBy ? ' · ' + esc(o.sentBy) : ''} · ${viaL}${o.email ? `<br>✉️ ${esc(o.email)}` : ''}
     </div>
     <div style="margin-top:8px"><span class="st ${o.status}">${o.status === 'received' ? '✅ Stiglo ' + fmtDate(o.receivedAt, false) + (o.receivedBy ? ' · ' + esc(o.receivedBy) : '') : '📤 Čeka isporuku'}</span></div>
     ${o.note ? `<p style="margin:10px 0 0"><b>Napomena:</b> ${esc(o.note)}</p>` : ''}
@@ -1245,7 +1042,7 @@ function openOrder(id) {
     </div>`, 'wide');
 }
 function setOrderStatus(id, status) {
-  save({ [`orders/${id}/status`]: status, [`orders/${id}/receivedAt`]: status === 'received' ? Date.now() : null, [`orders/${id}/receivedBy`]: status === 'received' ? me.name : null });
+  save({ [`orders/${id}/status`]: status, [`orders/${id}/receivedAt`]: status === 'received' ? Date.now() : null, [`orders/${id}/receivedBy`]: null });
   closeModal();
   toast(status === 'received' ? 'Označeno kao stiglo ✅' : 'Vraćeno na „čeka isporuku”.');
 }
@@ -1265,7 +1062,7 @@ function repeatOrder(id) {
   let added = 0, missing = [];
   orderItems(o).forEach(x => {
     if (!data.items[x.id]) { missing.push(x.name); return; }
-    up['cart/' + x.id] = { qty: cartQty(x.id) + Number(x.qty || 1), at: Date.now(), by: me.name };
+    up['cart/' + x.id] = { qty: cartQty(x.id) + Number(x.qty || 1), at: Date.now() };
     added++;
   });
   if (added) save(up);
@@ -1286,7 +1083,7 @@ function openSettings() {
     <textarea class="input" id="st-intro" rows="3">${esc(st.intro || DEFAULT_INTRO)}</textarea>
     <label class="fl">Potpis (ime, laboratorija, telefon)</label>
     <textarea class="input" id="st-sig" rows="3" placeholder="npr. Biohemijska laboratorija\nDom zdravlja …\ntel. 0xx/xxx-xxx">${esc(st.signature || '')}</textarea>
-    <div class="small muted" style="margin-top:4px">Potpis ide na kraj svakog mejla — važno kod „Pošalji odmah”, da dobavljač zna kome se javlja.</div>
+    <div class="small muted" style="margin-top:4px">Potpis ide na kraj svakog mejla.</div>
     <div class="modal-foot"><button class="btn btn-primary" onclick="saveSettings()">Sačuvaj</button></div>
     <hr style="border:0;border-top:1px solid var(--border);margin:18px 0 6px">
     <label class="fl">Rezervna kopija</label>
@@ -1294,13 +1091,8 @@ function openSettings() {
       <button class="btn btn-sm" onclick="exportJson()">⬇️ Preuzmi kopiju (JSON)</button>
       <label class="btn btn-sm">⬆️ Vrati iz kopije<input type="file" accept="application/json,.json" class="hidden" onchange="importJson(this.files[0])"></label>
     </div>
-    <label class="fl">Nalog</label>
-    <div class="row-wrap">
-      <span class="small">${esc(me.name || '—')} · ${mode === 'cloud' ? '☁️ podaci u bazi' : '📱 podaci na ovom uređaju'}</span>
-      ${mode === 'local' && CLOUD ? `<button class="btn btn-sm" onclick="closeModal();retryCloud()">🔄 Proveri bazu</button>` : ''}
-      ${CLOUD ? `<button class="btn btn-sm btn-danger" onclick="logout()">Odjava</button>` : ''}
-    </div>
-    <p class="small muted" style="margin-top:14px">Nabavka koristi istu bazu i naloge kao <a href="./" style="color:var(--primary)">OdmorPro</a>; dostupna je samo adminima.</p>`);
+    <p class="small muted" style="margin-top:10px">💾 Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
+      Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>`);
 }
 function saveSettings() {
   save({ settings: { intro: document.getElementById('st-intro').value.trim() || DEFAULT_INTRO, signature: document.getElementById('st-sig').value.trim() } });
@@ -1314,6 +1106,9 @@ function exportJson() {
   a.download = `nabavka-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  try { localStorage.setItem(LS_BACKUP_AT, String(Date.now())); } catch (e) { /* ignore */ }
+  toast('Kopija je preuzeta (folder Preuzimanja).', 'ok');
+  render();
 }
 function importJson(file) {
   if (!file) return;
@@ -1367,13 +1162,10 @@ document.addEventListener('keydown', e => {
 window.addEventListener('resize', () => { if (window.innerWidth > 900 && state.cartOpen) toggleCart(false); });
 
 /* ---------- start ---------- */
-if (CLOUD) {
-  auth.onAuthStateChanged(u => { if (u) onSignedIn(u); else { if (dataRef) dataRef.off(); showLogin(); } });
-} else {
-  me = { uid: 'demo', name: 'Demo admin' };
-  data = normalize(lsGet(LS_LOCAL));
-  showApp();
-}
+data = normalize(lsGet(LS_LOCAL));
+// Ask the browser not to evict this site's storage when disk is low.
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+render();
 </script>
 </body>
 </html>
