@@ -3303,6 +3303,9 @@ const DATABASE_RULES = (() => {
       treb_settings: adminWrite,
       // App-wide settings, e.g. the Gmail (Apps Script) mail URL.
       app_settings: adminWrite,
+      // Nabavka (nabavka.html): supplier catalog, shared order list and
+      // order history — admins only, nobody else can read it.
+      nabavka: { '.read': `${signedIn} && ${admin}`, '.write': `${signedIn} && ${admin}` },
       // Every sent email is logged (who, when, subject, delivered or not);
       // anyone sending may add an entry, only admins read or clear it.
       email_log: {
