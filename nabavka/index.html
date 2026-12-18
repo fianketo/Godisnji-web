@@ -270,11 +270,12 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
   display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; transition: border-color .15s, background .15s, transform .1s; user-select: none; }
 .tile:hover { border-color: var(--primary); }
 .tile:active { transform: scale(.98); }
+.tile, .lrow { user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .tile .t-name { font-size: 13.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .tile .t-meta { font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile.in { background: var(--primary-light); border-color: var(--primary); box-shadow: inset 4px 0 0 var(--primary); }
-.tile .tq { display: flex; align-items: center; gap: 6px; margin-top: 4px; cursor: default; }
+.tile .tq { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .tile .tq .step { background: var(--surface2); border-color: var(--primary); }
 .tile .tq .step button { width: 26px; height: 24px; font-size: 15px; }
 .tile .tq .step b { min-width: 26px; text-align: center; font-size: 14px; }
@@ -310,7 +311,7 @@ button.warn-chip { border: 0; cursor: pointer; font: inherit; font-size: 12.5px;
 .lrow.in { background: var(--primary-light); box-shadow: inset 3px 0 0 var(--primary); }
 .lrow .ln { font-size: 13.5px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrow .lm { font-size: 11.5px; color: var(--text3); white-space: nowrap; }
-.lrow .la { display: flex; align-items: center; gap: 6px; justify-content: flex-end; min-width: 120px; cursor: default; }
+.lrow .la { display: flex; align-items: center; gap: 6px; justify-content: flex-end; min-width: 120px; }
 .lrow .la .step { background: var(--surface2); border-color: var(--primary); }
 .lrow .la .step button { width: 26px; height: 24px; font-size: 15px; }
 .lrow .la .step b { min-width: 24px; text-align: center; font-size: 13.5px; }
@@ -1069,9 +1070,9 @@ function rowHtml(i) {
   return `<div class="lrow ${q ? 'in' : ''}" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">
     <div class="ln">${due}${esc(i.name)}</div>
     <div class="lm">${meta}</div>
-    <div class="la" onclick="event.stopPropagation()">${q
-      ? `<span class="step"><button onclick="stepQty('${i.id}',-1)" aria-label="Manje">−</button><b>${q}</b><button onclick="stepQty('${i.id}',1)" aria-label="Više">+</button></span><small>${unit}</small>`
-      : `<button class="btn btn-sm ladd" onclick="addToCart('${i.id}')">+ ${def > 1 ? def + ' ' : ''}Dodaj</button>`}</div>
+    <div class="la">${q
+      ? `<span class="step"><button onclick="event.stopPropagation();stepQty('${i.id}',-1)" aria-label="Manje">−</button><b>${q}</b><button onclick="event.stopPropagation();stepQty('${i.id}',1)" aria-label="Više">+</button></span><small>${unit}</small>`
+      : `<button class="btn btn-sm ladd" onclick="event.stopPropagation();addToCart('${i.id}')">+ ${def > 1 ? def + ' ' : ''}Dodaj</button>`}</div>
   </div>`;
 }
 function tileHtml(i) {
@@ -1084,10 +1085,10 @@ function tileHtml(i) {
   const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', !q && def > 1 ? `×${def} ${unit}` : ''].filter(Boolean).join(' · ');
   const body = `<div class="t-name" title="${esc(i.name)}">${state.edit ? '' : ''}${marks}${esc(i.name)}</div>${meta ? `<div class="t-meta">${meta}</div>` : ''}`;
   if (state.edit) return `<button class="tile editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">${body}</button>`;
-  if (q) return `<div class="tile in" data-item="${i.id}" role="button" tabindex="0" title="Dodaj još ${def} ${unit}" onclick="addToCart('${i.id}')" onkeydown="if(event.key==='Enter')addToCart('${i.id}')">
+  if (q) return `<div class="tile in" data-item="${i.id}" role="button" tabindex="0" title="Svaki klik dodaje još 1 ${unit}" onclick="addToCart('${i.id}')" onkeydown="if(event.key==='Enter')addToCart('${i.id}')">
       ${body}
-      <div class="tq" onclick="event.stopPropagation()"><span class="step">
-        <button onclick="stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button><b>${q}</b><button onclick="stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button></span><small>${unit}</small>
+      <div class="tq"><span class="step">
+        <button onclick="event.stopPropagation();stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button><b>${q}</b><button onclick="event.stopPropagation();stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button></span><small>${unit}</small>
       </div>
     </div>`;
   return `<button class="tile" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">${body}</button>`;
@@ -1817,13 +1818,14 @@ function deleteItem(id) {
 function addToCart(itemId) {
   const it = data.items[itemId];
   if (!it) return;
-  const q = cartQty(itemId) + (Number(it.qty) || 1);
+  const had = cartQty(itemId);
+  const q = had ? had + 1 : (Number(it.qty) || 1);
   pulseId = itemId;
   save({ ['cart/' + itemId]: { qty: q, at: Date.now() } });
   const fab = document.getElementById('fab');
   fab.classList.remove('flash'); void fab.offsetWidth; fab.classList.add('flash');
   const pend = PENDING[itemId];
-  if (pend && q === (Number(it.qty) || 1)) toast(`„${it.name}” je već naručen ${agoText(pend.sentAt)} i još nije stigao.`);
+  if (pend && !had) toast(`„${it.name}” je već naručen ${agoText(pend.sentAt)} i još nije stigao.`);
   else if (state.search) toast(`${it.name} — ${q} ${it.unit || 'kom'} (${itemPath(itemId).sup.name})`);
 }
 function setQty(itemId, q) {
