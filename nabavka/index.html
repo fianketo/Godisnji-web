@@ -16,24 +16,24 @@
 <meta name="apple-mobile-web-app-title" content="Nabavka">
 <style>
 :root {
-  --bg: #E7ECF3;
+  --bg: #DCE2EB;
   --surface: #FFFFFF;
   --surface2: #FFFFFF;
-  --border: rgba(15,23,42,.12);
+  --border: rgba(15,23,42,.16);
   --text: #0F1B2D;
-  --text2: #4F5D73;
-  --text3: #74819A;
-  --primary: #0891B2;
-  --primary-dark: #0E7490;
-  --primary-light: rgba(8,145,178,.12);
+  --text2: #3A4659;
+  --text3: #586378;
+  --primary: #0B6A86;
+  --primary-dark: #0A5469;
+  --primary-light: rgba(11,106,134,.12);
   --on-primary: #FFFFFF;
-  --accent2: #7C3AED;
-  --accent2-light: rgba(124,58,237,.12);
-  --success: #16A34A;
+  --accent2: #5B2DB8;
+  --accent2-light: rgba(91,45,184,.11);
+  --success: #15803D;
   --success-light: rgba(22,163,74,.12);
-  --warning: #D97706;
+  --warning: #B45309;
   --warning-light: rgba(217,119,6,.13);
-  --danger: #DC2626;
+  --danger: #B91C1C;
   --danger-light: rgba(220,38,38,.1);
   --radius: 20px;
   --radius-sm: 12px;
@@ -41,8 +41,8 @@
   --shadow-lg: 0 18px 48px rgba(15,23,42,.18);
   --blur: blur(18px) saturate(1.3);
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --glow-1: rgba(8,145,178,.18);
-  --glow-2: rgba(124,58,237,.12);
+  --glow-1: rgba(11,106,134,.06);
+  --glow-2: rgba(91,45,184,.04);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -137,7 +137,7 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
-  background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; flex: none; }
+  background: none; flex: none; }
 .brand h1 { font-size: 18px; line-height: 1.1; }
 .brand .sub { font-size: 12px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tabs { display: flex; gap: 4px; background: var(--primary-light); padding: 4px; border-radius: 999px; margin-left: auto; }
@@ -276,6 +276,12 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .tile.editing { border-style: dashed; border-color: var(--accent2); }
 .tile.add { border-style: dashed; color: var(--primary); background: transparent; align-items: center; font-weight: 600; font-size: 14px; }
 .dev.collapsed .dev-body { display: none; }
+.ic { display: inline-block; vertical-align: -3px; flex: none; }
+.mk { display: inline-block; font-size: 10.5px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 6px; vertical-align: 1px; cursor: help; letter-spacing: .02em; }
+.mk-pend { background: var(--primary-light); color: var(--primary-dark); }
+.mk-due { background: var(--warning-light); color: var(--warning); }
+img.brand-ico { object-fit: contain; }
+
 /* ---------- clearer catalog layout ---------- */
 .cat-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: start; }
 .sup-side { position: sticky; top: calc(var(--top-h, 60px) + 72px); background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 8px; max-height: calc(100vh - var(--top-h, 60px) - 90px); overflow-y: auto; }
@@ -304,7 +310,7 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .grp > .cat-h { margin: 0 0 9px; color: var(--gc); font-size: 12.5px; }
 .grp > .cat-h::after { background: color-mix(in srgb, var(--gc) 25%, transparent); }
 .grp > .cat-h .k { color: var(--text3); }
-.grp-reag { --gc: #0E7490; } .grp-cal { --gc: #7C3AED; } .grp-ctrl { --gc: #15803D; } .grp-cons { --gc: #B45309; }
+.grp-reag { --gc: #0B5E78; } .grp-cal { --gc: #5B2DB8; } .grp-ctrl { --gc: #166534; } .grp-cons { --gc: #92400E; }
 @media (prefers-color-scheme: dark) { .grp-reag { --gc: #22D3EE; } .grp-cal { --gc: #A78BFA; } .grp-ctrl { --gc: #4ADE80; } .grp-cons { --gc: #FBBF24; } }
 .grp.drop-on { outline-offset: 2px; }
 .cat-main > .due-card { margin-bottom: 14px; }
@@ -370,7 +376,7 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 .cart { position: sticky; top: 76px; max-height: calc(100vh - 92px); display: flex; flex-direction: column; }
 .cart-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .cart-head h2 { font-size: 19px; flex: 1; }
-.cart-ico { position: relative; font-size: 22px; }
+.cart-n { background: var(--accent2); color: #fff; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
 .cart-ico .b { position: absolute; top: -8px; right: -10px; background: var(--accent2); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 6px; }
 .cart-body { overflow-y: auto; padding: 6px 12px; flex: 1; }
 .cart-sup { border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 8px 0; background: var(--surface2); overflow: hidden; }
@@ -497,18 +503,18 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
 <div id="app">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-ico">📦</div>
+      <img class="brand-ico" src="icon.svg" alt="">
       <div style="min-width:0">
         <h1>Nabavka</h1>
         <div class="sub">Trebovanje potrošnog materijala</div>
       </div>
     </div>
-    <button id="install-btn" class="btn btn-sm btn-primary hidden" onclick="installApp()" title="Napravi posebnu ikonicu za Nabavku">⬇️ Instaliraj Nabavku</button>
-    <button id="status-pill" class="status-pill" onclick="openSettings()" title="Podaci su sačuvani u ovom browseru — kliknite za rezervnu kopiju">💾 Na ovom računaru</button>
+    <button id="install-btn" class="btn btn-sm btn-primary hidden" onclick="installApp()" title="Napravi posebnu ikonicu za Nabavku">Instaliraj Nabavku</button>
+    <button id="status-pill" class="status-pill" onclick="openSettings()" title="Podaci su sačuvani u ovom browseru — kliknite za rezervnu kopiju">Na ovom računaru</button>
     <nav class="tabs">
-      <button class="tab" data-view="katalog" onclick="setView('katalog')">🗂️ Katalog</button>
-      <button class="tab" data-view="istorija" onclick="setView('istorija')">🕘 Istorija</button>
-      <button class="tab" data-view="settings" onclick="openSettings()">⚙️</button>
+      <button class="tab" data-view="katalog" onclick="setView('katalog')">Katalog</button>
+      <button class="tab" data-view="istorija" onclick="setView('istorija')">Istorija</button>
+      <button class="tab" data-view="settings" onclick="openSettings()" title="Podešavanja"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </nav>
   </header>
   <div id="banner"></div>
@@ -518,7 +524,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
       <aside class="card cart" id="cart"></aside>
     </div>
   </div>
-  <button class="fab" id="fab" onclick="toggleCart(true)">🛒 Lista <span class="b" id="fab-n">0</span></button>
+  <button class="fab" id="fab" onclick="toggleCart(true)">Lista <span class="b" id="fab-n">0</span></button>
 </div>
 
 <div id="modal-root"></div>
@@ -529,7 +535,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
    NABAVKA — trebovanje potrošnog materijala od dobavljača.
    Radi samo lokalno: nema prijave ni baze, sve se čuva u ovom
    browseru na ovom računaru (localStorage). Zato postoji rezervna
-   kopija (JSON) u ⚙️ i podsetnik kad je dugo nije bilo.
+   kopija (JSON) u i podsetnik kad je dugo nije bilo.
      suppliers/{id} = { name, email, contact, phone, order }
      devices/{id}   = { supplierId, name, order }
      items/{id}     = { deviceId, name, code, unit, qty, order }
@@ -541,6 +547,14 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
    ================================================================ */
 const MONTHS = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
 const UNITS = ['kom', 'pak', 'kutija', 'boca', 'set', 'kit', 'l', 'ml', 'rolna', 'kesa'];
+const SVG = p => `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC = {
+  print: SVG('<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>'),
+  trash: SVG('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>'),
+  gear: SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  copy: SVG('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+  mail: SVG('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/>')
+};
 const DEFAULT_INTRO = 'Poštovani,\n\nmolimo Vas za isporuku sledećeg materijala:';
 const LS_LOCAL = 'nabavka-local';
 const LS_BACKUP_AT = 'nabavka-backup-at';
@@ -738,16 +752,16 @@ function backupAge() {
   return at ? Math.floor((Date.now() - at) / 86400000) : null;
 }
 function bannerHtml() {
-  if (IN_OTHER_APP && !state.hideAppHint) return `<div class="banner"><b>🪟 Nabavka je otvorena unutar OdmorPro prozora</b> — zato ima istu ikonicu.
-    Za posebnu ikonicu: otvorite <b>Chrome</b> (ili Edge) kao običan browser, nalepite adresu i kliknite <b>⬇️ Instaliraj Nabavku</b> gore desno.
-    <button class="btn btn-sm" style="margin-left:6px" onclick="copyAppLink()">📋 Kopiraj adresu</button>
+  if (IN_OTHER_APP && !state.hideAppHint) return `<div class="banner"><b>Nabavka je otvorena unutar OdmorPro prozora</b> — zato ima istu ikonicu.
+    Za posebnu ikonicu: otvorite <b>Chrome</b> (ili Edge) kao običan browser, nalepite adresu i kliknite <b>Instaliraj Nabavku</b> gore desno.
+    <button class="btn btn-sm" style="margin-left:6px" onclick="copyAppLink()">Kopiraj adresu</button>
     <button class="btn btn-sm btn-ghost" onclick="state.hideAppHint=true;render()">✕</button></div>`;
   if (!Object.keys(data.items).length) return '';
   const age = backupAge();
   if (age !== null && age < BACKUP_REMIND_DAYS) return '';
-  return `<div class="banner"><b>💾 Napravite rezervnu kopiju.</b> Podaci su samo u ovom browseru na ovom računaru — ako se obriše istorija pregledača ili promeni računar, nestaju.
+  return `<div class="banner"><b>Napravite rezervnu kopiju.</b> Podaci su samo u ovom browseru na ovom računaru — ako se obriše istorija pregledača ili promeni računar, nestaju.
     ${age === null ? 'Kopija još nije pravljena.' : `Poslednja kopija pre ${age} dana.`}
-    <button class="btn btn-sm" style="margin-left:6px" onclick="exportJson()">⬇️ Preuzmi kopiju</button></div>`;
+    <button class="btn btn-sm" style="margin-left:6px" onclick="exportJson()">Preuzmi kopiju</button></div>`;
 }
 
 /* ---------- catalog ---------- */
@@ -756,18 +770,18 @@ function catalogHtml() {
   if (state.sup && !data.suppliers[state.sup]) state.sup = null;
   if (!state.sup && sups.length) state.sup = sups[0].id;
   const search = `<div class="search-wrap">
-      <span class="s-ico">🔍</span>
+      <span class="s-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
       <input class="input" id="search" placeholder="Pretraži sve artikle — naziv, šifra ili aparat" value="${esc(state.search)}" oninput="onSearch(this.value)" onkeydown="searchKey(event)" autocomplete="off">
       ${state.search ? `<button class="icon-btn s-clear" onclick="onSearch('', true)" title="Obriši pretragu (Esc)">✕</button>` : `<span class="kbd">/</span>`}
     </div>`;
   if (!sups.length) {
     return `<div class="cat-bar">${search}</div><div class="card empty">
-      <div class="big">📦</div>
+      
       <h3>Katalog je prazan</h3>
       <p>Dodajte dobavljače (npr. ADOC, VICOR…), u njima aparate, a u aparate artikle koje naručujete.</p>
       <div class="row-wrap" style="justify-content:center;margin-top:14px">
         <button class="btn btn-primary" onclick="openSupplierModal()">➕ Dodaj dobavljača</button>
-        <label class="btn">📥 Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="importOldApp(this.files[0])"></label>
+        <label class="btn">Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="importOldApp(this.files[0])"></label>
       </div>
       <p class="small muted" style="margin-top:10px">„Uvezi” čita fajl izvučen iz stare aplikacije (npr. <b>Podaci_trebovanje.txt</b>) i prenosi sve dobavljače, aparate, artikle i trenutnu listu.</p>
     </div>`;
@@ -798,7 +812,7 @@ function dueHtml() {
   if (!ids.length) return '';
   const shown = state.dueAll ? ids : ids.slice(0, 4);
   return `<section class="card due-card">
-    <div class="due-head"><h3>⏰ Verovatno uskoro treba</h3>
+    <div class="due-head"><h3>Verovatno uskoro treba</h3>
       <button class="btn btn-sm" onclick="addAllDue()">＋ Dodaj sve (${ids.length})</button></div>
     ${shown.map(id => {
       const d = DUE[id], p = itemPath(id);
@@ -816,16 +830,16 @@ function supplierHtml(s, supId) {
   const devs = devicesOf(supId);
   const last = list('orders').filter(o => o.supplierId === supId).sort((a, b) => b.sentAt - a.sentAt)[0];
   const meta = [
-    s.email ? `<a href="mailto:${esc(s.email)}">✉️ ${esc(s.email)}</a>` : `<span class="warn-chip">bez mejla</span>`,
-    s.contact ? `<span>👤 ${esc(s.contact)}</span>` : '',
-    s.phone ? `<a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>` : '',
-    last ? `<span>🕘 Poslednja: ${fmtDate(last.sentAt, false)} <button class="btn btn-sm btn-ghost" style="padding:2px 8px" onclick="repeatOrder('${last.id}')">🔁 Ponovi</button></span>` : ''
+    s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : `<span class="warn-chip">bez mejla</span>`,
+    s.contact ? `<span>${esc(s.contact)}</span>` : '',
+    s.phone ? `<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : '',
+    last ? `<span>Poslednja: ${fmtDate(last.sentAt, false)} <button class="btn btn-sm btn-ghost" style="padding:2px 8px" onclick="repeatOrder('${last.id}')">Ponovi</button></span>` : ''
   ].filter(Boolean).join('');
   const nItems = devs.reduce((n, d) => n + itemsOf(d.id).length, 0);
   if (state.popis === supId) return popisHtml(s, supId, devs);
   const sel = curDev(supId, devs);
   let body;
-  if (!devs.length) body = `<div class="card empty"><div class="big">🔬</div><h3>Nema aparata</h3><p>Dodajte aparat (npr. INTEGRA 400+, C501, E601) pa u njega artikle.</p>
+  if (!devs.length) body = `<div class="card empty"><h3>Nema aparata</h3><p>Dodajte aparat (npr. INTEGRA 400+, C501, E601) pa u njega artikle.</p>
       <button class="btn btn-primary" style="margin-top:10px" onclick="openDeviceModal('${supId}')">➕ Dodaj aparat</button></div>`;
   else if (sel === 'all') {
     const allCollapsed = devs.every(d => collapsed[d.id]);
@@ -833,18 +847,18 @@ function supplierHtml(s, supId) {
       devs.map(d => deviceHtml(d, true)).join('');
   } else body = deviceHtml(data.devices[sel] ? { id: sel, ...data.devices[sel] } : devs[0], false);
   const hint = state.edit
-    ? `<div class="edit-help"><span>✏️ <b>Naziv</b> menjaš direktno u polju (Enter)</span><span>📂 <b>Grupu</b> biraš iz menija ispod naziva</span><span>⠿ <b>Prevuci</b> pločicu u drugu grupu ili na tab aparata</span><span>☑ <b>Štikliraj više</b> za premeštanje/brisanje odjednom</span><span>⋯ šifra, količina, minimum</span><span>🗑 briše (može ↩ Poništi)</span></div>`
-    : (!cartEntries().length && nItems ? `<p class="hint">👆 Klik na pločicu stavlja artikal u listu; količina se posle menja sa − / +.</p>` : '');
+    ? `<div class="edit-help"><span><b>Naziv</b> menjaš direktno u polju (Enter)</span><span><b>Grupu</b> biraš iz menija ispod naziva</span><span>⠿ <b>Prevuci</b> pločicu u drugu grupu ili na tab aparata</span><span>☑ <b>Štikliraj više</b> za premeštanje/brisanje odjednom</span><span>⋯ šifra, količina, minimum</span><span>briše (može ↩ Poništi)</span></div>`
+    : (!cartEntries().length && nItems ? `<p class="hint">Klik na pločicu stavlja artikal u listu; količina se posle menja sa − / +.</p>` : '');
   return `<section class="sup-panel"><div class="sup-head">
       <div class="grow">
         <h2>${esc(s.name)} <span class="small muted" style="font-family:Inter;font-weight:500">· ${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></h2>
         <div class="sup-meta">${meta}</div>
       </div>
       <div class="row-wrap">
-        ${!state.edit && nItems ? `<button class="btn btn-sm" onclick="openPrintModal('${supId}')" title="Odštampaj praznu listu za ručni popis (aparat + magacin)">🖨️</button>
-        <button class="btn btn-sm" onclick="startPopis('${supId}')" title="Upišite šta je ostalo na stanju — aplikacija izračuna šta treba naručiti">📋 Popis</button>` : ''}
-        <button class="btn btn-sm ${state.edit ? 'edit-on' : ''}" onclick="toggleEdit()">${state.edit ? '✔ Gotovo uređivanje' : '✏️ Uredi katalog'}</button>
-        <button class="btn btn-sm" onclick="openSupplierModal('${supId}')">⚙️ Dobavljač</button>
+        ${!state.edit && nItems ? `<button class="btn btn-sm" onclick="openPrintModal('${supId}')" title="Odštampaj praznu listu za ručni popis (aparat + magacin)">${IC.print}</button>
+        <button class="btn btn-sm" onclick="startPopis('${supId}')" title="Upišite šta je ostalo na stanju — aplikacija izračuna šta treba naručiti">Popis</button>` : ''}
+        <button class="btn btn-sm ${state.edit ? 'edit-on' : ''}" onclick="toggleEdit()">${state.edit ? '✔ Gotovo uređivanje' : 'Uredi katalog'}</button>
+        <button class="btn btn-sm" onclick="openSupplierModal('${supId}')">Dobavljač</button>
       </div>
     </div>
     ${devs.length ? devTabsHtml(supId, devs, sel) : ''}
@@ -867,17 +881,17 @@ function devTabsHtml(supId, devs, sel) {
     const inCart = items.filter(i => cartQty(i.id) > 0).length;
     const due = items.some(i => DUE[i.id]);
     const dnd = state.edit ? ` ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTo(event,'${d.id}',null)"` : '';
-    return `<button class="dev-tab ${sel === d.id ? 'on' : ''}"${dnd} onclick="pickDev('${supId}','${d.id}')">🔬 ${esc(d.name)} <span class="n">${items.length}</span>${due ? '<span class="d" title="Ima artikala koje je vreme naručiti"></span>' : ''}${inCart ? `<span class="b" title="${inCart} artikala u listi">${inCart}</span>` : ''}</button>`;
+    return `<button class="dev-tab ${sel === d.id ? 'on' : ''}"${dnd} onclick="pickDev('${supId}','${d.id}')">${esc(d.name)} <span class="n">${items.length}</span>${due ? '<span class="d" title="Ima artikala koje je vreme naručiti"></span>' : ''}${inCart ? `<span class="b" title="${inCart} artikala u listi">${inCart}</span>` : ''}</button>`;
   }).join('');
   return `<div class="dev-tabs">${tabs}
     ${devs.length > 1 ? `<button class="dev-tab ${sel === 'all' ? 'on' : ''}" onclick="pickDev('${supId}','all')">☰ Svi aparati</button>` : ''}
     <button class="dev-tab add" onclick="openDeviceModal('${supId}')" title="Dodaj aparat">＋ Aparat</button></div>`;
 }
 const CATS = [
-  ['reag', '🧪 Reagensi'],
-  ['cal', '📏 Kalibratori'],
-  ['ctrl', '🎯 Kontrole'],
-  ['cons', '🧰 Potrošni materijal']
+  ['reag', 'Reagensi'],
+  ['cal', 'Kalibratori'],
+  ['ctrl', 'Kontrole'],
+  ['cons', 'Potrošni materijal']
 ];
 function itemCat(i) {
   if (i.cat && CATS.some(c => c[0] === i.cat)) return i.cat;
@@ -894,8 +908,8 @@ function deviceHtml(d, inAll) {
   const editBtns = state.edit ? `
       <button class="icon-btn" title="Pomeri levo" onclick="event.stopPropagation();moveDevice('${d.id}',-1)">←</button>
       <button class="icon-btn" title="Pomeri desno" onclick="event.stopPropagation();moveDevice('${d.id}',1)">→</button>
-      <button class="icon-btn" title="Prebaci kod drugog dobavljača" onclick="event.stopPropagation();openDeviceModal('${d.supplierId}','${d.id}')">⚙️</button>
-      <button class="icon-btn" title="Obriši aparat (može ↩ Poništi)" onclick="event.stopPropagation();deleteDevice('${d.id}')">🗑</button>` : '';
+      <button class="icon-btn" title="Prebaci kod drugog dobavljača" onclick="event.stopPropagation();openDeviceModal('${d.supplierId}','${d.id}')">${IC.gear}</button>
+      <button class="icon-btn" title="Obriši aparat (može ↩ Poništi)" onclick="event.stopPropagation();deleteDevice('${d.id}')">${IC.trash}</button>` : '';
   const devName = state.edit ? `<input class="et-dev" value="${esc(d.name)}" title="Naziv aparata" onclick="event.stopPropagation()" onchange="renameDevice('${d.id}',this)" onkeydown="if(event.key==='Enter')this.blur()">` : `<h3>${esc(d.name)}</h3>`;
   const groups = CATS.map(([k, label]) => ({ k, label, items: items.filter(i => itemCat(i) === k).sort(byName) })).filter(g => g.items.length || state.edit);
   const addTile = `<button class="tile add" onclick="openItemModal('${d.id}')">＋ Artikal</button>`;
@@ -905,7 +919,7 @@ function deviceHtml(d, inAll) {
     return `<div class="grp grp-${g.k}" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTo(event,'${d.id}','${g.k}')"><div class="cat-h">${g.label} <span class="k">${g.items.length}</span>${g.items.length ? `<button class="selall" onclick="selectGroup('${d.id}','${g.k}')">${allSel ? '☐ poništi izbor' : '☑ izaberi sve'}</button>` : ''}</div>
       <div class="tiles etiles">${g.items.map(etileHtml).join('')}
         <div class="tile qa"><input id="qa-${d.id}-${g.k}" placeholder="＋ novi artikal, pa Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAdd('${d.id}','${g.k}',this)}"></div></div></div>`;
-  }).join('') + `<p class="small muted" style="margin:10px 0 0">Za više artikala odjednom (sa šiframa): <button class="linkish" onclick="openItemModal('${d.id}')">📋 dodaj listu</button></p>`;
+  }).join('') + `<p class="small muted" style="margin:10px 0 0">Za više artikala odjednom (sa šiframa): <button class="linkish" onclick="openItemModal('${d.id}')">dodaj listu</button></p>`;
   else if (!items.length) inner = `<div class="tiles">${addTile}</div><p class="small muted" style="margin:8px 0 0">Ovaj aparat još nema artikala.</p>`;
   else inner = groups.map((g, gi) => `<div class="grp grp-${g.k}"><div class="cat-h">${g.label} <span class="k">${g.items.length}</span></div>
       <div class="tiles">${g.items.map(tileHtml).join('')}${gi === groups.length - 1 ? addTile : ''}</div></div>`).join('');
@@ -915,7 +929,7 @@ function deviceHtml(d, inAll) {
         <button class="dev-toggle" onclick="toggleDev('${d.id}')" title="${isCol ? 'Raširi' : 'Skupi'}">
           <span class="caret">▼</span>${devName}<span class="cnt">${items.length} art.</span>
         </button>
-        ${inCart ? `<span class="in-badge">🛒 ${inCart}</span>` : ''}
+        ${inCart ? `<span class="in-badge">${inCart}</span>` : ''}
         ${editBtns}
       </div>`
     : state.edit ? `<div class="dev-bar">${devName}<span class="cnt">${items.length} art.</span><span style="flex:1"></span>${editBtns}</div>`
@@ -938,7 +952,7 @@ function etileHtml(i) {
     <div class="et-row">
       <select class="et-cat" title="Grupa" onchange="relocate(['${i.id}'], null, this.value)">${catOptions(i)}</select>
       <button class="et-btn" title="Više: šifra, količina, jedinica, minimum, testova/pak.${meta ? ' — ' + meta : ''}" onclick="openItemModal('${i.deviceId}','${i.id}')">⋯</button>
-      <button class="et-btn del" title="Obriši (može ↩ Poništi)" onclick="deleteItems(['${i.id}'])">🗑</button>
+      <button class="et-btn del" title="Obriši (može ↩ Poništi)" onclick="deleteItems(['${i.id}'])">${IC.trash}</button>
     </div>
   </div>`;
 }
@@ -947,10 +961,10 @@ function tileHtml(i) {
   const def = Number(i.qty) || 1;
   const unit = esc(i.unit || 'kom');
   const pend = PENDING[i.id];
-  const marks = (pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span> ` : '') +
-    (DUE[i.id] ? `<span class="due" title="${esc(dueTitle(DUE[i.id]))}">⏰</span> ` : '');
+  const marks = (pend ? `<span class="mk mk-pend" title="${esc(pendTitle(pend))}">na putu</span> ` : '') +
+    (DUE[i.id] ? `<span class="mk mk-due" title="${esc(dueTitle(DUE[i.id]))}">naručiti</span> ` : '');
   const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', !q && def > 1 ? `×${def} ${unit}` : ''].filter(Boolean).join(' · ');
-  const body = `<div class="t-name" title="${esc(i.name)}">${state.edit ? '✏️ ' : ''}${marks}${esc(i.name)}</div>${meta ? `<div class="t-meta">${meta}</div>` : ''}`;
+  const body = `<div class="t-name" title="${esc(i.name)}">${state.edit ? '' : ''}${marks}${esc(i.name)}</div>${meta ? `<div class="t-meta">${meta}</div>` : ''}`;
   if (state.edit) return `<button class="tile editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">${body}</button>`;
   if (q) return `<div class="tile in" data-item="${i.id}" role="button" tabindex="0" title="Dodaj još ${def} ${unit}" onclick="addToCart('${i.id}')" onkeydown="if(event.key==='Enter')addToCart('${i.id}')">
       ${body}
@@ -973,7 +987,7 @@ function collapseAll(supId, on) {
 }
 function searchResultsHtml(q) {
   const res = searchItems(q);
-  if (!res.length) return `<div class="card empty"><div class="big">🔍</div><h3>Nema rezultata</h3><p>Nijedan artikal ne sadrži „${esc(q)}”.</p></div>`;
+  if (!res.length) return `<div class="card empty"><h3>Nema rezultata</h3><p>Nijedan artikal ne sadrži „${esc(q)}”.</p></div>`;
   return `<div class="card pad">
     <div class="small muted" style="margin-bottom:4px">${res.length} ${res.length === 1 ? 'artikal' : 'artikala'} · <b>Enter</b> dodaje prvi</div>
     ${res.map(({ i, p }) => {
@@ -981,7 +995,7 @@ function searchResultsHtml(q) {
       const pend = PENDING[i.id];
       return `<div class="res-row" data-item="${i.id}">
         <div class="grow">
-          <div>${pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span> ` : ''}<b>${highlight(i.name, q)}</b>${i.code ? ` <span class="small muted">#${highlight(i.code, q)}</span>` : ''}</div>
+          <div>${pend ? `<span class="mk mk-pend" title="${esc(pendTitle(pend))}">na putu</span> ` : ''}<b>${highlight(i.name, q)}</b>${i.code ? ` <span class="small muted">#${highlight(i.code, q)}</span>` : ''}</div>
           <div class="res-path">${esc(p.sup.name)} › ${highlight(p.dev.name, q)}</div>
         </div>
         ${qn ? `<span class="small" style="font-weight:700;color:var(--primary)">${qn} ${esc(i.unit || 'kom')} u listi</span>` : ''}
@@ -1133,7 +1147,7 @@ function bulkBarHtml() {
     <b>☑ ${ids.length} izabrano</b>
     <select onchange="if(this.value)relocate(selIds(), null, this.value)"><option value="">Premesti u grupu…</option>${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select>
     <select onchange="if(this.value)relocate(selIds(), this.value, null)"><option value="">Premesti na aparat…</option>${devOpts}</select>
-    <button class="btn btn-sm btn-danger" onclick="deleteItems(selIds())">🗑 Obriši</button>
+    <button class="btn btn-sm btn-danger" onclick="deleteItems(selIds())">Obriši</button>
     <button class="btn btn-sm btn-ghost" onclick="clearSel()" title="Poništi izbor">✕</button>
   </div>`;
 }
@@ -1149,7 +1163,7 @@ function addAllDue() {
   Object.keys(DUE).filter(id => itemPath(id)).forEach(id => { up['cart/' + id] = { qty: DUE[id].qty, at: Date.now() }; });
   const n = Object.keys(up).length;
   save(up);
-  toast(`⏰ ${n} ${n === 1 ? 'artikal dodat' : 'artikala dodato'} u listu — proverite količine.`, 'ok');
+  toast(`${n} ${n === 1 ? 'artikal dodat' : 'artikala dodato'} u listu — proverite količine.`, 'ok');
 }
 function snoozeDue(id) {
   const before = snapshot();
@@ -1177,7 +1191,7 @@ function popisHtml(s, supId, devs) {
       const unit = esc(i.unit || 'kom');
       const sub = [
         i.stockAt ? `prošli popis: ${fmtNum(i.stock)} ${unit} (${fmtDate(i.stockAt, false)})` : '',
-        pend ? `🚚 na putu ${pend.qty}` : ''
+        pend ? `na putu ${pend.qty}` : ''
       ].filter(Boolean).join(' · ');
       return `<tr>
         <td>${esc(i.name)} <span class="small muted">${esc(packLabel(i))}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</td>
@@ -1192,10 +1206,10 @@ function popisHtml(s, supId, devs) {
   }).join('');
   return `<div class="sup-head">
       <div class="grow">
-        <h2>📋 Popis — ${esc(s.name)}</h2>
+        <h2>Popis — ${esc(s.name)}</h2>
         <div class="sup-meta"><span>Upišite koliko je ostalo <b>na aparatu</b> (u testovima, ako je zadato „test/pak.”) i <b>u magacinu</b> (u pakovanjima). Aplikacija preračuna stanje u pakovanja i izračuna koliko treba: <b>minimum − stanje − na putu</b>. Enter prelazi na sledeće polje.</span></div>
       </div>
-      <div class="row-wrap"><button class="btn btn-sm" onclick="openPrintModal('${supId}')">🖨️ Lista za popis</button></div>
+      <div class="row-wrap"><button class="btn btn-sm" onclick="openPrintModal('${supId}')">Lista za popis</button></div>
     </div>
     <div class="card" style="padding:4px 10px 8px;overflow-x:auto">
       <table class="popis">
@@ -1271,15 +1285,15 @@ function applyPopis(supId) {
   save(up);
   if (window.innerWidth <= 900 && added) toggleCart(true);
   undoable(counted
-    ? `📋 Popis sačuvan (${counted} art.) — u listu ${added === 1 ? 'ubačen 1 artikal' : `ubačeno ${added} artikala`}.`
+    ? `Popis sačuvan (${counted} art.) — u listu ${added === 1 ? 'ubačen 1 artikal' : `ubačeno ${added} artikala`}.`
     : 'Minimumi i pakovanja su sačuvani.', before);
 }
 
 /* ---------- printed count sheets ---------- */
 function openPrintModal(supId) {
   const sups = suppliers().filter(s => devicesOf(s.id).some(d => itemsOf(d.id).length));
-  openModal('🖨️ Lista za popis', `
-    <p class="small muted" style="margin:0 0 6px">Prazna lista za ručni popis: za svaki artikal upisujete koliko je ostalo <b>na aparatu (testova)</b> i <b>u magacinu (kutija)</b>. Posle brojeve prepišete u „📋 Popis”.</p>
+  openModal('Lista za popis', `
+    <p class="small muted" style="margin:0 0 6px">Prazna lista za ručni popis: za svaki artikal upisujete koliko je ostalo <b>na aparatu (testova)</b> i <b>u magacinu (kutija)</b>. Posle brojeve prepišete u „Popis”.</p>
     <label class="fl">Dobavljači</label>
     <div style="display:grid;gap:6px;max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px">
       <label class="row"><input type="checkbox" id="pr-all" onchange="document.querySelectorAll('.pr-sup').forEach(c => c.checked = this.checked)"> <b>Svi</b></label>
@@ -1292,7 +1306,7 @@ function openPrintModal(supId) {
       <label class="row"><input type="checkbox" id="pr-code"> Šifra artikla</label>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-primary" onclick="printSelected()">🖨️ Štampaj</button>
+      <button class="btn btn-primary" onclick="printSelected()">Štampaj</button>
     </div>`);
 }
 function printSelected() {
@@ -1376,7 +1390,7 @@ function printHtml(html) {
 function openSupplierModal(id) {
   const s = id ? data.suppliers[id] : {};
   const nDev = id ? devicesOf(id).length : 0;
-  openModal(id ? '⚙️ Dobavljač' : '➕ Novi dobavljač', `
+  openModal(id ? 'Dobavljač' : '➕ Novi dobavljač', `
     <label class="fl">Naziv *</label>
     <input class="input" id="sm-name" value="${esc(s.name || '')}" placeholder="npr. ADOC">
     <label class="fl">Mejl za narudžbine</label>
@@ -1387,7 +1401,7 @@ function openSupplierModal(id) {
       <div class="grow"><label class="fl">Telefon</label><input class="input" id="sm-phone" type="tel" value="${esc(s.phone || '')}"></div>
     </div>
     <div class="modal-foot">
-      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteSupplier('${id}')">🗑 Obriši</button>` : ''}
+      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteSupplier('${id}')">Obriši</button>` : ''}
       ${id ? `<button class="btn" onclick="moveSupplier('${id}',-1)" title="Pomeri levo">←</button><button class="btn" onclick="moveSupplier('${id}',1)" title="Pomeri desno">→</button>` : ''}
       <button class="btn btn-primary" onclick="saveSupplier('${id || ''}')">Sačuvaj</button>
     </div>
@@ -1440,14 +1454,14 @@ function moveDevice(id, dir) { swapOrder('devices', devicesOf(data.devices[id].s
 function openDeviceModal(supId, id) {
   const d = id ? data.devices[id] : {};
   const n = id ? itemsOf(id).length : 0;
-  openModal(id ? '✏️ Aparat' : '➕ Novi aparat', `
+  openModal(id ? 'Aparat' : '➕ Novi aparat', `
     <p class="small muted" style="margin:0">Dobavljač: <b>${esc(data.suppliers[supId].name)}</b></p>
     <label class="fl">Naziv aparata *</label>
     <input class="input" id="dm-name" value="${esc(d.name || '')}" placeholder="npr. INTEGRA 400+" onkeydown="if(event.key==='Enter')saveDevice('${supId}','${id || ''}')">
     ${id ? `<label class="fl">Prebaci kod dobavljača</label>
       <select class="input" id="dm-sup">${suppliers().map(s => `<option value="${s.id}" ${s.id === supId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : ''}
     <div class="modal-foot">
-      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteDevice('${id}')">🗑 Obriši${n ? ` (i ${n} art.)` : ''}</button>` : ''}
+      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteDevice('${id}')">Obriši${n ? ` (i ${n} art.)` : ''}</button>` : ''}
       <button class="btn btn-primary" onclick="saveDevice('${supId}','${id || ''}')">Sačuvaj</button>
     </div>`);
   setTimeout(() => document.getElementById('dm-name').focus(), 50);
@@ -1483,7 +1497,7 @@ function unitOptions(sel) {
 function openItemModal(devId, id) {
   const i = id ? data.items[id] : { qty: 1, unit: 'kom' };
   const dev = data.devices[devId];
-  openModal(id ? '✏️ Artikal' : '➕ Novi artikal', `
+  openModal(id ? 'Artikal' : '➕ Novi artikal', `
     <p class="small muted" style="margin:0">${esc(data.suppliers[dev.supplierId].name)} › <b>${esc(dev.name)}</b></p>
     <div id="im-single">
       <label class="fl">Naziv artikla *</label>
@@ -1510,8 +1524,8 @@ function openItemModal(devId, id) {
       <div class="small muted" style="margin-top:4px">Format reda: <b>naziv; šifra; količina; jedinica; testova u pakovanju</b> — sve posle naziva je opciono.</div>
     </div>`}
     <div class="modal-foot">
-      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteItem('${id}')">🗑 Obriši</button>` :
-        `<button class="btn btn-ghost" style="margin-right:auto" id="im-toggle" onclick="toggleBulk()">📋 Više odjednom</button>`}
+      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteItem('${id}')">Obriši</button>` :
+        `<button class="btn btn-ghost" style="margin-right:auto" id="im-toggle" onclick="toggleBulk()">Više odjednom</button>`}
       ${id ? '' : `<button class="btn" id="im-more" onclick="saveItem('${devId}','', true)">Sačuvaj i dodaj još</button>`}
       <button class="btn btn-primary" onclick="saveItem('${devId}','${id || ''}')">Sačuvaj</button>
     </div>`);
@@ -1522,7 +1536,7 @@ function toggleBulk() {
   const on = bulk.classList.toggle('hidden');
   document.getElementById('im-single').classList.toggle('hidden', !on);
   document.getElementById('im-more').classList.toggle('hidden', !on);
-  document.getElementById('im-toggle').textContent = on ? '📋 Više odjednom' : '✏️ Jedan artikal';
+  document.getElementById('im-toggle').textContent = on ? 'Više odjednom' : 'Jedan artikal';
   if (!on) document.getElementById('im-bulk-text').focus();
 }
 function saveItem(devId, id, again) {
@@ -1585,8 +1599,8 @@ function addToCart(itemId) {
   const fab = document.getElementById('fab');
   fab.classList.remove('flash'); void fab.offsetWidth; fab.classList.add('flash');
   const pend = PENDING[itemId];
-  if (pend && q === (Number(it.qty) || 1)) toast(`🚚 „${it.name}” je već naručen ${agoText(pend.sentAt)} i još nije stigao.`);
-  else if (state.search) toast(`🛒 ${it.name} — ${q} ${it.unit || 'kom'} (${itemPath(itemId).sup.name})`);
+  if (pend && q === (Number(it.qty) || 1)) toast(`„${it.name}” je već naručen ${agoText(pend.sentAt)} i još nije stigao.`);
+  else if (state.search) toast(`${it.name} — ${q} ${it.unit || 'kom'} (${itemPath(itemId).sup.name})`);
 }
 function setQty(itemId, q) {
   q = Math.max(0, Math.round(Number(q) || 0));
@@ -1635,32 +1649,31 @@ function renderCart() {
     return `<div class="cart-sup">
       <div class="cart-sup-head">
         <b>${esc(g.sup.name)}</b><span class="small muted">${n} ${n === 1 ? 'stavka' : n < 5 ? 'stavke' : 'stavki'}</span>
-        <button class="btn btn-sm btn-primary" onclick="openSendModal('${g.supId}')">✉️ Pošalji</button>
+        <button class="btn btn-sm btn-primary" onclick="openSendModal('${g.supId}')">Pošalji</button>
       </div>
       ${g.devices.map(d => `<div class="cart-dev">${esc(d.dev.name)}</div>` + d.items.map(x => `
         <div class="cart-item" data-item="${x.id}">
-          <div class="nm">${PENDING[x.id] ? `<span class="pend" title="${esc(pendTitle(PENDING[x.id]))}">🚚</span> ` : ''}${esc(x.it.name)}${x.it.code ? `<span class="code">#${esc(x.it.code)}</span>` : ''}</div>
+          <div class="nm">${PENDING[x.id] ? `<span class="mk mk-pend" title="${esc(pendTitle(PENDING[x.id]))}">na putu</span> ` : ''}${esc(x.it.name)}${x.it.code ? `<span class="code">#${esc(x.it.code)}</span>` : ''}</div>
           <div class="step">
             <button onclick="stepQty('${x.id}',-1)" aria-label="Manje">−</button>
             <input type="number" min="0" inputmode="numeric" value="${x.qty}" onchange="setQty('${x.id}', this.value)" aria-label="Količina">
             <button onclick="stepQty('${x.id}',1)" aria-label="Više">+</button>
           </div>
           <span class="unit">${esc(x.it.unit || 'kom')}</span>
-          <button class="icon-btn" onclick="removeFromCart('${x.id}')" title="Skini sa liste">🗑</button>
+          <button class="icon-btn" onclick="removeFromCart('${x.id}')" title="Skini sa liste">${IC.trash}</button>
         </div>`).join('')).join('')}
     </div>`;
-  }).join('') : `<div class="empty" style="padding:30px 10px"><div class="big">🛒</div><p><b>Lista je prazna.</b><br>Kliknite na artikal u katalogu da ga dodate.${Object.keys(data.orders).length ? '<br>Ili u „Istoriji” ponovite neku raniju narudžbinu.' : ''}</p></div>`;
+  }).join('') : `<div class="empty" style="padding:30px 10px"><p><b>Lista je prazna.</b><br>Kliknite na artikal u katalogu da ga dodate.${Object.keys(data.orders).length ? '<br>Ili u „Istoriji” ponovite neku raniju narudžbinu.' : ''}</p></div>`;
   document.getElementById('cart').innerHTML = `
     <div class="cart-head">
-      <span class="cart-ico">🛒${total ? `<span class="b">${total}</span>` : ''}</span>
-      <h2>Lista trebovanja</h2>
-      ${groups.length ? `<button class="icon-btn" onclick="copyAll()" title="Kopiraj celu listu">📋</button>` : ''}
+      <h2>Lista trebovanja</h2>${total ? `<span class="cart-n" title="${total} kom ukupno">${total}</span>` : ''}
+      ${groups.length ? `<button class="icon-btn" onclick="copyAll()" title="Kopiraj celu listu">${IC.copy}</button>` : ''}
       <button class="icon-btn mobile-close" onclick="toggleCart(false)" title="Zatvori" style="${state.cartOpen ? '' : 'display:none'}">✕</button>
     </div>
     <div class="cart-body">${body}</div>
     ${groups.length ? `<div class="cart-foot">
-      ${groups.length > 1 ? `<div class="cart-note">Svaki dobavljač dobija svoj mejl — „✉️ Pošalji” pored imena.</div>` : ''}
-      <button class="btn btn-danger btn-block" onclick="clearCart()">🗑 Obriši celu listu</button>
+      ${groups.length > 1 ? `<div class="cart-note">Svaki dobavljač dobija svoj mejl — „Pošalji” pored imena.</div>` : ''}
+      <button class="btn btn-danger btn-block" onclick="clearCart()">Obriši celu listu</button>
     </div>` : ''}`;
 }
 function toggleCart(open) { state.cartOpen = open; renderCart(); }
@@ -1763,7 +1776,7 @@ function cartItemsFor(supId) {
 function defaultSubject(supName) { return `Trebovanje — ${supName} — ${fmtDate(Date.now(), false)}`; }
 async function copyAll() {
   const text = groupedCart().map(g => `== ${g.sup.name} ==\n` + orderText(g.supId, cartItemsFor(g.supId), '')).join('\n\n\n');
-  toast(await copyText(text) ? 'Lista je kopirana 📋' : 'Kopiranje nije uspelo.', 'ok');
+  toast(await copyText(text) ? 'Lista je kopirana ' : 'Kopiranje nije uspelo.', 'ok');
 }
 
 let sendCtx = null;
@@ -1774,7 +1787,7 @@ function openSendModal(supId, keep) {
   const prev = keep ? { to: document.getElementById('sd-to').value, subj: document.getElementById('sd-subj').value, note: document.getElementById('sd-note').value } : null;
   sendCtx = { supId, items };
   const html = mailStyle() === 'html';
-  openModal(`✉️ Narudžbina — ${esc(s.name)}`, `
+  openModal(`Narudžbina — ${esc(s.name)}`, `
     <label class="fl">Za (mejl dobavljača)</label>
     <input class="input" id="sd-to" type="email" value="${esc(s.email || '')}" placeholder="narudzbe@dobavljac.rs">
     <label class="fl">Naslov</label>
@@ -1784,16 +1797,16 @@ function openSendModal(supId, keep) {
     <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
       <label class="fl grow">Izgled mejla (${items.length} ${items.length === 1 ? 'stavka' : 'stavki'})</label>
       <div class="seg">
-        <button class="${html ? 'on' : ''}" onclick="setMailStyle('html')">📄 Profesionalni (tabela)</button>
-        <button class="${html ? '' : 'on'}" onclick="setMailStyle('text')">✏️ Običan tekst</button>
+        <button class="${html ? 'on' : ''}" onclick="setMailStyle('html')">Profesionalni (tabela)</button>
+        <button class="${html ? '' : 'on'}" onclick="setMailStyle('text')">Običan tekst</button>
       </div>
     </div>
     <div class="preview ${html ? 'mail' : ''}" id="sd-preview"></div>
     ${html ? `<div class="small muted" style="margin-top:4px">Tabela se u Gmail/Outlook ubacuje nalepljivanjem: posle klika aplikacija je kopira, a vi u mejlu pritisnete <b>Ctrl+V</b>.</div>` : ''}
     <div class="send-opts">
       <button class="send-opt main" onclick="sendGmail()"><span class="i"><svg width="26" height="20" viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M3 36h8V17L0 9v24c0 1.7 1.3 3 3 3z"/><path fill="#34A853" d="M37 36h8c1.7 0 3-1.3 3-3V9l-11 8z"/><path fill="#FBBC04" d="M37 3v14l11-8V5c0-3.7-4.2-5.8-7.2-3.6z"/><path fill="#EA4335" d="M11 17V3l13 9.8L37 3v14L24 26.8z"/><path fill="#C5221F" d="M0 5v4l11 8V3L7.2 1.4C4.2-.8 0 1.3 0 5z"/></svg></span><div><b>Pošalji preko Gmaila</b><span>Otvara Gmail u browseru (nalog na koji ste prijavljeni na ovom računaru) sa popunjenim mejlom — samo kliknete „Pošalji”.${data.settings && data.settings.gmail ? ` Nalog: <b style="display:inline">${esc(data.settings.gmail)}</b>` : ''}</span></div></button>
-      <button class="send-opt" onclick="sendMailto()"><span class="i">📧</span><div><b>Otvori u programu za mejl</b><span>Outlook, Thunderbird ili Pošta na računaru (podrazumevani program).</span></div></button>
-      <button class="send-opt" onclick="sendCopy()"><span class="i">📋</span><div><b>Samo kopiraj tekst</b><span>Za Viber, WhatsApp ili poruku — nalepite gde treba.</span></div></button>
+      <button class="send-opt" onclick="sendMailto()"><span class="i">${IC.mail}</span><div><b>Otvori u programu za mejl</b><span>Outlook, Thunderbird ili Pošta na računaru (podrazumevani program).</span></div></button>
+      <button class="send-opt" onclick="sendCopy()"><span class="i">${IC.copy}</span><div><b>Samo kopiraj tekst</b><span>Za Viber, WhatsApp ili poruku — nalepite gde treba.</span></div></button>
     </div>`, 'wide');
   if (prev) { document.getElementById('sd-to').value = prev.to; document.getElementById('sd-subj').value = prev.subj; document.getElementById('sd-note').value = prev.note; }
   updatePreview();
@@ -1839,9 +1852,9 @@ async function sendGmail(go) {
       <div class="step-row"><span class="num">2</span><div><b>U Gmailu kliknite u prazno telo mejla i pritisnite <kbd>Ctrl</kbd> + <kbd>V</kbd></b><br>(ili desni klik → <b>Nalepi</b>). Pojaviće se cela tabela — onda kliknite „Pošalji”.</div></div>
       <div class="row-wrap" style="justify-content:center;margin-top:16px">
         <button class="btn" onclick="openSendModal('${sendCtx.supId}')">← Nazad</button>
-        <button class="btn btn-primary" onclick="sendGmail(true)">📋 Kopiraj tabelu i otvori Gmail</button>
+        <button class="btn btn-primary" onclick="sendGmail(true)">Kopiraj tabelu i otvori Gmail</button>
       </div>
-      <p class="small muted" style="text-align:center;margin-top:12px">Ne želite da lepite? Izaberite „✏️ Običan tekst” — tada se sve upiše samo.</p>
+      <p class="small muted" style="text-align:center;margin-top:12px">Ne želite da lepite? Izaberite „Običan tekst” — tada se sve upiše samo.</p>
     </div>`;
     return;
   }
@@ -1861,15 +1874,15 @@ async function sendCopy() {
   if (!f) return;
   rememberEmail(f.to);
   const ok = f.html ? await copyRich(f.html, f.text) : await copyText(f.text);
-  toast(ok ? (f.html ? 'Mejl je kopiran sa tabelom 📋' : 'Tekst je kopiran 📋') : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
+  toast(ok ? (f.html ? 'Mejl je kopiran sa tabelom ' : 'Tekst je kopiran ') : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
   askSent(f, 'kopirano');
 }
 function askSent(f, via) {
   document.getElementById('modal-body').innerHTML = `<div class="done-box">
-      <div class="big">${via === 'kopirano' ? '📋' : '📧'}</div>
+      
       <h3>${via === 'gmail' ? 'Gmail je otvoren u novoj kartici' : via === 'mejl' ? 'Mejl je otvoren' : 'Tekst je kopiran'}</h3>
-      ${f.html && via !== 'kopirano' ? `<div class="paste-box"><b>👉 Kliknite u prazno telo mejla i pritisnite Ctrl+V</b><span>Ubaciće se uređena tabela sa narudžbinom. Primalac i naslov su već popunjeni — proverite i kliknite „Pošalji”.</span>
-        <button class="btn btn-sm" onclick="copyRich(${esc(JSON.stringify(f.html))}, ${esc(JSON.stringify(f.text))}).then(ok => toast(ok ? 'Ponovo kopirano 📋' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error'))">📋 Kopiraj ponovo</button></div>`
+      ${f.html && via !== 'kopirano' ? `<div class="paste-box"><b>Kliknite u prazno telo mejla i pritisnite Ctrl+V</b><span>Ubaciće se uređena tabela sa narudžbinom. Primalac i naslov su već popunjeni — proverite i kliknite „Pošalji”.</span>
+        <button class="btn btn-sm" onclick="copyRich(${esc(JSON.stringify(f.html))}, ${esc(JSON.stringify(f.text))}).then(ok => toast(ok ? 'Ponovo kopirano ' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error'))">Kopiraj ponovo</button></div>`
         : via === 'gmail' ? `<p class="small muted">Proverite mejl i kliknite „Pošalji” u Gmailu. Tekst je i kopiran — ako je nešto odsečeno, nalepite ga (Ctrl+V).</p>` : ''}
       <p class="muted">Kad pošaljete narudžbinu, sačuvajte je — stavke se skidaju sa liste i ulaze u istoriju.</p>
       <div class="row-wrap" style="justify-content:center;margin-top:14px">
@@ -1901,7 +1914,7 @@ function recordOrder(f, via) {
 function orderItems(o) { return Object.entries(o.items || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.n ?? 0) - (b.n ?? 0)); }
 function historyHtml() {
   const all = list('orders').sort((a, b) => b.sentAt - a.sentAt);
-  if (!all.length) return `<div class="card empty"><div class="big">🕘</div><h3>Još nema poslatih narudžbina</h3><p>Kad pošaljete listu dobavljaču, narudžbina se čuva ovde — može da se ponovi jednim klikom.</p></div>`;
+  if (!all.length) return `<div class="card empty"><h3>Još nema poslatih narudžbina</h3><p>Kad pošaljete listu dobavljaču, narudžbina se čuva ovde — može da se ponovi jednim klikom.</p></div>`;
   const supIds = [...new Set(all.map(o => o.supplierId))];
   const supName = id => (data.suppliers[id] && data.suppliers[id].name) || (all.find(o => o.supplierId === id) || {}).supplierName || '?';
   let lastMonth = '';
@@ -1911,7 +1924,7 @@ function historyHtml() {
   const waiting = all.filter(o => o.status !== 'received').length;
   const chips = [['all', 'Svi dobavljači'], ...supIds.map(id => [id, supName(id)])]
     .map(([id, l]) => `<button class="fchip ${state.histSup === id ? 'active' : ''}" onclick="state.histSup='${id}';render()">${esc(l)}</button>`).join('');
-  const st = [['all', 'Sve'], ['sent', '📤 Čeka isporuku'], ['received', '✅ Stiglo']]
+  const st = [['all', 'Sve'], ['sent', 'Čeka isporuku'], ['received', 'Stiglo']]
     .map(([id, l]) => `<button class="fchip ${state.histStatus === id ? 'active' : ''}" onclick="state.histStatus='${id}';render()">${l}</button>`).join('');
   return `<div class="stats">
       <div class="card stat"><b>${all.filter(o => o.sentAt >= monthStart).length}</b><span>ovog meseca</span></div>
@@ -1935,11 +1948,11 @@ function historyHtml() {
         </div>
         <div class="h-side">
           ${o.status === 'received'
-            ? `<span class="st received">✅ Stiglo${orderShort(o) ? ' delimično' : ''}</span>`
+            ? `<span class="st received">Stiglo${orderShort(o) ? ' delimično' : ''}</span>`
             : o.status === 'partial'
-            ? `<span class="st partial">🟡 Fali ${orderShort(o)}</span>
+            ? `<span class="st partial">Fali ${orderShort(o)}</span>
                <div class="h-age ${age >= 7 ? 'late' : ''}">čeka ${age <= 0 ? 'od danas' : age === 1 ? '1 dan' : age + ' dana'}</div>`
-            : `<button class="btn btn-sm" onclick="event.stopPropagation();setOrderStatus('${o.id}','received')" title="Označi da je isporuka stigla">✅ Stiglo?</button>
+            : `<button class="btn btn-sm" onclick="event.stopPropagation();setOrderStatus('${o.id}','received')" title="Označi da je isporuka stigla">Stiglo?</button>
                <div class="h-age ${age >= 7 ? 'late' : ''}">čeka ${age <= 0 ? 'od danas' : age === 1 ? '1 dan' : age + ' dana'}</div>`}
         </div>
       </div>`;
@@ -1967,27 +1980,27 @@ function openOrder(id) {
     const short = o.status === 'received' && x.got != null && got < q;
     return h + `<tr class="${short ? 'rc-row short' : ''}"><td>${name}</td><td class="q">${short ? `stiglo ${got} / ` : ''}${q} ${esc(x.unit || 'kom')}</td></tr>`;
   }).join('');
-  const viaL = { gmail: '📧 iz Gmaila', mejl: '📧 iz svog mejla', kopirano: '📋 kopirano' }[o.via] || o.via || '';
+  const viaL = { gmail: 'iz Gmaila', mejl: 'iz svog mejla', kopirano: 'kopirano' }[o.via] || o.via || '';
   const missing = its.filter(x => (Number(x.got) || 0) < Number(x.qty)).length;
-  const badge = o.status === 'received' ? '✅ Stiglo ' + fmtDate(o.receivedAt, false) + (o.restReordered ? ' · ostatak ponovo naručen' : '')
-    : o.status === 'partial' ? `🟡 Delimično stiglo — fali ${missing}` : '📤 Čeka isporuku';
-  openModal(`🧾 ${esc(o.supplierName)}`, `
+  const badge = o.status === 'received' ? 'Stiglo ' + fmtDate(o.receivedAt, false) + (o.restReordered ? ' · ostatak ponovo naručen' : '')
+    : o.status === 'partial' ? `Delimično stiglo — fali ${missing}` : 'Čeka isporuku';
+  openModal(`${esc(o.supplierName)}`, `
     <div class="small muted">
-      ${fmtDate(o.sentAt)}${o.sentBy ? ' · ' + esc(o.sentBy) : ''} · ${viaL}${o.email ? `<br>✉️ ${esc(o.email)}` : ''}
+      ${fmtDate(o.sentAt)}${o.sentBy ? ' · ' + esc(o.sentBy) : ''} · ${viaL}${o.email ? `<br>${esc(o.email)}` : ''}
     </div>
     <div style="margin-top:8px"><span class="st ${o.status}">${badge}</span></div>
     ${o.note ? `<p style="margin:10px 0 0"><b>Napomena:</b> ${esc(o.note)}</p>` : ''}
-    ${open ? `<p class="small" style="margin:12px 0 0"><b>📦 Prijem robe:</b> čekirajte šta je stiglo (ili upišite koliko). Ono što fali ostaje „na putu” 🚚.</p>` : ''}
+    ${open ? `<p class="small" style="margin:12px 0 0"><b>Prijem robe:</b> čekirajte šta je stiglo (ili upišite koliko). Ono što fali ostaje „na putu” .</p>` : ''}
     <table class="items"><thead><tr><th>Artikal</th><th style="text-align:right">${open ? 'Stiglo' : 'Količina'}</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="modal-foot">
-      <button class="btn btn-danger" style="margin-right:auto" onclick="deleteOrder('${id}')" title="Obriši iz istorije">🗑</button>
-      <button class="btn" onclick="copyOrder('${id}')" title="Kopiraj tekst">📋</button>
-      <button class="btn" onclick="repeatOrder('${id}')">🔁 Ponovi</button>
+      <button class="btn btn-danger" style="margin-right:auto" onclick="deleteOrder('${id}')" title="Obriši iz istorije">${IC.trash}</button>
+      <button class="btn" onclick="copyOrder('${id}')" title="Kopiraj tekst">${IC.copy}</button>
+      <button class="btn" onclick="repeatOrder('${id}')">Ponovi</button>
       ${o.status === 'received'
         ? `<button class="btn" onclick="setOrderStatus('${id}','sent')">↩ Nije stiglo</button>`
         : `${o.status === 'partial' ? `<button class="btn" onclick="reorderRest('${id}')" title="Ono što fali stavi u listu, a ovu narudžbinu zatvori">↪ Ostatak u listu</button>` : ''}
-           <button class="btn" onclick="saveReceipt('${id}')">💾 Sačuvaj prijem</button>
-           <button class="btn btn-primary" onclick="setOrderStatus('${id}','received')">✅ Sve stiglo</button>`}
+           <button class="btn" onclick="saveReceipt('${id}')">Sačuvaj prijem</button>
+           <button class="btn btn-primary" onclick="setOrderStatus('${id}','received')">Sve stiglo</button>`}
     </div>`, 'wide');
 }
 function rcCheck(id, q) { document.getElementById('rg-' + id).value = document.getElementById('rk-' + id).checked ? q : ''; }
@@ -2010,8 +2023,8 @@ function saveReceipt(id) {
   up[`orders/${id}/receivedAt`] = status === 'received' ? Date.now() : null;
   save(up);
   closeModal();
-  undoable(status === 'received' ? `✅ ${o.supplierName}: sve je stiglo.`
-    : status === 'partial' ? `🟡 ${o.supplierName}: stiglo ${full} od ${its.length} — ostatak je i dalje „na putu”.`
+  undoable(status === 'received' ? `${o.supplierName}: sve je stiglo.`
+    : status === 'partial' ? `${o.supplierName}: stiglo ${full} od ${its.length} — ostatak je i dalje „na putu”.`
     : 'Ništa nije označeno kao stiglo.', before);
 }
 function reorderRest(id) {
@@ -2039,12 +2052,12 @@ function setOrderStatus(id, status) {
   orderItems(data.orders[id]).forEach(x => { up[`orders/${id}/items/${x.id}/got`] = status === 'received' ? Number(x.qty) : null; });
   save(up);
   closeModal();
-  undoable(status === 'received' ? `✅ ${data.orders[id].supplierName}: isporuka je stigla.` : 'Vraćeno na „čeka isporuku”.', before);
+  undoable(status === 'received' ? `${data.orders[id].supplierName}: isporuka je stigla.` : 'Vraćeno na „čeka isporuku”.', before);
 }
 async function copyOrder(id) {
   const o = data.orders[id];
   const ok = await copyText(orderText(o.supplierId, orderItems(o), o.note));
-  toast(ok ? 'Kopirano 📋' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
+  toast(ok ? 'Kopirano ' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
 }
 function deleteOrder(id) {
   const before = snapshot();
@@ -2068,13 +2081,13 @@ function repeatOrder(id) {
   state.sup = o.supplierId in data.suppliers ? o.supplierId : state.sup;
   render();
   if (window.innerWidth <= 900 && added) toggleCart(true);
-  toast(`🔁 ${added} stavki dodato u listu` + (missing.length ? ` · nema više u katalogu: ${missing.join(', ')}` : ''), missing.length ? '' : 'ok');
+  toast(`${added} stavki dodato u listu` + (missing.length ? ` · nema više u katalogu: ${missing.join(', ')}` : ''), missing.length ? '' : 'ok');
 }
 
 /* ---------- settings ---------- */
 function openSettings() {
   const st = data.settings || {};
-  openModal('⚙️ Podešavanja', `
+  openModal('Podešavanja', `
     <label class="fl">Uvod mejla</label>
     <textarea class="input" id="st-intro" rows="3">${esc(st.intro || DEFAULT_INTRO)}</textarea>
     <label class="fl">Potpis (ime, laboratorija, telefon)</label>
@@ -2087,11 +2100,11 @@ function openSettings() {
     <hr style="border:0;border-top:1px solid var(--border);margin:18px 0 6px">
     <label class="fl">Rezervna kopija</label>
     <div class="row-wrap">
-      <button class="btn btn-sm" onclick="exportJson()">⬇️ Preuzmi kopiju (JSON)</button>
-      <label class="btn btn-sm">⬆️ Vrati iz kopije<input type="file" accept="application/json,.json" class="hidden" onchange="importJson(this.files[0])"></label>
-      <label class="btn btn-sm">📥 Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="closeModal();importOldApp(this.files[0])"></label>
+      <button class="btn btn-sm" onclick="exportJson()">Preuzmi kopiju (JSON)</button>
+      <label class="btn btn-sm">Vrati iz kopije<input type="file" accept="application/json,.json" class="hidden" onchange="importJson(this.files[0])"></label>
+      <label class="btn btn-sm">Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="closeModal();importOldApp(this.files[0])"></label>
     </div>
-    <p class="small muted" style="margin-top:10px">💾 Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
+    <p class="small muted" style="margin-top:10px">Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
       Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>`);
 }
 function saveSettings() {
@@ -2200,7 +2213,7 @@ function importOldApp(file) {
     const first = suppliers()[0];
     if (!state.sup && first) state.sup = first.id;
     render();
-    undoable(`📥 Uvezeno: ${nS} dobavljača, ${nD} aparata, ${nI} artikala` + (nC ? `, ${nC} u listu` : '') + (dup ? ` (${dup} duplikata preskočeno)` : '') + '.', before);
+    undoable(`Uvezeno: ${nS} dobavljača, ${nD} aparata, ${nI} artikala` + (nC ? `, ${nC} u listu` : '') + (dup ? ` (${dup} duplikata preskočeno)` : '') + '.', before);
   }).catch(err => toast('Ne mogu da pročitam fajl: ' + (err.message || err), 'error'));
 }
 function seedFromOldApp() {
