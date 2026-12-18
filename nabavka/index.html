@@ -459,6 +459,11 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 .step-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: var(--bg); font-size: 14px; }
 .step-row .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; font-weight: 800; }
 kbd { display: inline-block; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; font-size: 13px; font-weight: 700; background: var(--surface2); }
+.custom-text { margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; background: var(--bg); }
+.custom-text summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--primary-dark); }
+.custom-text[open] summary { margin-bottom: 4px; }
+.set-h { font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin: 16px 0 2px; padding-top: 10px; border-top: 1px solid var(--border); }
+.set-h:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
 .paste-box { display: grid; gap: 6px; justify-items: center; background: var(--primary-light); border: 2px dashed var(--primary); border-radius: 12px; padding: 12px 14px; margin: 10px 0 4px; }
 .paste-box b { font-size: 16px; color: var(--primary-dark, var(--primary)); }
 .paste-box span { font-size: 13px; color: var(--text2); }
@@ -1688,13 +1693,38 @@ function renderCart() {
 function toggleCart(open) { state.cartOpen = open; renderCart(); }
 
 /* ---------- order text & sending ---------- */
-const CLOSING = 'Molimo Vas da potvrdite prijem narudžbine i javite okvirni rok isporuke.';
-function orderText(supId, items, note) {
-  // items: [{ device, name, code, unit, qty }] in display order
+const DEFAULT_CLOSING = 'Molimo Vas da potvrdite prijem narudžbine i javite okvirni rok isporuke.\n\nHvala unapred i srdačan pozdrav,';
+const DEFAULT_SUBJECT = 'Trebovanje — {dobavljac} — {datum}';
+const DEFAULT_TITLE = 'Trebovanje materijala';
+// {dobavljac}, {kontakt}, {datum} can be used anywhere in the mail text.
+function fillVars(t, supId) {
+  const s = data.suppliers[supId] || {};
+  return String(t || '').replace(/\{dobavljac\}|\{dobavljač\}/gi, s.name || '').replace(/\{kontakt\}/gi, s.contact || '')
+    .replace(/\{datum\}/gi, fmtDate(Date.now(), false)).replace(/[ \t]+([,.!?:;])/g, '$1').replace(/[ \t]{2,}/g, ' ');
+}
+// over = text typed for this one mail (send window); otherwise the saved texts from Settings
+function mailParts(supId, over) {
   const st = data.settings || {};
+  over = over || {};
+  return {
+    intro: fillVars((over.intro ?? (st.intro || DEFAULT_INTRO)).trim(), supId),
+    closing: fillVars((over.closing ?? (st.closing || DEFAULT_CLOSING)).trim(), supId),
+    title: fillVars(st.title || DEFAULT_TITLE, supId),
+    sig: (st.signature || '').trim()
+  };
+}
+function curOver() {
+  const i = document.getElementById('sd-intro'), c = document.getElementById('sd-closing');
+  return i && c ? { intro: i.value, closing: c.value } : {};
+}
+function orderText(supId, items, note, over) {
+  // items: [{ device, name, code, unit, qty }] in display order
+  const m = mailParts(supId, over);
   const sup = data.suppliers[supId];
   const line = '────────────────────────────';
-  const lines = [(st.intro || DEFAULT_INTRO).trim(), '', `TREBOVANJE${sup ? ' — ' + sup.name : ''} — ${fmtDate(Date.now(), false)}`, line];
+  const lines = [];
+  if (m.intro) lines.push(m.intro, '');
+  lines.push(`${m.title.toUpperCase()}${sup ? ' — ' + sup.name : ''} — ${fmtDate(Date.now(), false)}`, line);
   let dev = null, n = 0;
   items.forEach(x => {
     if (x.device !== dev) {
@@ -1707,13 +1737,13 @@ function orderText(supId, items, note) {
   });
   lines.push(line, `Ukupno stavki: ${items.length}`);
   if (note) lines.push('', 'Napomena: ' + note);
-  lines.push('', CLOSING, '', 'Hvala unapred i srdačan pozdrav,');
-  if (st.signature) lines.push('', st.signature.trim());
+  if (m.closing) lines.push('', m.closing);
+  if (m.sig) lines.push('', m.sig);
   return lines.join('\n');
 }
 // Same order as a formatted (HTML) mail: inline styles and tables only, so it survives pasting into Gmail/Outlook.
-function orderHtml(supId, items, note) {
-  const st = data.settings || {};
+function orderHtml(supId, items, note, over) {
+  const m = mailParts(supId, over);
   const sup = data.suppliers[supId];
   const F = 'font-family:Arial,Helvetica,sans-serif;';
   const br = t => esc(t).replace(/\n/g, '<br>');
@@ -1734,12 +1764,13 @@ function orderHtml(supId, items, note) {
       ${hasCode ? `<td style="${td}color:#475569;font-size:13px;white-space:nowrap;">${esc(x.code || '—')}</td>` : ''}
       <td style="${td}text-align:right;white-space:nowrap;color:#0F172A;font-size:14px;"><b>${x.qty}</b> ${esc(x.unit || 'kom')}</td></tr>`;
   });
-  const sig = (st.signature || '').trim().split('\n').filter(Boolean);
+  const sig = m.sig.split('\n').filter(Boolean);
+  const paras = t => t.split(/\n\s*\n/).map(p => `<p style="margin:14px 0 0;">${br(p.trim())}</p>`).join('');
   return `<div style="${F}font-size:14px;line-height:1.5;color:#0F172A;max-width:680px;">
-  <p style="margin:0 0 16px;">${br((st.intro || DEFAULT_INTRO).trim())}</p>
+  ${m.intro ? `<p style="margin:0 0 16px;">${br(m.intro)}</p>` : ''}
   <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 12px;"><tr>
     <td style="${F}border-left:4px solid #EA580C;padding:2px 0 2px 12px;">
-      <div style="font-size:18px;font-weight:bold;color:#0F172A;">Trebovanje materijala</div>
+      <div style="font-size:18px;font-weight:bold;color:#0F172A;">${esc(m.title)}</div>
       <div style="font-size:13px;color:#64748B;">${sup ? 'Dobavljač: <b style="color:#334155;">' + esc(sup.name) + '</b> &nbsp;·&nbsp; ' : ''}Datum: ${fmtDate(Date.now(), false)} &nbsp;·&nbsp; Stavki: ${items.length}</div>
     </td></tr></table>
   <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;border:1px solid #CBD5E1;max-width:680px;">
@@ -1747,8 +1778,7 @@ function orderHtml(supId, items, note) {
     ${rows}
   </table>
   ${note ? `<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:14px 0 0;max-width:680px;"><tr><td style="${F}background:#FFF7ED;border-left:4px solid #F59E0B;padding:10px 12px;font-size:14px;color:#7C2D12;"><b>Napomena:</b> ${br(note)}</td></tr></table>` : ''}
-  <p style="margin:18px 0 0;">${CLOSING}</p>
-  <p style="margin:14px 0 0;">Hvala unapred i srdačan pozdrav,</p>
+  ${m.closing ? `<div style="margin-top:4px;">${paras(m.closing)}</div>` : ''}
   ${sig.length ? `<p style="margin:14px 0 0;padding-top:10px;border-top:1px solid #E2E8F0;font-size:13px;color:#475569;"><b style="color:#0F172A;font-size:14px;">${esc(sig[0])}</b>${sig.slice(1).map(l => '<br>' + esc(l)).join('')}</p>` : ''}
 </div>`;
 }
@@ -1782,7 +1812,7 @@ function cartItemsFor(supId) {
   g.devices.forEach(d => d.items.forEach(x => out.push({ id: x.id, device: d.dev.name, name: x.it.name, code: x.it.code || '', unit: x.it.unit || 'kom', qty: x.qty })));
   return out;
 }
-function defaultSubject(supName) { return `Trebovanje — ${supName} — ${fmtDate(Date.now(), false)}`; }
+function defaultSubject(supId) { return fillVars((data.settings && data.settings.subject) || DEFAULT_SUBJECT, supId); }
 async function copyAll() {
   const text = groupedCart().map(g => `== ${g.sup.name} ==\n` + orderText(g.supId, cartItemsFor(g.supId), '')).join('\n\n\n');
   toast(await copyText(text) ? 'Lista je kopirana ' : 'Kopiranje nije uspelo.', 'ok');
@@ -1793,16 +1823,27 @@ function openSendModal(supId, keep) {
   const s = data.suppliers[supId];
   const items = cartItemsFor(supId);
   if (!items.length) return;
-  const prev = keep ? { to: document.getElementById('sd-to').value, subj: document.getElementById('sd-subj').value, note: document.getElementById('sd-note').value } : null;
+  const prev = keep ? { to: document.getElementById('sd-to').value, subj: document.getElementById('sd-subj').value, note: document.getElementById('sd-note').value, ...curOver(),
+    open: document.getElementById('sd-custom').open } : null;
+  const stt = data.settings || {};
   sendCtx = { supId, items };
   const html = mailStyle() === 'html';
   openModal(`Narudžbina — ${esc(s.name)}`, `
     <label class="fl">Za (mejl dobavljača)</label>
     <input class="input" id="sd-to" type="email" value="${esc(s.email || '')}" placeholder="narudzbe@dobavljac.rs">
     <label class="fl">Naslov</label>
-    <input class="input" id="sd-subj" value="${esc(defaultSubject(s.name))}">
+    <input class="input" id="sd-subj" value="${esc(defaultSubject(supId))}">
     <label class="fl">Napomena (opciono)</label>
     <textarea class="input" id="sd-note" rows="2" placeholder="npr. Hitno, isporuka do petka" oninput="updatePreview()"></textarea>
+    <details class="custom-text" id="sd-custom">
+      <summary>Uredi tekst mejla</summary>
+      <label class="fl">Uvod (pre tabele)</label>
+      <textarea class="input" id="sd-intro" rows="3" oninput="updatePreview()">${esc(stt.intro || DEFAULT_INTRO)}</textarea>
+      <label class="fl">Završetak (posle tabele)</label>
+      <textarea class="input" id="sd-closing" rows="3" oninput="updatePreview()">${esc(stt.closing || DEFAULT_CLOSING)}</textarea>
+      <div class="small muted" style="margin-top:4px">Možete koristiti <b>{dobavljac}</b>, <b>{kontakt}</b> i <b>{datum}</b> — zamene se same. Prazan red = novi pasus.</div>
+      <label class="row small" style="margin-top:8px;gap:6px;cursor:pointer"><input type="checkbox" id="sd-remember"> Zapamti ovaj tekst za sve buduće mejlove</label>
+    </details>
     <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
       <label class="fl grow">Izgled mejla (${items.length} ${items.length === 1 ? 'stavka' : 'stavki'})</label>
       <div class="seg">
@@ -1817,23 +1858,33 @@ function openSendModal(supId, keep) {
       <button class="send-opt" onclick="sendMailto()"><span class="i">${IC.mail}</span><div><b>Otvori u programu za mejl</b><span>Outlook, Thunderbird ili Pošta na računaru (podrazumevani program).</span></div></button>
       <button class="send-opt" onclick="sendCopy()"><span class="i">${IC.copy}</span><div><b>Samo kopiraj tekst</b><span>Za Viber, WhatsApp ili poruku — nalepite gde treba.</span></div></button>
     </div>`, 'wide');
-  if (prev) { document.getElementById('sd-to').value = prev.to; document.getElementById('sd-subj').value = prev.subj; document.getElementById('sd-note').value = prev.note; }
+  if (prev) {
+    document.getElementById('sd-to').value = prev.to; document.getElementById('sd-subj').value = prev.subj; document.getElementById('sd-note').value = prev.note;
+    document.getElementById('sd-intro').value = prev.intro; document.getElementById('sd-closing').value = prev.closing; document.getElementById('sd-custom').open = prev.open;
+  }
   updatePreview();
 }
 function updatePreview() {
   if (!sendCtx) return;
   const note = (document.getElementById('sd-note') || {}).value || '';
   const el = document.getElementById('sd-preview');
-  if (mailStyle() === 'html') el.innerHTML = orderHtml(sendCtx.supId, sendCtx.items, note.trim());
-  else el.textContent = orderText(sendCtx.supId, sendCtx.items, note.trim());
+  if (mailStyle() === 'html') el.innerHTML = orderHtml(sendCtx.supId, sendCtx.items, note.trim(), curOver());
+  else el.textContent = orderText(sendCtx.supId, sendCtx.items, note.trim(), curOver());
 }
 function sendFields(needEmail) {
+  const rem = document.getElementById('sd-remember');
+  if (rem && rem.checked) {
+    const o = curOver();
+    save({ 'settings/intro': o.intro.trim(), 'settings/closing': o.closing.trim() }, true);
+    rem.checked = false;
+    toast('Tekst je sačuvan kao podrazumevani.', 'ok');
+  }
   const to = cleanEmails(document.getElementById('sd-to').value);
   if (needEmail && !to) { toast('Upišite mejl dobavljača.', 'error'); document.getElementById('sd-to').focus(); return null; }
   if (to && !validEmails(to)) { toast('Mejl adresa nije ispravna.', 'error'); return null; }
   const note = document.getElementById('sd-note').value.trim();
-  return { to, subject: document.getElementById('sd-subj').value.trim() || defaultSubject(data.suppliers[sendCtx.supId].name), note, text: orderText(sendCtx.supId, sendCtx.items, note),
-    html: mailStyle() === 'html' ? orderHtml(sendCtx.supId, sendCtx.items, note) : '' };
+  return { to, subject: document.getElementById('sd-subj').value.trim() || defaultSubject(sendCtx.supId), note, text: orderText(sendCtx.supId, sendCtx.items, note, curOver()),
+    html: mailStyle() === 'html' ? orderHtml(sendCtx.supId, sendCtx.items, note, curOver()) : '' };
 }
 function rememberEmail(to) {
   const s = data.suppliers[sendCtx.supId];
@@ -2097,11 +2148,21 @@ function repeatOrder(id) {
 function openSettings() {
   const st = data.settings || {};
   openModal('Podešavanja', `
-    <label class="fl">Uvod mejla</label>
+    <div class="set-h">Tekst mejla</div>
+    <label class="fl">Naslov mejla (subject)</label>
+    <input class="input" id="st-subject" value="${esc(st.subject || DEFAULT_SUBJECT)}">
+    <label class="fl">Uvod (pre tabele)</label>
     <textarea class="input" id="st-intro" rows="3">${esc(st.intro || DEFAULT_INTRO)}</textarea>
+    <label class="fl">Naslov iznad tabele</label>
+    <input class="input" id="st-title" value="${esc(st.title || DEFAULT_TITLE)}">
+    <label class="fl">Završetak (posle tabele)</label>
+    <textarea class="input" id="st-closing" rows="3">${esc(st.closing || DEFAULT_CLOSING)}</textarea>
+    <div class="small muted" style="margin-top:4px">U tekstu možete koristiti <b>{dobavljac}</b>, <b>{kontakt}</b> (kontakt osoba dobavljača) i <b>{datum}</b> — aplikacija ih zameni. Npr. „Poštovani {kontakt},”. Prazan red = novi pasus.
+      <button class="linkish" onclick="resetMailText()">Vrati podrazumevani tekst</button></div>
     <label class="fl">Potpis (ime, laboratorija, telefon)</label>
     <textarea class="input" id="st-sig" rows="3" placeholder="npr. Biohemijska laboratorija\nDom zdravlja …\ntel. 0xx/xxx-xxx">${esc(st.signature || '')}</textarea>
-    <div class="small muted" style="margin-top:4px">Potpis ide na kraj svakog mejla.</div>
+    <div class="small muted" style="margin-top:4px">Potpis ide na kraj svakog mejla. Ako Gmail već dodaje vaš potpis, ostavite prazno.</div>
+    <div class="set-h">Slanje</div>
     <label class="fl">Gmail nalog za slanje (opciono)</label>
     <input class="input" id="st-gmail" type="email" value="${esc(st.gmail || '')}" placeholder="npr. laboratorija@gmail.com">
     <div class="small muted" style="margin-top:4px">Ako ste u browseru prijavljeni na više Gmail naloga, upišite sa kog se šalje. Inače ostavite prazno.</div>
@@ -2116,8 +2177,17 @@ function openSettings() {
     <p class="small muted" style="margin-top:10px">Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
       Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>`);
 }
+function resetMailText() {
+  document.getElementById('st-subject').value = DEFAULT_SUBJECT;
+  document.getElementById('st-intro').value = DEFAULT_INTRO;
+  document.getElementById('st-title').value = DEFAULT_TITLE;
+  document.getElementById('st-closing').value = DEFAULT_CLOSING;
+  toast('Vraćen podrazumevani tekst — kliknite „Sačuvaj”.', '');
+}
 function saveSettings() {
-  save({ settings: { intro: document.getElementById('st-intro').value.trim() || DEFAULT_INTRO, signature: document.getElementById('st-sig').value.trim(),
+  const v = id => document.getElementById(id).value.trim();
+  save({ settings: { ...data.settings, intro: v('st-intro'), closing: v('st-closing'), subject: v('st-subject') || DEFAULT_SUBJECT, title: v('st-title') || DEFAULT_TITLE,
+    signature: v('st-sig'),
     gmail: cleanEmails(document.getElementById('st-gmail').value) || '' } });
   closeModal();
   toast('Podešavanja sačuvana.', 'ok');
