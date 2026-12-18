@@ -103,6 +103,10 @@ vraća i na drugom računaru.
   artikal (naziv, šifra, podrazumevana količina, jedinica). „✏️ Uredi
   katalog” uključuje menjanje/brisanje; „📋 Više odjednom” dodaje mnogo
   artikala (`naziv; šifra; količina; jedinica`, svaki u svom redu).
+- **Pregled:** aparati su podtabovi (jedan po jedan ili „☰ Svi aparati”),
+  artikli su pločice po abecedi, podeljene u grupe Reagensi / Kalibratori /
+  Kontrole / Potrošni materijal. Grupa se pogađa iz naziva; u artiklu se može
+  ručno izabrati („Grupa”).
 - **Pretraga** kroz sve dobavljače po nazivu ili šifri.
 - **Lista trebovanja** grupisana po dobavljaču i aparatu. „✉️ Pošalji” pored
   dobavljača otvara mejl (Outlook/Gmail) sa popunjenom porukom ili kopira tekst.

@@ -244,6 +244,40 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .rc-row.short td { color: var(--warning); }
 .st.partial { background: var(--warning-light); color: var(--warning); }
 .pulse { animation: flash .6s; }
+.dev-tabs { display: flex; gap: 2px; overflow-x: auto; margin: 4px 0 14px; border-bottom: 2px solid var(--border); scrollbar-width: thin; }
+.dev-tab { border: 0; background: transparent; padding: 10px 14px 9px; font-weight: 600; font-size: 14px; color: var(--text2); border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; border-radius: 8px 8px 0 0; }
+.dev-tab:hover { background: var(--primary-light); }
+.dev-tab.on { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-light); }
+.dev-tab .n { font-size: 11px; color: var(--text3); font-weight: 500; }
+.dev-tab .b { background: var(--primary); color: var(--on-primary); font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
+.dev-tab .d { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+.dev-tab.add { color: var(--primary); font-weight: 600; }
+.dev-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.dev-bar h3 { font-size: 18px; flex: 1; min-width: 0; }
+.dev-bar .cnt { font-size: 12px; color: var(--text3); font-weight: 500; font-family: Inter, sans-serif; }
+.cat-h { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; color: var(--text3); margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
+.cat-h::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.cat-h .k { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.dev .cat-h:first-of-type, .dev-body > .cat-h:first-child { margin-top: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.tile { position: relative; border: 1px solid var(--border); background: var(--surface2); border-radius: 10px; padding: 8px 11px; cursor: pointer; min-height: 56px;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; transition: border-color .15s, background .15s, transform .1s; user-select: none; }
+.tile:hover { border-color: var(--primary); }
+.tile:active { transform: scale(.98); }
+.tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.tile .t-name { font-size: 14px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.tile .t-meta { font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile.in { background: var(--primary-light); border-color: var(--primary); box-shadow: inset 4px 0 0 var(--primary); }
+.tile .tq { display: flex; align-items: center; gap: 8px; margin-top: 5px; cursor: default; }
+.tile .tq .step { background: var(--surface2); border-color: var(--primary); }
+.tile .tq .step button { width: 30px; height: 26px; }
+.tile .tq .step b { min-width: 26px; text-align: center; font-size: 14px; }
+.tile .tq small { font-size: 11.5px; color: var(--text3); }
+.tile.editing { border-style: dashed; border-color: var(--accent2); }
+.tile.add { border-style: dashed; color: var(--primary); background: transparent; align-items: center; font-weight: 600; font-size: 14px; }
+.dev.collapsed .dev-body { display: none; }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .tile { padding: 7px 9px; } .tile .t-name { font-size: 13.5px; } }
+
 .chip.editing { border-style: dashed; border-color: var(--accent2); }
 .chip.add { color: var(--primary); border-style: dashed; background: transparent; font-weight: 600; }
 .fab.flash { animation: bump .45s; }
@@ -427,6 +461,7 @@ const BACKUP_REMIND_DAYS = 14;
 let data = emptyData();
 let PENDING = {};       // itemId -> { sentAt, qty } for orders still waiting for delivery
 let collapsed = lsGet('nabavka-collapsed') || {};
+let devSel = lsGet('nabavka-dev') || {};   // supId -> deviceId | 'all'
 let pulseId = null;
 let DUE = {};           // itemId -> { every, since, qty } for items that are usually re-ordered about now
 let state = { view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
@@ -683,70 +718,115 @@ function supplierHtml(s, supId) {
     last ? `<span>🕘 Poslednja: ${fmtDate(last.sentAt, false)} <button class="btn btn-sm btn-ghost" style="padding:2px 8px" onclick="repeatOrder('${last.id}')">🔁 Ponovi</button></span>` : ''
   ].filter(Boolean).join('');
   const nItems = devs.reduce((n, d) => n + itemsOf(d.id).length, 0);
-  const allCollapsed = devs.length && devs.every(d => collapsed[d.id]);
-  const devHtml = devs.map(d => deviceHtml(d)).join('') || `<div class="card empty"><div class="big">🔬</div><h3>Nema aparata</h3><p>Dodajte aparat (npr. INTEGRA 400+, C501, E601) pa u njega artikle.</p>
-      <button class="btn btn-primary" style="margin-top:10px" onclick="openDeviceModal('${supId}')">➕ Dodaj aparat</button></div>`;
   if (state.popis === supId) return popisHtml(s, supId, devs);
+  const sel = curDev(supId, devs);
+  let body;
+  if (!devs.length) body = `<div class="card empty"><div class="big">🔬</div><h3>Nema aparata</h3><p>Dodajte aparat (npr. INTEGRA 400+, C501, E601) pa u njega artikle.</p>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="openDeviceModal('${supId}')">➕ Dodaj aparat</button></div>`;
+  else if (sel === 'all') {
+    const allCollapsed = devs.every(d => collapsed[d.id]);
+    body = (devs.length > 1 && !state.edit ? `<div style="text-align:right;margin:-6px 0 6px"><button class="linkish" onclick="collapseAll('${supId}', ${allCollapsed ? 'false' : 'true'})">${allCollapsed ? '⇣ Raširi sve' : '⇡ Skupi sve'}</button></div>` : '') +
+      devs.map(d => deviceHtml(d, true)).join('');
+  } else body = deviceHtml(data.devices[sel] ? { id: sel, ...data.devices[sel] } : devs[0], false);
   const hint = state.edit
-    ? `<p class="hint">✏️ Režim uređivanja: klik na artikal ga menja ili briše; strelice menjaju redosled aparata.</p>`
-    : (!cartEntries().length && nItems ? `<p class="hint">👆 Klik na artikal ga stavlja u listu. Posle se količina menja sa − / + na samom artiklu.</p>` : '');
+    ? `<p class="hint">✏️ Režim uređivanja: klik na artikal ga menja ili briše; strelice pomeraju aparat levo/desno.</p>`
+    : (!cartEntries().length && nItems ? `<p class="hint">👆 Klik na pločicu stavlja artikal u listu; količina se posle menja sa − / +.</p>` : '');
   return `<div class="sup-head">
       <div class="grow">
         <h2>${esc(s.name)} <span class="small muted" style="font-family:Inter;font-weight:500">· ${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></h2>
         <div class="sup-meta">${meta}</div>
       </div>
       <div class="row-wrap">
-        ${devs.length > 1 ? `<button class="linkish" onclick="collapseAll('${supId}', ${allCollapsed ? 'false' : 'true'})">${allCollapsed ? '⇣ Raširi sve' : '⇡ Skupi sve'}</button>` : ''}
         ${!state.edit && nItems ? `<button class="btn btn-sm" onclick="openPrintModal('${supId}')" title="Odštampaj praznu listu za ručni popis (aparat + magacin)">🖨️</button>
         <button class="btn btn-sm" onclick="startPopis('${supId}')" title="Upišite šta je ostalo na stanju — aplikacija izračuna šta treba naručiti">📋 Popis</button>` : ''}
         <button class="btn btn-sm ${state.edit ? 'edit-on' : ''}" onclick="toggleEdit()">${state.edit ? '✔ Gotovo uređivanje' : '✏️ Uredi katalog'}</button>
         <button class="btn btn-sm" onclick="openSupplierModal('${supId}')">⚙️ Dobavljač</button>
       </div>
     </div>
+    ${devs.length ? devTabsHtml(supId, devs, sel) : ''}
     ${hint}
-    ${devHtml}
-    ${devs.length ? `<button class="btn" onclick="openDeviceModal('${supId}')">➕ Aparat</button>` : ''}`;
+    ${body}`;
 }
-function deviceHtml(d) {
+function curDev(supId, devs) {
+  const v = devSel[supId];
+  if (v === 'all' && devs.length > 1) return 'all';
+  if (v && devs.some(d => d.id === v)) return v;
+  return devs.length ? devs[0].id : null;
+}
+function pickDev(supId, devId) {
+  devSel[supId] = devId;
+  lsSet('nabavka-dev', devSel);
+  render();
+}
+function devTabsHtml(supId, devs, sel) {
+  const tabs = devs.map(d => {
+    const items = itemsOf(d.id);
+    const inCart = items.filter(i => cartQty(i.id) > 0).length;
+    const due = items.some(i => DUE[i.id]);
+    return `<button class="dev-tab ${sel === d.id ? 'on' : ''}" onclick="pickDev('${supId}','${d.id}')">🔬 ${esc(d.name)} <span class="n">${items.length}</span>${due ? '<span class="d" title="Ima artikala koje je vreme naručiti"></span>' : ''}${inCart ? `<span class="b" title="${inCart} artikala u listi">${inCart}</span>` : ''}</button>`;
+  }).join('');
+  return `<div class="dev-tabs">${tabs}
+    ${devs.length > 1 ? `<button class="dev-tab ${sel === 'all' ? 'on' : ''}" onclick="pickDev('${supId}','all')">☰ Svi aparati</button>` : ''}
+    <button class="dev-tab add" onclick="openDeviceModal('${supId}')" title="Dodaj aparat">＋ Aparat</button></div>`;
+}
+const CATS = [
+  ['reag', '🧪 Reagensi'],
+  ['cal', '📏 Kalibratori'],
+  ['ctrl', '🎯 Kontrole'],
+  ['cons', '🧰 Potrošni materijal']
+];
+function itemCat(i) {
+  if (i.cat && CATS.some(c => c[0] === i.cat)) return i.cat;
+  const n = ' ' + norm(i.name) + ' ';
+  if (/control|kontrol|precinorm|light check|normal level|abnormal level/.test(n)) return 'ctrl';
+  if (/calset|calibrator|kalibrator|c\.f\.a\.s|preciset|standard| cal s/.test(n)) return 'cal';
+  if (/wash|clean|diluent|procell|cleancell|cup|tips|kivet|cuvette|lamp|paper|rolna|tube|vacum|igle|holder|lancet|poveske|starter|flash back|lizir|eco-d|ecotergent|serum index|nacl|naoh| sms |electrolyte|deproteiniz|terralin|stapic|buffer|cleanser|flush|tubing|edta|serumske|casic|activator|reaction cell|termo|thermal/.test(n)) return 'cons';
+  return 'reag';
+}
+function byName(a, b) { return String(a.name).localeCompare(String(b.name), 'sr', { numeric: true, sensitivity: 'base' }); }
+function deviceHtml(d, inAll) {
   const items = itemsOf(d.id);
-  const chips = items.map(i => chipHtml(i)).join('');
-  const editBtns = state.edit ? `
-      <button class="icon-btn" title="Pomeri gore" onclick="moveDevice('${d.id}',-1)">↑</button>
-      <button class="icon-btn" title="Pomeri dole" onclick="moveDevice('${d.id}',1)">↓</button>
-      <button class="icon-btn" title="Preimenuj / obriši" onclick="openDeviceModal('${d.supplierId}','${d.id}')">✏️</button>` : '';
   const inCart = items.filter(i => cartQty(i.id) > 0).length;
-  const isCol = !!collapsed[d.id] && !state.edit;
-  return `<section class="card dev ${isCol ? 'collapsed' : ''}">
-    <div class="dev-head">
-      <button class="dev-toggle" onclick="toggleDev('${d.id}')" title="${isCol ? 'Raširi' : 'Skupi'}">
-        <span class="caret">▼</span><h3>${esc(d.name)}</h3><span class="cnt">${items.length} art.</span>
-      </button>
-      ${inCart ? `<span class="in-badge">🛒 ${inCart}</span>` : ''}
-      ${editBtns}
-    </div>
-    <div class="chips">
-      ${chips}
-      <button class="chip add" onclick="openItemModal('${d.id}')">＋ Artikal</button>
-    </div>
-  </section>`;
+  const editBtns = state.edit ? `
+      <button class="icon-btn" title="Pomeri levo" onclick="event.stopPropagation();moveDevice('${d.id}',-1)">←</button>
+      <button class="icon-btn" title="Pomeri desno" onclick="event.stopPropagation();moveDevice('${d.id}',1)">→</button>
+      <button class="icon-btn" title="Preimenuj / obriši" onclick="event.stopPropagation();openDeviceModal('${d.supplierId}','${d.id}')">✏️</button>` : '';
+  const groups = CATS.map(([k, label]) => ({ k, label, items: items.filter(i => itemCat(i) === k).sort(byName) })).filter(g => g.items.length);
+  const addTile = `<button class="tile add" onclick="openItemModal('${d.id}')">＋ Artikal</button>`;
+  let inner;
+  if (!items.length) inner = `<div class="tiles">${addTile}</div><p class="small muted" style="margin:8px 0 0">Ovaj aparat još nema artikala.</p>`;
+  else if (groups.length === 1) inner = `<div class="tiles">${groups[0].items.map(tileHtml).join('')}${addTile}</div>`;
+  else inner = groups.map((g, gi) => `<div class="cat-h">${g.label} <span class="k">${g.items.length}</span></div>
+      <div class="tiles">${g.items.map(tileHtml).join('')}${gi === groups.length - 1 ? addTile : ''}</div>`).join('');
+  const isCol = inAll && !!collapsed[d.id] && !state.edit;
+  const head = inAll
+    ? `<div class="dev-head">
+        <button class="dev-toggle" onclick="toggleDev('${d.id}')" title="${isCol ? 'Raširi' : 'Skupi'}">
+          <span class="caret">▼</span><h3>${esc(d.name)}</h3><span class="cnt">${items.length} art.</span>
+        </button>
+        ${inCart ? `<span class="in-badge">🛒 ${inCart}</span>` : ''}
+        ${editBtns}
+      </div>`
+    : `<div class="dev-bar"><h3>${esc(d.name)} <span class="cnt">· ${items.length} art.${inCart ? ` · 🛒 ${inCart} u listi` : ''}</span></h3>${editBtns}</div>`;
+  return `<section class="card dev ${isCol ? 'collapsed' : ''}">${head}<div class="dev-body">${inner}</div></section>`;
 }
-function chipHtml(i) {
+function tileHtml(i) {
   const q = cartQty(i.id);
   const def = Number(i.qty) || 1;
+  const unit = esc(i.unit || 'kom');
   const pend = PENDING[i.id];
-  const pendHtml = (pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span>` : '') +
-    (DUE[i.id] ? `<span class="due" title="${esc(dueTitle(DUE[i.id]))}">⏰</span>` : '');
-  const label = `<span>${esc(i.name)}${i.code ? ` <span class="code">#${esc(i.code)}</span>` : ''}</span>`;
-  if (state.edit) return `<button class="chip editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">✏️ ${label}</button>`;
-  if (q) return `<span class="chip in" data-item="${i.id}">
-      <button class="cs" onclick="stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button>
-      <button class="cn" onclick="addToCart('${i.id}')" title="Dodaj još ${def} ${esc(i.unit || 'kom')}">${pendHtml}${label}</button>
-      <b class="badge" title="${q} ${esc(i.unit || 'kom')} u listi">${q}</b>
-      <button class="cs" onclick="stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button>
-    </span>`;
-  return `<button class="chip" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${esc(i.unit || 'kom')}">
-      ${pendHtml}${label}${def > 1 ? `<span class="q">×${def}</span>` : ''}
-    </button>`;
+  const marks = (pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span> ` : '') +
+    (DUE[i.id] ? `<span class="due" title="${esc(dueTitle(DUE[i.id]))}">⏰</span> ` : '');
+  const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', !q && def > 1 ? `×${def} ${unit}` : ''].filter(Boolean).join(' · ');
+  const body = `<div class="t-name" title="${esc(i.name)}">${state.edit ? '✏️ ' : ''}${marks}${esc(i.name)}</div>${meta ? `<div class="t-meta">${meta}</div>` : ''}`;
+  if (state.edit) return `<button class="tile editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">${body}</button>`;
+  if (q) return `<div class="tile in" data-item="${i.id}" role="button" tabindex="0" title="Dodaj još ${def} ${unit}" onclick="addToCart('${i.id}')" onkeydown="if(event.key==='Enter')addToCart('${i.id}')">
+      ${body}
+      <div class="tq" onclick="event.stopPropagation()"><span class="step">
+        <button onclick="stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button><b>${q}</b><button onclick="stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button></span><small>${unit} u listi</small>
+      </div>
+    </div>`;
+  return `<button class="tile" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">${body}</button>`;
 }
 function toggleDev(id) {
   if (state.edit) return;
@@ -1179,6 +1259,8 @@ function openItemModal(devId, id) {
         <div class="grow"><label class="fl">Testova u pakovanju</label>
           <input class="input" id="im-pb" type="number" min="1" inputmode="numeric" value="${esc(i.perBox || '')}" placeholder="npr. 100 — opciono"></div>
       </div>
+      <label class="fl">Grupa</label>
+      <select class="input" id="im-cat"><option value="">Automatski${id ? ' (' + CATS.find(c => c[0] === itemCat({ name: i.name }))[1] + ')' : ''}</option>${CATS.map(c => `<option value="${c[0]}" ${i.cat === c[0] ? 'selected' : ''}>${c[1]}</option>`).join('')}</select>
       <div class="small muted" style="margin-top:4px">„Testova u pakovanju” služi za popis: na aparatu se broje testovi, a aplikacija ih preračuna u pakovanja.</div>
     </div>
     ${id ? '' : `<div id="im-bulk" class="hidden">
@@ -1233,13 +1315,15 @@ function saveItem(devId, id, again) {
     qty: Math.max(1, parseInt(document.getElementById('im-qty').value, 10) || 1),
     unit: document.getElementById('im-unit').value,
     min: document.getElementById('im-min').value === '' ? null : Math.max(0, parseInt(document.getElementById('im-min').value, 10) || 0),
-    perBox: Math.max(0, parseInt(document.getElementById('im-pb').value, 10) || 0) || null } });
+    perBox: Math.max(0, parseInt(document.getElementById('im-pb').value, 10) || 0) || null,
+    cat: document.getElementById('im-cat').value || null } });
   if (again) {
     toast(`„${name}” dodat.`, 'ok');
     ['im-name', 'im-code'].forEach(f => { document.getElementById(f).value = ''; });
     document.getElementById('im-qty').value = 1;
     document.getElementById('im-min').value = '';
     document.getElementById('im-pb').value = '';
+    document.getElementById('im-cat').value = '';
     document.getElementById('im-name').focus();
   } else closeModal();
 }
