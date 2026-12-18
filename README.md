@@ -90,10 +90,10 @@ Ovaj korak to rešava — postavlja malu Cloud Function (`functions/index.js`) k
 
 Bez ovog koraka, brisanje radnika i dalje radi normalno (profil i podaci se uklanjaju) — samo se sam nalog za prijavu ne oslobađa za ponovnu upotrebu.
 
-## Nabavka (posebna aplikacija, `nabavka.html`)
+## Nabavka (posebna aplikacija, `nabavka/`)
 
 Trebovanje potrošnog materijala od dobavljača — naslednik stare React
-aplikacije. Adresa: `https://fianketo.github.io/Godisnji-web/nabavka.html`.
+aplikacije. Adresa: `https://fianketo.github.io/Godisnji-web/nabavka/`.
 **Radi samo lokalno:** nema prijave ni baze, sve se čuva u browseru na tom
 računaru. Rezervnu kopiju (⚙️ → ⬇️ Preuzmi kopiju) pravite povremeno —
 aplikacija podseti posle 14 dana; sa kopijom (⬆️ Vrati iz kopije) se sve
