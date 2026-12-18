@@ -639,9 +639,9 @@ function catalogHtml() {
       <p>Dodajte dobavljače (npr. ADOC, VICOR…), u njima aparate, a u aparate artikle koje naručujete.</p>
       <div class="row-wrap" style="justify-content:center;margin-top:14px">
         <button class="btn btn-primary" onclick="openSupplierModal()">➕ Dodaj dobavljača</button>
-        <button class="btn" onclick="seedFromOldApp()">⚡ Prenesi sa stare aplikacije</button>
+        <label class="btn">📥 Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="importOldApp(this.files[0])"></label>
       </div>
-      <p class="small muted" style="margin-top:10px">„Prenesi” upisuje dobavljače, aparate i artikle koji se vide na slici stare aplikacije — posle dopunite ostalo.</p>
+      <p class="small muted" style="margin-top:10px">„Uvezi” čita fajl izvučen iz stare aplikacije (npr. <b>Podaci_trebovanje.txt</b>) i prenosi sve dobavljače, aparate, artikle i trenutnu listu.</p>
     </div>`;
   }
   if (state.search.trim()) return `<div class="cat-bar">${search}</div>` + searchResultsHtml(state.search.trim());
@@ -1645,6 +1645,7 @@ function openSettings() {
     <div class="row-wrap">
       <button class="btn btn-sm" onclick="exportJson()">⬇️ Preuzmi kopiju (JSON)</button>
       <label class="btn btn-sm">⬆️ Vrati iz kopije<input type="file" accept="application/json,.json" class="hidden" onchange="importJson(this.files[0])"></label>
+      <label class="btn btn-sm">📥 Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="closeModal();importOldApp(this.files[0])"></label>
     </div>
     <p class="small muted" style="margin-top:10px">💾 Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
       Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>`);
@@ -1681,6 +1682,82 @@ function importJson(file) {
 }
 
 /* ---------- seed (what the old app's screenshot shows) ---------- */
+/* ---------- import from the old React app ----------
+   The old app kept everything in localStorage: trebovanjeAppData =
+   [{ naziv, aparati: [{ naziv, artikli: [{ id, naziv, kolicina }] }] }] and
+   trebovanjeListData = [{ artikalId, kolicina }]. The file is
+   JSON.stringify(localStorage), so both values are JSON strings inside JSON.
+   Import merges by name: nothing already in Nabavka is changed or removed. */
+function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim(); }
+function parseOldApp(text) {
+  let root = JSON.parse(text.trim().replace(/^\uFEFF/, ''));
+  const val = v => typeof v === 'string' ? JSON.parse(v) : v;
+  const sups = Array.isArray(root) ? root : val(root.trebovanjeAppData);
+  const cart = Array.isArray(root) ? [] : (root.trebovanjeListData ? val(root.trebovanjeListData) : []);
+  if (!Array.isArray(sups) || !sups.length || !sups[0].aparati) throw new Error('u fajlu nema podataka stare aplikacije (trebovanjeAppData)');
+  return { sups, cart: Array.isArray(cart) ? cart : [] };
+}
+function importOldApp(file) {
+  if (!file) return;
+  file.text().then(text => {
+    const old = parseOldApp(text);
+    const before = snapshot();
+    const up = {};
+    const supByName = {}, devByKey = {}, itemByKey = {}, oldToNew = {};
+    suppliers().forEach(s => { supByName[norm(s.name)] = s.id; });
+    list('devices').forEach(d => { devByKey[d.supplierId + '|' + norm(d.name)] = d.id; });
+    list('items').forEach(i => { itemByKey[i.deviceId + '|' + norm(i.name)] = i.id; });
+    let supOrder = nextOrder(suppliers());
+    const devOrder = {}, itemOrder = {};
+    let nS = 0, nD = 0, nI = 0, dup = 0;
+    old.sups.forEach(os => {
+      const sName = cleanName(os.naziv);
+      if (!sName) return;
+      let sid = supByName[norm(sName)];
+      if (!sid) { sid = newId(); supByName[norm(sName)] = sid; up['suppliers/' + sid] = { name: sName, email: '', contact: '', phone: '', order: supOrder++ }; nS++; }
+      (os.aparati || []).forEach(oa => {
+        const dName = cleanName(oa.naziv).replace(/^Potreošni/i, 'Potrošni');
+        if (!dName) return;
+        let did = devByKey[sid + '|' + norm(dName)];
+        if (!did) {
+          did = newId(); devByKey[sid + '|' + norm(dName)] = did;
+          devOrder[sid] = devOrder[sid] || nextOrder(devicesOf(sid));
+          up['devices/' + did] = { supplierId: sid, name: dName, order: devOrder[sid]++ };
+          nD++;
+        }
+        (oa.artikli || []).forEach(oi => {
+          let name = cleanName(oi.naziv);
+          // "TRAb (50 testova)" → name "TRAb", 50 tests per pack.
+          let perBox = null;
+          const m = name.match(/\s*\((\d+)\s*test(?:ova|a)?\)\s*$/i);
+          if (m) { perBox = Number(m[1]); name = name.slice(0, m.index).trim(); }
+          if (!name) return;
+          const key = did + '|' + norm(name);
+          if (itemByKey[key]) { oldToNew[oi.id] = itemByKey[key]; dup++; return; }
+          const iid = newId();
+          itemByKey[key] = iid; oldToNew[oi.id] = iid;
+          itemOrder[did] = itemOrder[did] || nextOrder(itemsOf(did));
+          up['items/' + iid] = { deviceId: did, name, code: '', qty: Math.max(1, parseInt(oi.kolicina, 10) || 1), unit: perBox ? 'kutija' : 'kom', perBox, order: itemOrder[did]++ };
+          nI++;
+        });
+      });
+    });
+    let nC = 0;
+    old.cart.forEach(c => {
+      const iid = oldToNew[c.artikalId];
+      if (!iid || cartQty(iid) > 0 || up['cart/' + iid]) return;
+      up['cart/' + iid] = { qty: Math.max(1, parseInt(c.kolicina, 10) || 1), at: Date.now() };
+      nC++;
+    });
+    if (!nS && !nD && !nI && !nC) return toast('Sve iz tog fajla već postoji u Nabavci.', 'ok');
+    save(up);
+    state.view = 'katalog'; state.search = '';
+    const first = suppliers()[0];
+    if (!state.sup && first) state.sup = first.id;
+    render();
+    undoable(`📥 Uvezeno: ${nS} dobavljača, ${nD} aparata, ${nI} artikala` + (nC ? `, ${nC} u listu` : '') + (dup ? ` (${dup} duplikata preskočeno)` : '') + '.', before);
+  }).catch(err => toast('Ne mogu da pročitam fajl: ' + (err.message || err), 'error'));
+}
 function seedFromOldApp() {
   const up = {};
   const sup = (name, order) => { const id = newId(); up['suppliers/' + id] = { name, email: '', contact: '', phone: '', order }; return id; };
