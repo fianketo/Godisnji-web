@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nabavka – trebovanje potrošnog materijala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#EA580C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nabavka">
+<style>
+:root {
+  --bg: #EDF2F8;
+  --surface: rgba(255,255,255,.78);
+  --surface2: #FFFFFF;
+  --border: rgba(15,23,42,.09);
+  --text: #0F1B2D;
+  --text2: #4F5D73;
+  --text3: #74819A;
+  --primary: #0891B2;
+  --primary-dark: #0E7490;
+  --primary-light: rgba(8,145,178,.12);
+  --on-primary: #FFFFFF;
+  --accent2: #7C3AED;
+  --accent2-light: rgba(124,58,237,.12);
+  --success: #16A34A;
+  --success-light: rgba(22,163,74,.12);
+  --warning: #D97706;
+  --warning-light: rgba(217,119,6,.13);
+  --danger: #DC2626;
+  --danger-light: rgba(220,38,38,.1);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
+  --shadow-lg: 0 18px 48px rgba(15,23,42,.18);
+  --blur: blur(18px) saturate(1.3);
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --glow-1: rgba(8,145,178,.18);
+  --glow-2: rgba(124,58,237,.12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #070B16;
+    --surface: rgba(255,255,255,.055);
+    --surface2: #111827;
+    --border: rgba(255,255,255,.10);
+    --text: #E6EDF7;
+    --text2: #A3B1C6;
+    --text3: #74829A;
+    --primary: #22D3EE;
+    --primary-dark: #06B6D4;
+    --primary-light: rgba(34,211,238,.14);
+    --on-primary: #04202A;
+    --accent2: #A78BFA;
+    --accent2-light: rgba(167,139,250,.16);
+    --success: #4ADE80;
+    --success-light: rgba(74,222,128,.14);
+    --warning: #FBBF24;
+    --warning-light: rgba(251,191,36,.14);
+    --danger: #F87171;
+    --danger-light: rgba(248,113,113,.14);
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+    --shadow-lg: 0 18px 48px rgba(0,0,0,.55);
+    --glow-1: rgba(34,211,238,.12);
+    --glow-2: rgba(167,139,250,.10);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  background-image: radial-gradient(900px 500px at 0% -10%, var(--glow-1), transparent 60%),
+                    radial-gradient(800px 500px at 100% 0%, var(--glow-2), transparent 60%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -.01em; }
+.hidden { display: none !important; }
+.muted { color: var(--text3); }
+.small { font-size: 13px; }
+
+/* ---------- buttons & inputs ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+  border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 14px;
+  transition: transform .12s, background .15s, border-color .15s; white-space: nowrap;
+}
+.btn:hover { border-color: var(--primary); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .5; pointer-events: none; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-accent { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { border-color: var(--danger); background: var(--danger-light); }
+.btn-sm { padding: 6px 12px; font-size: 13px; }
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-ghost:hover { background: var(--primary-light); border-color: transparent; }
+.btn-block { width: 100%; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid transparent; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none;
+}
+.icon-btn:hover { background: var(--primary-light); }
+.input, textarea.input, select.input {
+  width: 100%; border: 1px solid var(--border); background: var(--surface2); border-radius: var(--radius-sm);
+  padding: 10px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin: 10px 0 4px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+
+/* ---------- app shell ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px;
+  padding: 10px max(16px, env(safe-area-inset-left)); padding-top: max(10px, env(safe-area-inset-top));
+  background: var(--surface); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; flex: none; }
+.brand h1 { font-size: 18px; line-height: 1.1; }
+.brand .sub { font-size: 12px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs { display: flex; gap: 4px; background: var(--primary-light); padding: 4px; border-radius: 999px; margin-left: auto; }
+.tab { border: 0; background: transparent; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--text2); }
+.tab.active { background: var(--surface2); color: var(--primary-dark); box-shadow: var(--shadow); }
+@media (prefers-color-scheme: dark) { .tab.active { color: var(--primary); } }
+.status-pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--success-light); color: var(--success); font-weight: 600; white-space: nowrap; }
+.status-pill.local { background: var(--warning-light); color: var(--warning); }
+.banner { margin: 12px 16px 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--warning-light); color: var(--text); font-size: 14px; border: 1px solid var(--border); }
+.banner b { color: var(--warning); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; padding: 16px; max-width: 1400px; margin: 0 auto; align-items: start; }
+.card {
+  background: var(--surface); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.pad { padding: 16px; }
+
+/* ---------- catalog ---------- */
+.cat-bar {
+  position: sticky; top: var(--top-h, 60px); z-index: 20; margin: -16px -16px 6px; padding: 12px 16px 4px;
+  background: linear-gradient(var(--bg) 82%, transparent);
+}
+.search-wrap { position: relative; margin-bottom: 10px; }
+.search-wrap .kbd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--text3); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; pointer-events: none; }
+.search-wrap .input { padding-left: 40px; border-radius: 999px; height: 46px; }
+.search-wrap .s-ico { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); opacity: .6; }
+.search-wrap .s-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+.sup-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.sup-tab {
+  flex: none; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 8px 14px;
+  font-weight: 700; font-size: 14px; display: inline-flex; gap: 8px; align-items: center; letter-spacing: .02em;
+}
+.sup-tab.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.sup-tab .n { background: var(--accent2); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; }
+.sup-tab.add { color: var(--primary); border-style: dashed; font-weight: 600; }
+.sup-head { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 14px; }
+.sup-head h2 { font-size: 22px; }
+.sup-meta { font-size: 13px; color: var(--text2); margin-top: 3px; display: flex; gap: 12px; flex-wrap: wrap; }
+.sup-meta a { color: var(--primary); text-decoration: none; }
+.warn-chip { background: var(--warning-light); color: var(--warning); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+.edit-on { background: var(--accent2-light) !important; border-color: var(--accent2) !important; color: var(--accent2) !important; }
+.dev { padding: 12px 16px 14px; margin-bottom: 12px; }
+.dev-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.dev-toggle { border: 0; background: transparent; display: flex; align-items: center; gap: 8px; padding: 4px 0; flex: 1; min-width: 0; text-align: left; }
+.dev-toggle h3 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dev-toggle .cnt { font-size: 12px; color: var(--text3); white-space: nowrap; }
+.caret { display: inline-block; color: var(--text3); transition: transform .15s; font-size: 12px; width: 12px; }
+.dev.collapsed .caret { transform: rotate(-90deg); }
+.dev.collapsed .dev-head { margin-bottom: 0; }
+.dev.collapsed .chips { display: none; }
+.in-badge { background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.hint { font-size: 13px; color: var(--text3); margin: -2px 0 12px; }
+.linkish { border: 0; background: transparent; color: var(--primary); font-weight: 600; font-size: 13px; padding: 4px 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 38px;
+  border: 1px solid var(--border); background: var(--surface2); border-radius: 999px; padding: 7px 14px;
+  font-size: 14px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; text-align: left;
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.chip:hover { border-color: var(--primary); }
+.chip:active { transform: scale(.96); }
+.chip .code { font-size: 11px; color: var(--text3); }
+.chip .q { font-size: 12px; color: var(--text3); }
+.chip.in { background: var(--primary-light); border-color: var(--primary); padding: 0 2px; gap: 0; }
+.chip.in .cs { width: 34px; height: 36px; border: 0; background: transparent; color: var(--primary); font-size: 19px; font-weight: 700; border-radius: 999px; flex: none; }
+.chip.in .cs:hover { background: var(--primary-light); }
+.chip.in .cn { border: 0; background: transparent; padding: 0 4px; display: inline-flex; gap: 6px; align-items: center; min-width: 0; font-weight: 600; }
+.chip.in .badge { background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 1px 8px; font-size: 13px; font-weight: 800; min-width: 26px; text-align: center; }
+.pend { font-size: 13px; cursor: help; }
+/* popis (stock count) */
+.popis { width: 100%; border-collapse: collapse; font-size: 14px; }
+.popis th { text-align: center; font-size: 11px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 8px 4px; }
+.popis th:first-child { text-align: left; }
+.popis td { padding: 6px 4px; border-top: 1px solid var(--border); vertical-align: middle; }
+.popis td.c { text-align: center; }
+.popis tr.dev td { font-weight: 700; color: var(--text2); background: var(--primary-light); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; padding: 7px 10px; }
+.popis .sub { display: block; font-size: 11px; color: var(--text3); }
+.pi { width: 64px; text-align: center; font-weight: 700; padding: 7px 4px; border: 1px solid var(--border); background: var(--surface2); border-radius: 10px; outline: none; -moz-appearance: textfield; }
+.pi::-webkit-outer-spin-button, .pi::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pi:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.pi.min { font-weight: 500; color: var(--text2); }
+.pi::placeholder { color: var(--text3); font-weight: 400; opacity: .55; }
+.need { font-weight: 800; font-size: 16px; color: var(--text3); min-width: 40px; display: inline-block; }
+.need.go { color: var(--accent2); }
+.need.ok { color: var(--success); font-size: 14px; }
+.popis-bar { position: sticky; bottom: 12px; z-index: 15; margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  padding: 12px 14px; background: var(--surface2); border: 1px solid var(--accent2); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.popis-bar .grow b { color: var(--accent2); font-size: 18px; }
+.popis-on { background: var(--accent2) !important; border-color: var(--accent2) !important; color: #fff !important; }
+/* reminders */
+.due-card { padding: 12px 14px; margin-bottom: 14px; border-color: rgba(217,119,6,.35); }
+.due-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.due-head h3 { font-size: 16px; flex: 1; }
+.due-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border); }
+.due-row .why { font-size: 12px; color: var(--text3); }
+.due { font-size: 13px; cursor: help; }
+.sup-tab .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); display: inline-block; }
+/* receiving */
+.rc-in { width: 58px; text-align: center; font-weight: 700; padding: 5px 4px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; }
+.rc-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.rc-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--success); }
+.rc-row.short td { color: var(--warning); }
+.st.partial { background: var(--warning-light); color: var(--warning); }
+.pulse { animation: flash .6s; }
+.chip.editing { border-style: dashed; border-color: var(--accent2); }
+.chip.add { color: var(--primary); border-style: dashed; background: transparent; font-weight: 600; }
+.fab.flash { animation: bump .45s; }
+@keyframes bump { 40% { transform: scale(1.12); } }
+@keyframes flash { 0% { transform: scale(1); } 40% { transform: scale(1.08); background: var(--primary-light); } 100% { transform: scale(1); } }
+.empty { text-align: center; padding: 36px 20px; color: var(--text2); }
+.empty .big { font-size: 42px; margin-bottom: 6px; }
+.empty h3 { color: var(--text); margin-bottom: 6px; }
+.res-row { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+.res-row:last-child { border-bottom: 0; }
+.res-path { font-size: 12px; color: var(--text3); }
+mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* ---------- cart ---------- */
+.cart { position: sticky; top: 76px; max-height: calc(100vh - 92px); display: flex; flex-direction: column; }
+.cart-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.cart-head h2 { font-size: 19px; flex: 1; }
+.cart-ico { position: relative; font-size: 22px; }
+.cart-ico .b { position: absolute; top: -8px; right: -10px; background: var(--accent2); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 6px; }
+.cart-body { overflow-y: auto; padding: 6px 12px; flex: 1; }
+.cart-sup { border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 8px 0; background: var(--surface2); overflow: hidden; }
+.cart-sup-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--primary-light); }
+.cart-sup-head b { flex: 1; letter-spacing: .02em; }
+.cart-dev { padding: 8px 12px 2px; font-size: 12px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+.cart-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 12px; border-radius: 10px; }
+.cart-item .nm { flex: 1; min-width: 0; font-size: 14px; }
+.cart-item .nm .code { display: block; font-size: 11px; color: var(--text3); }
+.step { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; flex: none; }
+.step button { width: 30px; height: 30px; border: 0; background: transparent; font-size: 17px; font-weight: 700; color: var(--primary); }
+.step button:hover { background: var(--primary-light); }
+.step input { width: 40px; border: 0; background: transparent; text-align: center; font-weight: 700; padding: 0; outline: none; -moz-appearance: textfield; }
+.step input::-webkit-outer-spin-button, .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.unit { font-size: 12px; color: var(--text3); width: 34px; }
+.cart-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
+.cart-note { font-size: 12px; color: var(--text3); text-align: center; }
+.fab {
+  display: none; position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40;
+  background: var(--primary); color: var(--on-primary); border: 0; border-radius: 999px; padding: 14px 20px;
+  font-weight: 700; box-shadow: var(--shadow-lg); font-size: 15px; gap: 8px; align-items: center;
+}
+.fab.hide { display: none !important; }
+.fab .b { background: var(--accent2); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 13px; }
+
+/* ---------- history ---------- */
+.hist-filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+.fchip { flex: none; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.fchip.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.month { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); padding: 14px 14px 6px; border-bottom: 1px solid var(--border); }
+.month:first-child { padding-top: 10px; }
+.h-age { font-size: 11px; color: var(--text3); text-align: right; margin-top: 3px; }
+.h-age.late { color: var(--warning); font-weight: 700; }
+.h-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.h-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.h-row:hover { background: var(--primary-light); }
+.h-row:last-child { border-bottom: 0; }
+.h-date { width: 64px; flex: none; text-align: center; font-size: 12px; color: var(--text3); }
+.h-date b { display: block; font-size: 18px; color: var(--text); font-family: var(--font-display); }
+.h-main { flex: 1; min-width: 0; }
+.h-main .t { font-weight: 700; }
+.h-main .d { font-size: 13px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.st.sent { background: var(--warning-light); color: var(--warning); }
+.st.received { background: var(--success-light); color: var(--success); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.stat { padding: 12px 14px; }
+.stat b { display: block; font-size: 22px; font-family: var(--font-display); }
+.stat span { font-size: 12px; color: var(--text3); }
+
+/* ---------- modal ---------- */
+.modal-bg { position: fixed; inset: 0; z-index: 100; background: rgba(7,11,22,.5); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade .15s; }
+@keyframes fade { from { opacity: 0; } }
+.modal {
+  width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--surface2);
+  border-radius: 24px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); animation: pop .18s;
+}
+@keyframes pop { from { transform: translateY(12px) scale(.98); opacity: 0; } }
+.modal-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px 6px; position: sticky; top: 0; background: var(--surface2); z-index: 1; }
+.modal-head h2 { font-size: 19px; flex: 1; }
+.modal-body { padding: 4px 18px 18px; }
+.modal-foot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+.preview { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; font-size: 13px; max-height: 240px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.send-opts { display: grid; gap: 8px; margin-top: 14px; }
+.send-opt { display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); padding: 12px 14px; }
+.send-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+.send-opt .i { font-size: 24px; }
+.send-opt b { display: block; }
+.send-opt span { font-size: 12px; color: var(--text2); }
+.done-box { text-align: center; padding: 10px 0; }
+.done-box .big { font-size: 44px; }
+table.items { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+table.items th { text-align: left; font-size: 12px; color: var(--text3); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+table.items td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
+table.items td.q { text-align: right; font-weight: 700; white-space: nowrap; }
+table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(--primary-light); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+
+.toast-wrap { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 200; display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 32px); }
+.toast { background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg); animation: pop .2s; text-align: center; }
+.toast.error { background: var(--danger); color: #fff; }
+.toast.ok { background: var(--success); color: #fff; }
+.toast .ta { margin-left: 12px; border: 0; background: rgba(255,255,255,.18); color: inherit; font-weight: 800; border-radius: 999px; padding: 3px 12px; }
+@media (prefers-color-scheme: dark) { .toast .ta { background: rgba(0,0,0,.12); } }
+.status-pill { cursor: pointer; border: 0; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0,1fr); padding: 12px; }
+  .cart-col { display: none; }
+  .cart-col.open { display: block; position: fixed; inset: 0; z-index: 90; background: rgba(7,11,22,.5); padding: 0; }
+  .cart-col.open .cart { position: absolute; left: 0; right: 0; bottom: 0; top: auto; max-height: 88vh; border-radius: 24px 24px 0 0; background: var(--surface2); padding-bottom: env(safe-area-inset-bottom); }
+  .fab { display: inline-flex; }
+  .fab.hide { display: none; }
+  main.cat { padding-bottom: 80px; }
+  .cat-bar { margin: -12px -12px 6px; padding: 10px 12px 4px; }
+  .search-wrap .kbd { display: none; }
+  .pi { width: 52px; }
+  .popis th.hide-m, .popis td.hide-m { display: none; }
+  .toast-wrap { bottom: 86px; }
+  .brand .sub { display: none; }
+}
+@media (max-width: 560px) {
+  .topbar { flex-wrap: wrap; gap: 8px; }
+  .tabs { order: 3; width: 100%; margin-left: 0; }
+  .tab { flex: 1; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .sup-head h2 { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-ico">📦</div>
+      <div style="min-width:0">
+        <h1>Nabavka</h1>
+        <div class="sub">Trebovanje potrošnog materijala</div>
+      </div>
+    </div>
+    <button id="status-pill" class="status-pill" onclick="openSettings()" title="Podaci su sačuvani u ovom browseru — kliknite za rezervnu kopiju">💾 Na ovom računaru</button>
+    <nav class="tabs">
+      <button class="tab" data-view="katalog" onclick="setView('katalog')">🗂️ Katalog</button>
+      <button class="tab" data-view="istorija" onclick="setView('istorija')">🕘 Istorija</button>
+      <button class="tab" data-view="settings" onclick="openSettings()">⚙️</button>
+    </nav>
+  </header>
+  <div id="banner"></div>
+  <div class="layout">
+    <main id="main" class="cat"></main>
+    <div class="cart-col" id="cart-col" onclick="if(event.target===this) toggleCart(false)">
+      <aside class="card cart" id="cart"></aside>
+    </div>
+  </div>
+  <button class="fab" id="fab" onclick="toggleCart(true)">🛒 Lista <span class="b" id="fab-n">0</span></button>
+</div>
+
+<div id="modal-root"></div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* ================================================================
+   NABAVKA — trebovanje potrošnog materijala od dobavljača.
+   Radi samo lokalno: nema prijave ni baze, sve se čuva u ovom
+   browseru na ovom računaru (localStorage). Zato postoji rezervna
+   kopija (JSON) u ⚙️ i podsetnik kad je dugo nije bilo.
+     suppliers/{id} = { name, email, contact, phone, order }
+     devices/{id}   = { supplierId, name, order }
+     items/{id}     = { deviceId, name, code, unit, qty, order }
+     cart/{itemId}  = { qty, at }
+     orders/{id}    = { supplierId, supplierName, email, sentAt, via, note,
+                        status: sent|received, receivedAt,
+                        items: { itemId: { name, code, unit, qty, device } } }
+     settings       = { intro, signature }
+   ================================================================ */
+const MONTHS = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
+const UNITS = ['kom', 'pak', 'kutija', 'boca', 'set', 'kit', 'l', 'ml', 'rolna', 'kesa'];
+const DEFAULT_INTRO = 'Poštovani,\n\nmolimo Vas za isporuku sledećeg materijala:';
+const LS_LOCAL = 'nabavka-local';
+const LS_BACKUP_AT = 'nabavka-backup-at';
+const BACKUP_REMIND_DAYS = 14;
+
+let data = emptyData();
+let PENDING = {};       // itemId -> { sentAt, qty } for orders still waiting for delivery
+let collapsed = lsGet('nabavka-collapsed') || {};
+let pulseId = null;
+let DUE = {};           // itemId -> { every, since, qty } for items that are usually re-ordered about now
+let state = { view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
+
+function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {} }; }
+function normalize(d) {
+  const out = emptyData();
+  if (d && typeof d === 'object') Object.keys(out).forEach(k => { if (d[k] && typeof d[k] === 'object') out[k] = d[k]; });
+  return out;
+}
+function lsGet(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+
+/* ---------- helpers ---------- */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function newId() {
+  return 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function byOrder(a, b) { return (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), 'sr'); }
+function list(col) { return Object.entries(data[col] || {}).map(([id, v]) => ({ id, ...v })); }
+function suppliers() { return list('suppliers').sort(byOrder); }
+function devicesOf(supId) { return list('devices').filter(d => d.supplierId === supId).sort(byOrder); }
+function itemsOf(devId) { return list('items').filter(i => i.deviceId === devId).sort(byOrder); }
+function itemPath(itemId) {
+  const it = data.items[itemId]; if (!it) return null;
+  const dev = data.devices[it.deviceId]; if (!dev) return null;
+  const sup = data.suppliers[dev.supplierId]; if (!sup) return null;
+  return { it, dev, sup, devId: it.deviceId, supId: dev.supplierId };
+}
+function nextOrder(arr) { return arr.reduce((m, x) => Math.max(m, x.order ?? 0), 0) + 1; }
+function cartQty(itemId) { const c = data.cart[itemId]; return c ? Number(c.qty) || 0 : 0; }
+function cartEntries() { return Object.keys(data.cart).map(id => ({ id, qty: cartQty(id), p: itemPath(id) })).filter(e => e.p && e.qty > 0); }
+function cartCountFor(supId) { return cartEntries().filter(e => e.p.supId === supId).reduce((s, e) => s + e.qty, 0); }
+function cartTotal() { return cartEntries().reduce((s, e) => s + e.qty, 0); }
+function fmtDate(ts, withTime = true) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}.` + (withTime ? ` ${p(d.getHours())}:${p(d.getMinutes())}` : '');
+}
+function norm(s) {
+  const m = { š: 's', đ: 'dj', č: 'c', ć: 'c', ž: 'z' };
+  return String(s || '').toLowerCase().replace(/[šđčćž]/g, c => m[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function slugifyName(name) { return norm(name).replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, ''); }
+function toast(msg, type = '', action) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'ta';
+    b.textContent = action.label;
+    b.onclick = () => { el.remove(); action.fn(); };
+    el.appendChild(b);
+  }
+  const wrap = document.getElementById('toasts');
+  wrap.appendChild(el);
+  while (wrap.children.length > 2) wrap.firstChild.remove();
+  setTimeout(() => el.remove(), action ? 7000 : type === 'error' ? 5000 : 2600);
+}
+// Destructive actions run right away and offer „Poništi” instead of asking first.
+function snapshot() { return JSON.stringify(data); }
+function undoable(msg, before) {
+  toast(msg, '', { label: '↩ Poništi', fn: () => {
+    data = normalize(JSON.parse(before));
+    lsSet(LS_LOCAL, data);
+    render();
+    toast('Vraćeno.', 'ok');
+  } });
+}
+function daysSince(ts) { return Math.floor((Date.now() - ts) / 86400000); }
+function agoText(ts) {
+  const d = daysSince(ts);
+  return d <= 0 ? 'danas' : d === 1 ? 'juče' : `pre ${d} dana`;
+}
+// What is still on its way: ordered quantity minus what has arrived (`got`),
+// over every order that is not closed yet.
+function pendingMap() {
+  const m = {};
+  list('orders').filter(o => o.status !== 'received').forEach(o => Object.entries(o.items || {}).forEach(([id, x]) => {
+    const left = (Number(x.qty) || 0) - (Number(x.got) || 0);
+    if (left <= 0) return;
+    const e = m[id] || { sentAt: 0, qty: 0, unit: x.unit };
+    e.qty += left;
+    e.sentAt = Math.max(e.sentAt, o.sentAt);
+    m[id] = e;
+  }));
+  return m;
+}
+// Items ordered at least twice: average gap between orders. When that much
+// time has passed since the last order (2 days early), suggest it again.
+function dueMap() {
+  const hist = {};
+  list('orders').forEach(o => Object.entries(o.items || {}).forEach(([id, x]) => {
+    (hist[id] = hist[id] || []).push({ t: o.sentAt, qty: Number(x.qty) || 1 });
+  }));
+  const m = {};
+  Object.entries(hist).forEach(([id, arr]) => {
+    const it = data.items[id];
+    if (!it || arr.length < 2) return;
+    arr.sort((a, b) => a.t - b.t);
+    const every = (arr[arr.length - 1].t - arr[0].t) / (arr.length - 1) / 86400000;
+    if (every < 3) return;
+    const since = daysSince(arr[arr.length - 1].t);
+    if (since < every - 2) return;
+    if ((it.snooze || 0) > Date.now() || cartQty(id) > 0 || PENDING[id]) return;
+    m[id] = { every: Math.round(every), since, qty: Math.max(1, Math.round(arr.reduce((n, a) => n + a.qty, 0) / arr.length)) };
+  });
+  return m;
+}
+function dueTitle(d) { return `Obično se naručuje na ~${d.every} dana; poslednji put pre ${d.since} dana (prosečno ${d.qty})`; }
+function pendTitle(p) { return `Naručeno ${fmtDate(p.sentAt, false)} (${agoText(p.sentAt)}), ${p.qty} ${p.unit || 'kom'} — još nije stiglo`; }
+function highlight(text, q) {
+  const t = String(text || '');
+  if (!q) return esc(t);
+  const nt = norm(t), nq = norm(q);
+  const i = nt.indexOf(nq);
+  // norm() keeps length except for đ→dj; only highlight when lengths match.
+  if (i < 0 || nt.length !== t.length) return esc(t);
+  return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* ignore */ }
+    ta.remove(); return ok;
+  }
+}
+
+/* ---------- data writes ---------- */
+// `updates` is a flat map like Firebase's update(): { 'items/abc': {...}, 'cart/abc/qty': 2, 'cart/x': null }.
+function setPath(obj, path, val) {
+  const parts = path.split('/');
+  let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (!o[parts[i]] || typeof o[parts[i]] !== 'object') {
+      if (val === null) return;
+      o[parts[i]] = {};
+    }
+    o = o[parts[i]];
+  }
+  const last = parts[parts.length - 1];
+  if (val === null) delete o[last]; else o[last] = JSON.parse(JSON.stringify(val));
+}
+function save(updates, silent) {
+  Object.entries(updates).forEach(([p, v]) => setPath(data, p, v));
+  data = normalize(data);
+  if (!lsSet(LS_LOCAL, data)) toast('Čuvanje nije uspelo — browser ne dozvoljava lokalno čuvanje.', 'error');
+  if (!silent) render();
+}
+
+/* ---------- render ---------- */
+function setView(v) { state.view = v; render(); window.scrollTo(0, 0); }
+function render() {
+  PENDING = pendingMap();
+  DUE = dueMap();
+  const searchFocused = document.activeElement && document.activeElement.id === 'search';
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+  document.getElementById('banner').innerHTML = bannerHtml();
+  const main = document.getElementById('main');
+  main.className = state.view === 'katalog' ? 'cat' : '';
+  main.innerHTML = state.view === 'istorija' ? historyHtml() : catalogHtml();
+  renderCart();
+  if (searchFocused) {
+    const el = document.getElementById('search');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+  if (pulseId) {
+    document.querySelectorAll(`[data-item="${pulseId}"]`).forEach(el => el.classList.add('pulse'));
+    pulseId = null;
+  }
+}
+function measureTop() {
+  const h = document.querySelector('.topbar').offsetHeight;
+  document.documentElement.style.setProperty('--top-h', h + 'px');
+}
+function backupAge() {
+  let at = 0;
+  try { at = Number(localStorage.getItem(LS_BACKUP_AT) || 0); } catch (e) { /* ignore */ }
+  return at ? Math.floor((Date.now() - at) / 86400000) : null;
+}
+function bannerHtml() {
+  if (!Object.keys(data.items).length) return '';
+  const age = backupAge();
+  if (age !== null && age < BACKUP_REMIND_DAYS) return '';
+  return `<div class="banner"><b>💾 Napravite rezervnu kopiju.</b> Podaci su samo u ovom browseru na ovom računaru — ako se obriše istorija pregledača ili promeni računar, nestaju.
+    ${age === null ? 'Kopija još nije pravljena.' : `Poslednja kopija pre ${age} dana.`}
+    <button class="btn btn-sm" style="margin-left:6px" onclick="exportJson()">⬇️ Preuzmi kopiju</button></div>`;
+}
+
+/* ---------- catalog ---------- */
+function catalogHtml() {
+  const sups = suppliers();
+  if (state.sup && !data.suppliers[state.sup]) state.sup = null;
+  if (!state.sup && sups.length) state.sup = sups[0].id;
+  const search = `<div class="search-wrap">
+      <span class="s-ico">🔍</span>
+      <input class="input" id="search" placeholder="Pretraži sve artikle — naziv, šifra ili aparat" value="${esc(state.search)}" oninput="onSearch(this.value)" onkeydown="searchKey(event)" autocomplete="off">
+      ${state.search ? `<button class="icon-btn s-clear" onclick="onSearch('', true)" title="Obriši pretragu (Esc)">✕</button>` : `<span class="kbd">/</span>`}
+    </div>`;
+  if (!sups.length) {
+    return `<div class="cat-bar">${search}</div><div class="card empty">
+      <div class="big">📦</div>
+      <h3>Katalog je prazan</h3>
+      <p>Dodajte dobavljače (npr. ADOC, VICOR…), u njima aparate, a u aparate artikle koje naručujete.</p>
+      <div class="row-wrap" style="justify-content:center;margin-top:14px">
+        <button class="btn btn-primary" onclick="openSupplierModal()">➕ Dodaj dobavljača</button>
+        <label class="btn">📥 Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="importOldApp(this.files[0])"></label>
+      </div>
+      <p class="small muted" style="margin-top:10px">„Uvezi” čita fajl izvučen iz stare aplikacije (npr. <b>Podaci_trebovanje.txt</b>) i prenosi sve dobavljače, aparate, artikle i trenutnu listu.</p>
+    </div>`;
+  }
+  if (state.search.trim()) return `<div class="cat-bar">${search}</div>` + searchResultsHtml(state.search.trim());
+  const tabs = sups.map(s => {
+    const n = cartCountFor(s.id);
+    const due = Object.keys(DUE).some(id => { const p = itemPath(id); return p && p.supId === s.id; });
+    return `<button class="sup-tab ${s.id === state.sup ? 'active' : ''}" id="tab-${s.id}" onclick="pickSup('${s.id}')">${esc(s.name)}${due ? `<span class="dot" title="Ima artikala koje je vreme naručiti"></span>` : ''}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</button>`;
+  }).join('') + `<button class="sup-tab add" onclick="openSupplierModal()">＋ Dobavljač</button>`;
+  if (state.popis && state.popis !== state.sup) state.popis = null;
+  return `<div class="cat-bar">${search}<div class="sup-tabs" id="sup-tabs">${tabs}</div></div>` +
+    (state.popis || state.edit ? '' : dueHtml()) + supplierHtml(data.suppliers[state.sup], state.sup);
+}
+function dueHtml() {
+  const ids = Object.keys(DUE).filter(id => itemPath(id)).sort((a, b) => (DUE[b].since - DUE[b].every) - (DUE[a].since - DUE[a].every));
+  if (!ids.length) return '';
+  const shown = state.dueAll ? ids : ids.slice(0, 4);
+  return `<section class="card due-card">
+    <div class="due-head"><h3>⏰ Verovatno uskoro treba</h3>
+      <button class="btn btn-sm" onclick="addAllDue()">＋ Dodaj sve (${ids.length})</button></div>
+    ${shown.map(id => {
+      const d = DUE[id], p = itemPath(id);
+      return `<div class="due-row">
+        <div class="grow"><b>${esc(p.it.name)}</b> <span class="small muted">${esc(p.sup.name)} › ${esc(p.dev.name)}</span>
+          <div class="why">obično na ~${d.every} dana · poslednji put pre ${d.since} dana</div></div>
+        <button class="btn btn-sm btn-primary" onclick="addDue('${id}')" title="Dodaj ${d.qty} (prosečna količina)">＋ ${d.qty}</button>
+        <button class="icon-btn" onclick="snoozeDue('${id}')" title="Ne podsećaj 7 dana">✕</button>
+      </div>`;
+    }).join('')}
+    ${ids.length > shown.length ? `<button class="linkish" onclick="state.dueAll=true;render()">Prikaži još ${ids.length - shown.length}</button>` : ''}
+  </section>`;
+}
+function supplierHtml(s, supId) {
+  const devs = devicesOf(supId);
+  const last = list('orders').filter(o => o.supplierId === supId).sort((a, b) => b.sentAt - a.sentAt)[0];
+  const meta = [
+    s.email ? `<a href="mailto:${esc(s.email)}">✉️ ${esc(s.email)}</a>` : `<span class="warn-chip">bez mejla</span>`,
+    s.contact ? `<span>👤 ${esc(s.contact)}</span>` : '',
+    s.phone ? `<a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>` : '',
+    last ? `<span>🕘 Poslednja: ${fmtDate(last.sentAt, false)} <button class="btn btn-sm btn-ghost" style="padding:2px 8px" onclick="repeatOrder('${last.id}')">🔁 Ponovi</button></span>` : ''
+  ].filter(Boolean).join('');
+  const nItems = devs.reduce((n, d) => n + itemsOf(d.id).length, 0);
+  const allCollapsed = devs.length && devs.every(d => collapsed[d.id]);
+  const devHtml = devs.map(d => deviceHtml(d)).join('') || `<div class="card empty"><div class="big">🔬</div><h3>Nema aparata</h3><p>Dodajte aparat (npr. INTEGRA 400+, C501, E601) pa u njega artikle.</p>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="openDeviceModal('${supId}')">➕ Dodaj aparat</button></div>`;
+  if (state.popis === supId) return popisHtml(s, supId, devs);
+  const hint = state.edit
+    ? `<p class="hint">✏️ Režim uređivanja: klik na artikal ga menja ili briše; strelice menjaju redosled aparata.</p>`
+    : (!cartEntries().length && nItems ? `<p class="hint">👆 Klik na artikal ga stavlja u listu. Posle se količina menja sa − / + na samom artiklu.</p>` : '');
+  return `<div class="sup-head">
+      <div class="grow">
+        <h2>${esc(s.name)} <span class="small muted" style="font-family:Inter;font-weight:500">· ${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></h2>
+        <div class="sup-meta">${meta}</div>
+      </div>
+      <div class="row-wrap">
+        ${devs.length > 1 ? `<button class="linkish" onclick="collapseAll('${supId}', ${allCollapsed ? 'false' : 'true'})">${allCollapsed ? '⇣ Raširi sve' : '⇡ Skupi sve'}</button>` : ''}
+        ${!state.edit && nItems ? `<button class="btn btn-sm" onclick="openPrintModal('${supId}')" title="Odštampaj praznu listu za ručni popis (aparat + magacin)">🖨️</button>
+        <button class="btn btn-sm" onclick="startPopis('${supId}')" title="Upišite šta je ostalo na stanju — aplikacija izračuna šta treba naručiti">📋 Popis</button>` : ''}
+        <button class="btn btn-sm ${state.edit ? 'edit-on' : ''}" onclick="toggleEdit()">${state.edit ? '✔ Gotovo uređivanje' : '✏️ Uredi katalog'}</button>
+        <button class="btn btn-sm" onclick="openSupplierModal('${supId}')">⚙️ Dobavljač</button>
+      </div>
+    </div>
+    ${hint}
+    ${devHtml}
+    ${devs.length ? `<button class="btn" onclick="openDeviceModal('${supId}')">➕ Aparat</button>` : ''}`;
+}
+function deviceHtml(d) {
+  const items = itemsOf(d.id);
+  const chips = items.map(i => chipHtml(i)).join('');
+  const editBtns = state.edit ? `
+      <button class="icon-btn" title="Pomeri gore" onclick="moveDevice('${d.id}',-1)">↑</button>
+      <button class="icon-btn" title="Pomeri dole" onclick="moveDevice('${d.id}',1)">↓</button>
+      <button class="icon-btn" title="Preimenuj / obriši" onclick="openDeviceModal('${d.supplierId}','${d.id}')">✏️</button>` : '';
+  const inCart = items.filter(i => cartQty(i.id) > 0).length;
+  const isCol = !!collapsed[d.id] && !state.edit;
+  return `<section class="card dev ${isCol ? 'collapsed' : ''}">
+    <div class="dev-head">
+      <button class="dev-toggle" onclick="toggleDev('${d.id}')" title="${isCol ? 'Raširi' : 'Skupi'}">
+        <span class="caret">▼</span><h3>${esc(d.name)}</h3><span class="cnt">${items.length} art.</span>
+      </button>
+      ${inCart ? `<span class="in-badge">🛒 ${inCart}</span>` : ''}
+      ${editBtns}
+    </div>
+    <div class="chips">
+      ${chips}
+      <button class="chip add" onclick="openItemModal('${d.id}')">＋ Artikal</button>
+    </div>
+  </section>`;
+}
+function chipHtml(i) {
+  const q = cartQty(i.id);
+  const def = Number(i.qty) || 1;
+  const pend = PENDING[i.id];
+  const pendHtml = (pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span>` : '') +
+    (DUE[i.id] ? `<span class="due" title="${esc(dueTitle(DUE[i.id]))}">⏰</span>` : '');
+  const label = `<span>${esc(i.name)}${i.code ? ` <span class="code">#${esc(i.code)}</span>` : ''}</span>`;
+  if (state.edit) return `<button class="chip editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">✏️ ${label}</button>`;
+  if (q) return `<span class="chip in" data-item="${i.id}">
+      <button class="cs" onclick="stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button>
+      <button class="cn" onclick="addToCart('${i.id}')" title="Dodaj još ${def} ${esc(i.unit || 'kom')}">${pendHtml}${label}</button>
+      <b class="badge" title="${q} ${esc(i.unit || 'kom')} u listi">${q}</b>
+      <button class="cs" onclick="stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button>
+    </span>`;
+  return `<button class="chip" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${esc(i.unit || 'kom')}">
+      ${pendHtml}${label}${def > 1 ? `<span class="q">×${def}</span>` : ''}
+    </button>`;
+}
+function toggleDev(id) {
+  if (state.edit) return;
+  if (collapsed[id]) delete collapsed[id]; else collapsed[id] = 1;
+  lsSet('nabavka-collapsed', collapsed);
+  render();
+}
+function collapseAll(supId, on) {
+  devicesOf(supId).forEach(d => { if (on) collapsed[d.id] = 1; else delete collapsed[d.id]; });
+  lsSet('nabavka-collapsed', collapsed);
+  render();
+}
+function searchResultsHtml(q) {
+  const res = searchItems(q);
+  if (!res.length) return `<div class="card empty"><div class="big">🔍</div><h3>Nema rezultata</h3><p>Nijedan artikal ne sadrži „${esc(q)}”.</p></div>`;
+  return `<div class="card pad">
+    <div class="small muted" style="margin-bottom:4px">${res.length} ${res.length === 1 ? 'artikal' : 'artikala'} · <b>Enter</b> dodaje prvi</div>
+    ${res.map(({ i, p }) => {
+      const qn = cartQty(i.id);
+      const pend = PENDING[i.id];
+      return `<div class="res-row" data-item="${i.id}">
+        <div class="grow">
+          <div>${pend ? `<span class="pend" title="${esc(pendTitle(pend))}">🚚</span> ` : ''}<b>${highlight(i.name, q)}</b>${i.code ? ` <span class="small muted">#${highlight(i.code, q)}</span>` : ''}</div>
+          <div class="res-path">${esc(p.sup.name)} › ${highlight(p.dev.name, q)}</div>
+        </div>
+        ${qn ? `<span class="small" style="font-weight:700;color:var(--primary)">${qn} ${esc(i.unit || 'kom')} u listi</span>` : ''}
+        <button class="btn btn-sm btn-primary" onclick="addToCart('${i.id}')">＋ ${esc(i.qty || 1)}</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function searchItems(q) {
+  const nq = norm(q);
+  // Names that start with the query come first.
+  return list('items').map(i => ({ i, p: itemPath(i.id) })).filter(r => r.p &&
+    (norm(r.i.name).includes(nq) || norm(r.i.code).includes(nq) || norm(r.p.dev.name).includes(nq)))
+    .sort((a, b) => (norm(b.i.name).startsWith(nq) - norm(a.i.name).startsWith(nq)) || String(a.i.name).localeCompare(String(b.i.name), 'sr')).slice(0, 80);
+}
+function searchKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); onSearch('', true); e.target.blur(); }
+  else if (e.key === 'Enter') {
+    const first = searchItems(state.search.trim())[0];
+    if (state.search.trim() && first) { e.preventDefault(); addToCart(first.i.id); }
+  }
+}
+
+let searchTimer = null;
+function onSearch(v, focus) {
+  state.search = v;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    render();
+    const el = document.getElementById('search');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }, focus ? 0 : 120);
+}
+function pickSup(id) {
+  state.sup = id;
+  const tabs = document.getElementById('sup-tabs');
+  const sl = tabs ? tabs.scrollLeft : 0;
+  render();
+  const t2 = document.getElementById('sup-tabs');
+  if (t2) t2.scrollLeft = sl;
+  const tab = document.getElementById('tab-' + id);
+  if (tab) tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  const bar = document.querySelector('.cat-bar');
+  if (bar && window.scrollY > bar.offsetTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function toggleEdit() { state.edit = !state.edit; state.popis = null; render(); }
+
+/* ---------- reminders ---------- */
+function addDue(id) {
+  const d = DUE[id];
+  pulseId = id;
+  save({ ['cart/' + id]: { qty: d.qty, at: Date.now() } });
+}
+function addAllDue() {
+  const up = {};
+  Object.keys(DUE).filter(id => itemPath(id)).forEach(id => { up['cart/' + id] = { qty: DUE[id].qty, at: Date.now() }; });
+  const n = Object.keys(up).length;
+  save(up);
+  toast(`⏰ ${n} ${n === 1 ? 'artikal dodat' : 'artikala dodato'} u listu — proverite količine.`, 'ok');
+}
+function snoozeDue(id) {
+  const before = snapshot();
+  save({ [`items/${id}/snooze`]: Date.now() + 7 * 86400000 });
+  undoable(`Podsetnik za „${data.items[id].name}” je sklonjen na 7 dana.`, before);
+}
+
+/* ---------- popis (stock count → order) ---------- */
+function startPopis(supId) {
+  state.popis = supId; state.edit = false; state.search = '';
+  devicesOf(supId).forEach(d => { delete collapsed[d.id]; });
+  render();
+  window.scrollTo({ top: 0 });
+  const first = document.querySelector('.pi.stock');
+  if (first) first.focus();
+}
+function fmtNum(x) { return String(Math.round(Number(x) * 10) / 10).replace('.', ','); }
+function packLabel(i) { return i.perBox ? `${i.perBox} test/${i.unit || 'kom'}` : (i.unit || 'kom'); }
+function popisHtml(s, supId, devs) {
+  const rows = devs.map(d => {
+    const items = itemsOf(d.id);
+    if (!items.length) return '';
+    return `<tr class="dev"><td colspan="7">${esc(d.name)}</td></tr>` + items.map(i => {
+      const pend = PENDING[i.id];
+      const unit = esc(i.unit || 'kom');
+      const sub = [
+        i.stockAt ? `prošli popis: ${fmtNum(i.stock)} ${unit} (${fmtDate(i.stockAt, false)})` : '',
+        pend ? `🚚 na putu ${pend.qty}` : ''
+      ].filter(Boolean).join(' · ');
+      return `<tr>
+        <td>${esc(i.name)} <span class="small muted">${esc(packLabel(i))}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</td>
+        <td class="c"><input class="pi min" type="number" min="0" inputmode="numeric" id="pm-${i.id}" value="${i.min ?? ''}" placeholder="—" oninput="popisCalc('${i.id}')" title="Minimum na stanju (${unit})"></td>
+        <td class="c hide-m"><input class="pi min" type="number" min="1" inputmode="numeric" id="pb-${i.id}" value="${i.perBox || ''}" placeholder="—" oninput="popisCalc('${i.id}')" title="Koliko testova ima u jednom pakovanju (${unit}) — prazno ako se ne broji na testove"></td>
+        <td class="c"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="pa-${i.id}" data-id="${i.id}" placeholder="${i.perBox ? 'test' : unit}" oninput="popisCalc('${i.id}')" onkeydown="popisKey(event)" title="Na aparatu — ${i.perBox ? 'broj preostalih testova' : unit}"></td>
+        <td class="c"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="ps-${i.id}" data-id="${i.id}" placeholder="${unit}" oninput="popisCalc('${i.id}')" onkeydown="popisKey(event)" title="U magacinu (${unit})"></td>
+        <td class="c hide-m">${pend ? pend.qty : ''}</td>
+        <td class="c"><span class="need" id="pn-${i.id}">—</span><span class="sub" id="ph-${i.id}"></span></td>
+      </tr>`;
+    }).join('');
+  }).join('');
+  return `<div class="sup-head">
+      <div class="grow">
+        <h2>📋 Popis — ${esc(s.name)}</h2>
+        <div class="sup-meta"><span>Upišite koliko je ostalo <b>na aparatu</b> (u testovima, ako je zadato „test/pak.”) i <b>u magacinu</b> (u pakovanjima). Aplikacija preračuna stanje u pakovanja i izračuna koliko treba: <b>minimum − stanje − na putu</b>. Enter prelazi na sledeće polje.</span></div>
+      </div>
+      <div class="row-wrap"><button class="btn btn-sm" onclick="openPrintModal('${supId}')">🖨️ Lista za popis</button></div>
+    </div>
+    <div class="card" style="padding:4px 10px 8px;overflow-x:auto">
+      <table class="popis">
+        <thead><tr><th>Artikal</th><th title="Minimum na stanju (u pakovanjima)">Min</th><th class="hide-m" title="Testova u jednom pakovanju">Test/pak.</th><th>Aparat</th><th>Magacin</th><th class="hide-m" title="Naručeno, još nije stiglo">Na putu</th><th>Treba</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="popis-bar">
+      <div class="grow">Za naručivanje: <b id="popis-sum">0</b> <span id="popis-sum-l">artikala</span></div>
+      <button class="btn" onclick="state.popis=null;render()">Odustani</button>
+      <button class="btn btn-accent" onclick="applyPopis('${supId}')">✔ Završi popis i ubaci u listu</button>
+    </div>`;
+}
+function popisVal(prefix, id) {
+  const el = document.getElementById(prefix + id);
+  return !el || el.value === '' ? null : Math.max(0, Number(el.value));
+}
+// Stock in packs: store + (tests on the analyzer / tests per pack).
+function popisStock(id) {
+  const a = popisVal('pa-', id), m = popisVal('ps-', id);
+  if (a === null && m === null) return null;
+  const pb = popisVal('pb-', id) || (data.items[id] && Number(data.items[id].perBox)) || 0;
+  return (m || 0) + (a ? (pb ? a / pb : a) : 0);
+}
+function popisNeed(id) {
+  const min = popisVal('pm-', id), stock = popisStock(id);
+  if (min === null || stock === null) return null;
+  const pend = PENDING[id] ? PENDING[id].qty : 0;
+  return Math.max(0, Math.ceil(min - stock - pend - 1e-9));
+}
+function popisCalc(id) {
+  const n = popisNeed(id), stock = popisStock(id);
+  const el = document.getElementById('pn-' + id);
+  el.className = 'need' + (n === null ? '' : n > 0 ? ' go' : ' ok');
+  el.textContent = n === null ? '—' : n > 0 ? n : '✓';
+  document.getElementById('ph-' + id).textContent = stock === null ? '' : `ima ${fmtNum(stock)}`;
+  const ids = new Set([...document.querySelectorAll('.pi.stock')].map(x => x.dataset.id));
+  let sum = 0;
+  ids.forEach(x => { if ((popisNeed(x) || 0) > 0) sum++; });
+  document.getElementById('popis-sum').textContent = sum;
+  document.getElementById('popis-sum-l').textContent = sum === 1 ? 'artikal' : 'artikala';
+}
+function popisKey(e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const all = [...document.querySelectorAll('.pi.stock')];
+  const next = all[all.indexOf(e.target) + 1];
+  if (next) { next.focus(); next.select(); } else e.target.blur();
+}
+function applyPopis(supId) {
+  const before = snapshot();
+  const up = {};
+  let added = 0, counted = 0;
+  devicesOf(supId).forEach(d => itemsOf(d.id).forEach(i => {
+    if (!document.getElementById('pm-' + i.id)) return;
+    const min = popisVal('pm-', i.id), pb = popisVal('pb-', i.id);
+    const minR = min === null ? null : Math.round(min);
+    const pbR = pb ? Math.round(pb) : null;
+    if ((i.min ?? null) !== minR) up[`items/${i.id}/min`] = minR;
+    if (document.getElementById('pb-' + i.id) && (i.perBox || null) !== pbR) up[`items/${i.id}/perBox`] = pbR;
+    const stock = popisStock(i.id);
+    if (stock !== null) {
+      counted++;
+      up[`items/${i.id}/stock`] = Math.round(stock * 100) / 100;
+      up[`items/${i.id}/stockDev`] = popisVal('pa-', i.id);
+      up[`items/${i.id}/stockStore`] = popisVal('ps-', i.id);
+      up[`items/${i.id}/stockAt`] = Date.now();
+      const need = popisNeed(i.id);
+      if (need > 0) { up['cart/' + i.id] = { qty: Math.max(need, cartQty(i.id)), at: Date.now() }; added++; }
+    }
+  }));
+  state.popis = null;
+  save(up);
+  if (window.innerWidth <= 900 && added) toggleCart(true);
+  undoable(counted
+    ? `📋 Popis sačuvan (${counted} art.) — u listu ${added === 1 ? 'ubačen 1 artikal' : `ubačeno ${added} artikala`}.`
+    : 'Minimumi i pakovanja su sačuvani.', before);
+}
+
+/* ---------- printed count sheets ---------- */
+function openPrintModal(supId) {
+  const sups = suppliers().filter(s => devicesOf(s.id).some(d => itemsOf(d.id).length));
+  openModal('🖨️ Lista za popis', `
+    <p class="small muted" style="margin:0 0 6px">Prazna lista za ručni popis: za svaki artikal upisujete koliko je ostalo <b>na aparatu (testova)</b> i <b>u magacinu (kutija)</b>. Posle brojeve prepišete u „📋 Popis”.</p>
+    <label class="fl">Dobavljači</label>
+    <div style="display:grid;gap:6px;max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px">
+      <label class="row"><input type="checkbox" id="pr-all" onchange="document.querySelectorAll('.pr-sup').forEach(c => c.checked = this.checked)"> <b>Svi</b></label>
+      ${sups.map(s => `<label class="row"><input type="checkbox" class="pr-sup" value="${s.id}" ${s.id === supId ? 'checked' : ''}> ${esc(s.name)} <span class="small muted">· ${devicesOf(s.id).reduce((n, d) => n + itemsOf(d.id).length, 0)} art.</span></label>`).join('')}
+    </div>
+    <label class="fl">Kolone</label>
+    <div style="display:grid;gap:6px">
+      <label class="row"><input type="checkbox" id="pr-last" checked> Prošli popis (za poređenje)</label>
+      <label class="row"><input type="checkbox" id="pr-min" checked> Minimum</label>
+      <label class="row"><input type="checkbox" id="pr-code"> Šifra artikla</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" onclick="printSelected()">🖨️ Štampaj</button>
+    </div>`);
+}
+function printSelected() {
+  const ids = [...document.querySelectorAll('.pr-sup:checked')].map(c => c.value);
+  if (!ids.length) return toast('Izaberite bar jednog dobavljača.', 'error');
+  const opts = { last: document.getElementById('pr-last').checked, min: document.getElementById('pr-min').checked, code: document.getElementById('pr-code').checked };
+  closeModal();
+  printHtml(countSheetHtml(ids, opts));
+}
+function countSheetHtml(supIds, opts) {
+  const date = fmtDate(Date.now(), false);
+  const pages = supIds.map(sid => {
+    const s = data.suppliers[sid];
+    let n = 0;
+    const body = devicesOf(sid).map(d => {
+      const items = itemsOf(d.id);
+      if (!items.length) return '';
+      const cols = 5 + (opts.min ? 1 : 0) + (opts.last ? 1 : 0);
+      return `<tr class="dev"><td colspan="${cols}">${esc(d.name)}</td></tr>` + items.map(i => `<tr>
+          <td class="n">${++n}</td>
+          <td class="name">${esc(i.name)}${opts.code && i.code ? `<span class="code"> #${esc(i.code)}</span>` : ''}</td>
+          <td class="pack">${esc(packLabel(i))}</td>
+          ${opts.min ? `<td class="c">${i.min ?? ''}</td>` : ''}
+          ${opts.last ? `<td class="c last">${i.stockAt ? fmtNum(i.stock) + `<br><small>${fmtDate(i.stockAt, false)}</small>` : ''}</td>` : ''}
+          <td class="blank">${i.perBox ? '<small>test.</small>' : ''}</td>
+          <td class="blank"></td>
+        </tr>`).join('');
+    }).join('');
+    return `<section class="sheet">
+      <div class="head"><h1>Popis — ${esc(s.name)}</h1><div>Datum: <b>${date}</b></div></div>
+      <div class="sub">Na aparatu: broj preostalih <b>testova</b> (gde piše „test/…”), inače komada. U magacinu: broj <b>pakovanja</b> (kutija, boca…).</div>
+      <table>
+        <thead><tr><th class="n">#</th><th>Artikal</th><th>Pakovanje</th>${opts.min ? '<th>Min</th>' : ''}${opts.last ? '<th>Prošli<br>popis</th>' : ''}<th>Na aparatu<br><small>(testova)</small></th><th>Magacin<br><small>(pakovanja)</small></th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+      <div class="sign"><span>Popisao/la: ______________________</span><span>Potpis: ______________________</span></div>
+    </section>`;
+  }).join('');
+  return `<!DOCTYPE html><html lang="sr"><head><meta charset="UTF-8"><title>Popis ${date}</title><style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; font-size: 10.5pt; }
+    .sheet { page-break-after: always; }
+    .sheet:last-child { page-break-after: auto; }
+    .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #000; padding-bottom: 4px; }
+    h1 { font-size: 17pt; margin: 0; }
+    .sub { font-size: 8.5pt; color: #333; margin: 5px 0 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { display: table-header-group; }
+    th, td { border: 1px solid #000; padding: 5px 6px; vertical-align: middle; }
+    th { background: #e6e6e6; font-size: 9pt; text-align: center; }
+    th small { font-weight: normal; }
+    tr { page-break-inside: avoid; }
+    tr.dev td { background: #d0d0d0; font-weight: bold; text-transform: uppercase; letter-spacing: .04em; font-size: 9.5pt; }
+    td.n { width: 8mm; text-align: center; font-size: 9pt; color: #444; }
+    td.name { font-weight: bold; }
+    td.name .code { font-weight: normal; font-size: 8.5pt; color: #444; }
+    td.pack { font-size: 9pt; white-space: nowrap; width: 26mm; }
+    td.c { text-align: center; width: 12mm; }
+    td.last { font-size: 9pt; color: #333; width: 16mm; }
+    td.last small { font-size: 7pt; }
+    td.blank { width: 25mm; height: 9mm; text-align: right; vertical-align: bottom; }
+    td.blank small { font-size: 7pt; color: #777; }
+    .sign { display: flex; justify-content: space-between; margin-top: 14mm; font-size: 10pt; }
+  </style></head><body>${pages}</body></html>`;
+}
+// Print through a hidden iframe — no popup window to be blocked.
+function printHtml(html) {
+  const old = document.getElementById('print-frame');
+  if (old) old.remove();
+  const f = document.createElement('iframe');
+  f.id = 'print-frame';
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  const doc = f.contentWindow.document;
+  doc.open(); doc.write(html); doc.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 250);
+}
+
+/* ---------- suppliers / devices / items ---------- */
+function openSupplierModal(id) {
+  const s = id ? data.suppliers[id] : {};
+  const nDev = id ? devicesOf(id).length : 0;
+  openModal(id ? '⚙️ Dobavljač' : '➕ Novi dobavljač', `
+    <label class="fl">Naziv *</label>
+    <input class="input" id="sm-name" value="${esc(s.name || '')}" placeholder="npr. ADOC">
+    <label class="fl">Mejl za narudžbine</label>
+    <input class="input" id="sm-email" type="email" value="${esc(s.email || '')}" placeholder="narudzbe@dobavljac.rs">
+    <div class="small muted" style="margin-top:4px">Može i više adresa, odvojenih zarezom.</div>
+    <div class="row" style="gap:10px">
+      <div class="grow"><label class="fl">Kontakt osoba</label><input class="input" id="sm-contact" value="${esc(s.contact || '')}"></div>
+      <div class="grow"><label class="fl">Telefon</label><input class="input" id="sm-phone" type="tel" value="${esc(s.phone || '')}"></div>
+    </div>
+    <div class="modal-foot">
+      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteSupplier('${id}')">🗑 Obriši</button>` : ''}
+      ${id ? `<button class="btn" onclick="moveSupplier('${id}',-1)" title="Pomeri levo">←</button><button class="btn" onclick="moveSupplier('${id}',1)" title="Pomeri desno">→</button>` : ''}
+      <button class="btn btn-primary" onclick="saveSupplier('${id || ''}')">Sačuvaj</button>
+    </div>
+    ${id && nDev ? `<p class="small muted">Brisanje briše i ${nDev} ${nDev === 1 ? 'aparat' : 'aparata'} sa artiklima. Istorija narudžbina ostaje.</p>` : ''}`);
+  setTimeout(() => document.getElementById('sm-name').focus(), 50);
+}
+function cleanEmails(v) { return v.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean).join(', '); }
+function validEmails(v) { return !v || v.split(', ').every(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); }
+function saveSupplier(id) {
+  const name = document.getElementById('sm-name').value.trim();
+  const email = cleanEmails(document.getElementById('sm-email').value);
+  if (!name) return toast('Upišite naziv dobavljača.', 'error');
+  if (!validEmails(email)) return toast('Mejl adresa nije ispravna.', 'error');
+  const dupe = suppliers().find(s => s.id !== id && norm(s.name) === norm(name));
+  if (dupe) return toast(`Dobavljač „${dupe.name}” već postoji.`, 'error');
+  const sid = id || newId();
+  const prev = id ? data.suppliers[id] : { order: nextOrder(suppliers()) };
+  save({ ['suppliers/' + sid]: { ...prev, name, email, contact: document.getElementById('sm-contact').value.trim(), phone: document.getElementById('sm-phone').value.trim() } });
+  state.sup = sid;
+  closeModal();
+  toast(id ? 'Sačuvano.' : `Dobavljač „${name}” je dodat.`, 'ok');
+}
+function deleteSupplier(id) {
+  const s = data.suppliers[id];
+  if (!confirm(`Obrisati dobavljača „${s.name}” sa svim aparatima i artiklima?`)) return;
+  const before = snapshot();
+  const up = { ['suppliers/' + id]: null };
+  devicesOf(id).forEach(d => {
+    up['devices/' + d.id] = null;
+    itemsOf(d.id).forEach(i => { up['items/' + i.id] = null; up['cart/' + i.id] = null; });
+  });
+  state.sup = null;
+  save(up);
+  closeModal();
+  undoable(`Dobavljač „${s.name}” je obrisan.`, before);
+}
+function swapOrder(col, arr, id, dir) {
+  const idx = arr.findIndex(x => x.id === id);
+  const j = idx + dir;
+  if (idx < 0 || j < 0 || j >= arr.length) return;
+  const up = {};
+  arr.forEach((x, k) => { up[`${col}/${x.id}/order`] = k + 1; });
+  up[`${col}/${arr[idx].id}/order`] = j + 1;
+  up[`${col}/${arr[j].id}/order`] = idx + 1;
+  save(up);
+}
+function moveSupplier(id, dir) { swapOrder('suppliers', suppliers(), id, dir); }
+function moveDevice(id, dir) { swapOrder('devices', devicesOf(data.devices[id].supplierId), id, dir); }
+
+function openDeviceModal(supId, id) {
+  const d = id ? data.devices[id] : {};
+  const n = id ? itemsOf(id).length : 0;
+  openModal(id ? '✏️ Aparat' : '➕ Novi aparat', `
+    <p class="small muted" style="margin:0">Dobavljač: <b>${esc(data.suppliers[supId].name)}</b></p>
+    <label class="fl">Naziv aparata *</label>
+    <input class="input" id="dm-name" value="${esc(d.name || '')}" placeholder="npr. INTEGRA 400+" onkeydown="if(event.key==='Enter')saveDevice('${supId}','${id || ''}')">
+    ${id ? `<label class="fl">Prebaci kod dobavljača</label>
+      <select class="input" id="dm-sup">${suppliers().map(s => `<option value="${s.id}" ${s.id === supId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : ''}
+    <div class="modal-foot">
+      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteDevice('${id}')">🗑 Obriši${n ? ` (i ${n} art.)` : ''}</button>` : ''}
+      <button class="btn btn-primary" onclick="saveDevice('${supId}','${id || ''}')">Sačuvaj</button>
+    </div>`);
+  setTimeout(() => document.getElementById('dm-name').focus(), 50);
+}
+function saveDevice(supId, id) {
+  const name = document.getElementById('dm-name').value.trim();
+  if (!name) return toast('Upišite naziv aparata.', 'error');
+  const sel = document.getElementById('dm-sup');
+  const target = sel ? sel.value : supId;
+  if (devicesOf(target).some(d => d.id !== id && norm(d.name) === norm(name))) return toast('Taj aparat već postoji kod ovog dobavljača.', 'error');
+  const did = id || newId();
+  const prev = id ? data.devices[id] : {};
+  const order = (!id || target !== prev.supplierId) ? nextOrder(devicesOf(target)) : prev.order;
+  save({ ['devices/' + did]: { ...prev, supplierId: target, name, order } });
+  state.sup = target;
+  closeModal();
+  if (!id) setTimeout(() => openItemModal(did), 150);
+}
+function deleteDevice(id) {
+  const d = data.devices[id];
+  const before = snapshot();
+  const up = { ['devices/' + id]: null };
+  itemsOf(id).forEach(i => { up['items/' + i.id] = null; up['cart/' + i.id] = null; });
+  save(up);
+  closeModal();
+  undoable(`Aparat „${d.name}” je obrisan.`, before);
+}
+
+function unitOptions(sel) {
+  const u = UNITS.includes(sel) || !sel ? UNITS : [sel, ...UNITS];
+  return u.map(x => `<option ${x === (sel || 'kom') ? 'selected' : ''}>${esc(x)}</option>`).join('');
+}
+function openItemModal(devId, id) {
+  const i = id ? data.items[id] : { qty: 1, unit: 'kom' };
+  const dev = data.devices[devId];
+  openModal(id ? '✏️ Artikal' : '➕ Novi artikal', `
+    <p class="small muted" style="margin:0">${esc(data.suppliers[dev.supplierId].name)} › <b>${esc(dev.name)}</b></p>
+    <div id="im-single">
+      <label class="fl">Naziv artikla *</label>
+      <input class="input" id="im-name" value="${esc(i.name || '')}" placeholder="npr. Kivetice za aparat" onkeydown="if(event.key==='Enter')saveItem('${devId}','${id || ''}', true)">
+      <div class="row" style="gap:10px">
+        <div class="grow"><label class="fl">Šifra / kat. broj</label><input class="input" id="im-code" value="${esc(i.code || '')}" placeholder="opciono"></div>
+        <div style="width:90px"><label class="fl">Količina</label><input class="input" id="im-qty" type="number" min="1" inputmode="numeric" value="${esc(i.qty || 1)}"></div>
+        <div style="width:100px"><label class="fl">Jedinica</label><select class="input" id="im-unit">${unitOptions(i.unit)}</select></div>
+      </div>
+      <div class="small muted" style="margin-top:4px">Količina je koliko se doda u listu jednim klikom.</div>
+      <div class="row" style="gap:10px">
+        <div class="grow"><label class="fl">Minimum na stanju (pakovanja)</label>
+          <input class="input" id="im-min" type="number" min="0" inputmode="numeric" value="${esc(i.min ?? '')}" placeholder="npr. 4 — opciono"></div>
+        <div class="grow"><label class="fl">Testova u pakovanju</label>
+          <input class="input" id="im-pb" type="number" min="1" inputmode="numeric" value="${esc(i.perBox || '')}" placeholder="npr. 100 — opciono"></div>
+      </div>
+      <div class="small muted" style="margin-top:4px">„Testova u pakovanju” služi za popis: na aparatu se broje testovi, a aplikacija ih preračuna u pakovanja.</div>
+    </div>
+    ${id ? '' : `<div id="im-bulk" class="hidden">
+      <label class="fl">Više artikala odjednom — svaki u svom redu</label>
+      <textarea class="input" id="im-bulk-text" rows="7" placeholder="Kivetice za aparat\nPlave čašice; 12345\nCleaner za aparat 1L; ; 2; boca"></textarea>
+      <div class="small muted" style="margin-top:4px">Format reda: <b>naziv; šifra; količina; jedinica; testova u pakovanju</b> — sve posle naziva je opciono.</div>
+    </div>`}
+    <div class="modal-foot">
+      ${id ? `<button class="btn btn-danger" style="margin-right:auto" onclick="deleteItem('${id}')">🗑 Obriši</button>` :
+        `<button class="btn btn-ghost" style="margin-right:auto" id="im-toggle" onclick="toggleBulk()">📋 Više odjednom</button>`}
+      ${id ? '' : `<button class="btn" id="im-more" onclick="saveItem('${devId}','', true)">Sačuvaj i dodaj još</button>`}
+      <button class="btn btn-primary" onclick="saveItem('${devId}','${id || ''}')">Sačuvaj</button>
+    </div>`);
+  setTimeout(() => document.getElementById('im-name').focus(), 50);
+}
+function toggleBulk() {
+  const bulk = document.getElementById('im-bulk');
+  const on = bulk.classList.toggle('hidden');
+  document.getElementById('im-single').classList.toggle('hidden', !on);
+  document.getElementById('im-more').classList.toggle('hidden', !on);
+  document.getElementById('im-toggle').textContent = on ? '📋 Više odjednom' : '✏️ Jedan artikal';
+  if (!on) document.getElementById('im-bulk-text').focus();
+}
+function saveItem(devId, id, again) {
+  const bulk = document.getElementById('im-bulk');
+  const existing = itemsOf(devId);
+  if (bulk && !bulk.classList.contains('hidden')) {
+    const lines = document.getElementById('im-bulk-text').value.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return toast('Upišite bar jedan artikal.', 'error');
+    const up = {};
+    let order = nextOrder(existing), added = 0, skipped = 0;
+    const seen = new Set(existing.map(x => norm(x.name)));
+    lines.forEach(line => {
+      const [name, code, qty, unit, perBox] = line.split(/[;\t]/).map(x => (x || '').trim());
+      if (!name || seen.has(norm(name))) { skipped++; return; }
+      seen.add(norm(name));
+      up['items/' + newId()] = { deviceId: devId, name, code: code || '', qty: Math.max(1, parseInt(qty, 10) || 1), unit: unit || 'kom', perBox: parseInt(perBox, 10) || null, order: order++ };
+      added++;
+    });
+    if (added) save(up);
+    closeModal();
+    toast(`Dodato ${added} artikala` + (skipped ? ` (${skipped} preskočeno — već postoje)` : '') + '.', 'ok');
+    return;
+  }
+  const name = document.getElementById('im-name').value.trim();
+  if (!name) return toast('Upišite naziv artikla.', 'error');
+  if (existing.some(x => x.id !== id && norm(x.name) === norm(name))) return toast('Taj artikal već postoji na ovom aparatu.', 'error');
+  const iid = id || newId();
+  const prev = id ? data.items[id] : { order: nextOrder(existing) };
+  save({ ['items/' + iid]: { ...prev, deviceId: devId, name,
+    code: document.getElementById('im-code').value.trim(),
+    qty: Math.max(1, parseInt(document.getElementById('im-qty').value, 10) || 1),
+    unit: document.getElementById('im-unit').value,
+    min: document.getElementById('im-min').value === '' ? null : Math.max(0, parseInt(document.getElementById('im-min').value, 10) || 0),
+    perBox: Math.max(0, parseInt(document.getElementById('im-pb').value, 10) || 0) || null } });
+  if (again) {
+    toast(`„${name}” dodat.`, 'ok');
+    ['im-name', 'im-code'].forEach(f => { document.getElementById(f).value = ''; });
+    document.getElementById('im-qty').value = 1;
+    document.getElementById('im-min').value = '';
+    document.getElementById('im-pb').value = '';
+    document.getElementById('im-name').focus();
+  } else closeModal();
+}
+function deleteItem(id) {
+  const before = snapshot(), name = data.items[id].name;
+  save({ ['items/' + id]: null, ['cart/' + id]: null });
+  closeModal();
+  undoable(`Artikal „${name}” je obrisan.`, before);
+}
+
+/* ---------- cart ---------- */
+function addToCart(itemId) {
+  const it = data.items[itemId];
+  if (!it) return;
+  const q = cartQty(itemId) + (Number(it.qty) || 1);
+  pulseId = itemId;
+  save({ ['cart/' + itemId]: { qty: q, at: Date.now() } });
+  const fab = document.getElementById('fab');
+  fab.classList.remove('flash'); void fab.offsetWidth; fab.classList.add('flash');
+  const pend = PENDING[itemId];
+  if (pend && q === (Number(it.qty) || 1)) toast(`🚚 „${it.name}” je već naručen ${agoText(pend.sentAt)} i još nije stigao.`);
+  else if (state.search) toast(`🛒 ${it.name} — ${q} ${it.unit || 'kom'} (${itemPath(itemId).sup.name})`);
+}
+function setQty(itemId, q) {
+  q = Math.max(0, Math.round(Number(q) || 0));
+  pulseId = itemId;
+  if (!q) save({ ['cart/' + itemId]: null });
+  else save({ ['cart/' + itemId + '/qty']: q });
+}
+function stepQty(itemId, d) { setQty(itemId, cartQty(itemId) + d); }
+function removeFromCart(itemId) {
+  const before = snapshot();
+  save({ ['cart/' + itemId]: null });
+  undoable(`„${data.items[itemId].name}” je skinut sa liste.`, before);
+}
+function clearCart() {
+  if (!cartEntries().length) return;
+  const before = snapshot();
+  save({ cart: null });
+  undoable('Lista je obrisana.', before);
+}
+function clearSupplierCart(supId) {
+  const up = {};
+  cartEntries().filter(e => e.p.supId === supId).forEach(e => { up['cart/' + e.id] = null; });
+  save(up);
+}
+function groupedCart() {
+  // [{ sup, supId, devices: [{ dev, devId, items: [{id, qty, it}] }] }] in catalog order
+  const entries = cartEntries();
+  return suppliers().map(s => {
+    const devs = devicesOf(s.id).map(d => ({
+      dev: d, devId: d.id,
+      items: itemsOf(d.id).filter(i => cartQty(i.id) > 0).map(i => ({ id: i.id, qty: cartQty(i.id), it: i }))
+    })).filter(g => g.items.length);
+    return { sup: s, supId: s.id, devices: devs };
+  }).filter(g => g.devices.length && entries.length);
+}
+function renderCart() {
+  const total = cartTotal();
+  const groups = groupedCart();
+  document.getElementById('fab-n').textContent = total;
+  document.getElementById('fab').classList.toggle('hide', state.view !== 'katalog' || !total);
+  const col = document.getElementById('cart-col');
+  col.classList.toggle('open', state.cartOpen);
+  col.style.display = state.view === 'katalog' ? '' : 'none';
+  const body = groups.length ? groups.map(g => {
+    const n = g.devices.reduce((s, d) => s + d.items.length, 0);
+    return `<div class="cart-sup">
+      <div class="cart-sup-head">
+        <b>${esc(g.sup.name)}</b><span class="small muted">${n} ${n === 1 ? 'stavka' : n < 5 ? 'stavke' : 'stavki'}</span>
+        <button class="btn btn-sm btn-primary" onclick="openSendModal('${g.supId}')">✉️ Pošalji</button>
+      </div>
+      ${g.devices.map(d => `<div class="cart-dev">${esc(d.dev.name)}</div>` + d.items.map(x => `
+        <div class="cart-item" data-item="${x.id}">
+          <div class="nm">${PENDING[x.id] ? `<span class="pend" title="${esc(pendTitle(PENDING[x.id]))}">🚚</span> ` : ''}${esc(x.it.name)}${x.it.code ? `<span class="code">#${esc(x.it.code)}</span>` : ''}</div>
+          <div class="step">
+            <button onclick="stepQty('${x.id}',-1)" aria-label="Manje">−</button>
+            <input type="number" min="0" inputmode="numeric" value="${x.qty}" onchange="setQty('${x.id}', this.value)" aria-label="Količina">
+            <button onclick="stepQty('${x.id}',1)" aria-label="Više">+</button>
+          </div>
+          <span class="unit">${esc(x.it.unit || 'kom')}</span>
+          <button class="icon-btn" onclick="removeFromCart('${x.id}')" title="Skini sa liste">🗑</button>
+        </div>`).join('')).join('')}
+    </div>`;
+  }).join('') : `<div class="empty" style="padding:30px 10px"><div class="big">🛒</div><p><b>Lista je prazna.</b><br>Kliknite na artikal u katalogu da ga dodate.${Object.keys(data.orders).length ? '<br>Ili u „Istoriji” ponovite neku raniju narudžbinu.' : ''}</p></div>`;
+  document.getElementById('cart').innerHTML = `
+    <div class="cart-head">
+      <span class="cart-ico">🛒${total ? `<span class="b">${total}</span>` : ''}</span>
+      <h2>Lista trebovanja</h2>
+      ${groups.length ? `<button class="icon-btn" onclick="copyAll()" title="Kopiraj celu listu">📋</button>` : ''}
+      <button class="icon-btn mobile-close" onclick="toggleCart(false)" title="Zatvori" style="${state.cartOpen ? '' : 'display:none'}">✕</button>
+    </div>
+    <div class="cart-body">${body}</div>
+    ${groups.length ? `<div class="cart-foot">
+      ${groups.length > 1 ? `<div class="cart-note">Svaki dobavljač dobija svoj mejl — „✉️ Pošalji” pored imena.</div>` : ''}
+      <button class="btn btn-danger btn-block" onclick="clearCart()">🗑 Obriši celu listu</button>
+    </div>` : ''}`;
+}
+function toggleCart(open) { state.cartOpen = open; renderCart(); }
+
+/* ---------- order text & sending ---------- */
+function orderText(supId, items, note) {
+  // items: [{ device, name, code, unit, qty }] in display order
+  const st = data.settings || {};
+  const lines = [(st.intro || DEFAULT_INTRO).trim(), ''];
+  let dev = null, n = 0;
+  items.forEach(x => {
+    if (x.device !== dev) {
+      if (dev !== null) lines.push('');
+      dev = x.device; n = 0;
+      lines.push(String(dev).toUpperCase());
+    }
+    n++;
+    lines.push(`${n}. ${x.name}${x.code ? ` (šifra: ${x.code})` : ''} — ${x.qty} ${x.unit || 'kom'}`);
+  });
+  if (note) lines.push('', 'Napomena: ' + note);
+  lines.push('', 'Hvala unapred!');
+  if (st.signature) lines.push('', st.signature.trim());
+  return lines.join('\n');
+}
+function cartItemsFor(supId) {
+  const g = groupedCart().find(x => x.supId === supId);
+  if (!g) return [];
+  const out = [];
+  g.devices.forEach(d => d.items.forEach(x => out.push({ id: x.id, device: d.dev.name, name: x.it.name, code: x.it.code || '', unit: x.it.unit || 'kom', qty: x.qty })));
+  return out;
+}
+function defaultSubject(supName) { return `Trebovanje — ${supName} — ${fmtDate(Date.now(), false)}`; }
+async function copyAll() {
+  const text = groupedCart().map(g => `== ${g.sup.name} ==\n` + orderText(g.supId, cartItemsFor(g.supId), '')).join('\n\n\n');
+  toast(await copyText(text) ? 'Lista je kopirana 📋' : 'Kopiranje nije uspelo.', 'ok');
+}
+
+let sendCtx = null;
+function openSendModal(supId) {
+  const s = data.suppliers[supId];
+  const items = cartItemsFor(supId);
+  if (!items.length) return;
+  sendCtx = { supId, items };
+  openModal(`✉️ Narudžbina — ${esc(s.name)}`, `
+    <label class="fl">Za (mejl dobavljača)</label>
+    <input class="input" id="sd-to" type="email" value="${esc(s.email || '')}" placeholder="narudzbe@dobavljac.rs">
+    <label class="fl">Naslov</label>
+    <input class="input" id="sd-subj" value="${esc(defaultSubject(s.name))}">
+    <label class="fl">Napomena (opciono)</label>
+    <textarea class="input" id="sd-note" rows="2" placeholder="npr. Hitno, isporuka do petka" oninput="updatePreview()"></textarea>
+    <label class="fl">Tekst mejla (${items.length} ${items.length === 1 ? 'stavka' : 'stavki'})</label>
+    <div class="preview" id="sd-preview"></div>
+    <div class="send-opts">
+      <button class="send-opt" onclick="sendMailto()"><span class="i">📧</span><div><b>Otvori u mom mejlu</b><span>Otvara Outlook/Gmail sa popunjenim mejlom — proverite i pošaljite sa svoje adrese.</span></div></button>
+      <button class="send-opt" onclick="sendCopy()"><span class="i">📋</span><div><b>Samo kopiraj tekst</b><span>Za Viber, WhatsApp ili poruku — nalepite gde treba.</span></div></button>
+    </div>`, 'wide');
+  updatePreview();
+}
+function updatePreview() {
+  if (!sendCtx) return;
+  const note = (document.getElementById('sd-note') || {}).value || '';
+  document.getElementById('sd-preview').textContent = orderText(sendCtx.supId, sendCtx.items, note.trim());
+}
+function sendFields(needEmail) {
+  const to = cleanEmails(document.getElementById('sd-to').value);
+  if (needEmail && !to) { toast('Upišite mejl dobavljača.', 'error'); document.getElementById('sd-to').focus(); return null; }
+  if (to && !validEmails(to)) { toast('Mejl adresa nije ispravna.', 'error'); return null; }
+  const note = document.getElementById('sd-note').value.trim();
+  return { to, subject: document.getElementById('sd-subj').value.trim() || defaultSubject(data.suppliers[sendCtx.supId].name), note, text: orderText(sendCtx.supId, sendCtx.items, note) };
+}
+function rememberEmail(to) {
+  const s = data.suppliers[sendCtx.supId];
+  if (to && !s.email) save({ [`suppliers/${sendCtx.supId}/email`]: to }, true);
+}
+function sendMailto() {
+  const f = sendFields(false);
+  if (!f) return;
+  rememberEmail(f.to);
+  const url = `mailto:${encodeURIComponent(f.to).replace(/%2C/g, ',').replace(/%40/g, '@')}?subject=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(f.text)}`;
+  window.location.href = url;
+  askSent(f, 'mejl');
+}
+async function sendCopy() {
+  const f = sendFields(false);
+  if (!f) return;
+  rememberEmail(f.to);
+  const ok = await copyText(f.text);
+  toast(ok ? 'Tekst je kopiran 📋' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
+  askSent(f, 'kopirano');
+}
+function askSent(f, via) {
+  document.getElementById('modal-body').innerHTML = `<div class="done-box">
+      <div class="big">${via === 'mejl' ? '📧' : '📋'}</div>
+      <h3>${via === 'mejl' ? 'Mejl je otvoren' : 'Tekst je kopiran'}</h3>
+      <p class="muted">Kad pošaljete narudžbinu, sačuvajte je — stavke se skidaju sa liste i ulaze u istoriju.</p>
+      <div class="row-wrap" style="justify-content:center;margin-top:14px">
+        <button class="btn" onclick="openSendModal('${sendCtx.supId}')">← Nazad</button>
+        <button class="btn btn-primary" id="sd-confirm">✔ Poslato — sačuvaj</button>
+      </div>
+    </div>`;
+  document.getElementById('sd-confirm').onclick = () => recordOrder(f, via);
+}
+function recordOrder(f, via) {
+  const s = data.suppliers[sendCtx.supId];
+  const id = newId();
+  const items = {};
+  sendCtx.items.forEach((x, k) => { items[x.id] = { name: x.name, code: x.code, unit: x.unit, qty: x.qty, device: x.device, n: k }; });
+  const up = { ['orders/' + id]: { supplierId: sendCtx.supId, supplierName: s.name, email: f.to || '', subject: f.subject, note: f.note || '',
+    sentAt: Date.now(), via, status: 'sent', items } };
+  const before = snapshot();
+  // Only take off what was sent — something added meanwhile stays.
+  sendCtx.items.forEach(x => { if (cartQty(x.id) === x.qty) up['cart/' + x.id] = null; else up['cart/' + x.id + '/qty'] = Math.max(0, cartQty(x.id) - x.qty) || null; });
+  save(up);
+  sendCtx = null;
+  closeModal();
+  if (!cartEntries().length) state.cartOpen = false;
+  render();
+  undoable(`✔ Narudžbina za ${s.name} je u istoriji.`, before);
+}
+
+/* ---------- history ---------- */
+function orderItems(o) { return Object.entries(o.items || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.n ?? 0) - (b.n ?? 0)); }
+function historyHtml() {
+  const all = list('orders').sort((a, b) => b.sentAt - a.sentAt);
+  if (!all.length) return `<div class="card empty"><div class="big">🕘</div><h3>Još nema poslatih narudžbina</h3><p>Kad pošaljete listu dobavljaču, narudžbina se čuva ovde — može da se ponovi jednim klikom.</p></div>`;
+  const supIds = [...new Set(all.map(o => o.supplierId))];
+  const supName = id => (data.suppliers[id] && data.suppliers[id].name) || (all.find(o => o.supplierId === id) || {}).supplierName || '?';
+  let lastMonth = '';
+  const rows = all.filter(o => (state.histSup === 'all' || o.supplierId === state.histSup) && (state.histStatus === 'all' || (state.histStatus === 'sent' ? o.status !== 'received' : o.status === state.histStatus)));
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const waiting = all.filter(o => o.status !== 'received').length;
+  const chips = [['all', 'Svi dobavljači'], ...supIds.map(id => [id, supName(id)])]
+    .map(([id, l]) => `<button class="fchip ${state.histSup === id ? 'active' : ''}" onclick="state.histSup='${id}';render()">${esc(l)}</button>`).join('');
+  const st = [['all', 'Sve'], ['sent', '📤 Čeka isporuku'], ['received', '✅ Stiglo']]
+    .map(([id, l]) => `<button class="fchip ${state.histStatus === id ? 'active' : ''}" onclick="state.histStatus='${id}';render()">${l}</button>`).join('');
+  return `<div class="stats">
+      <div class="card stat"><b>${all.filter(o => o.sentAt >= monthStart).length}</b><span>ovog meseca</span></div>
+      <div class="card stat"><b>${waiting}</b><span>čeka isporuku</span></div>
+      <div class="card stat"><b>${all.length}</b><span>ukupno</span></div>
+    </div>
+    <div class="hist-filter">${chips}</div>
+    <div class="hist-filter">${st}</div>
+    <div class="card">${rows.map(o => {
+      const its = orderItems(o);
+      const d = new Date(o.sentAt);
+      const mk = MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+      const head = mk !== lastMonth ? `<div class="month">${mk}</div>` : '';
+      lastMonth = mk;
+      const age = daysSince(o.sentAt);
+      return head + `<div class="h-row" onclick="openOrder('${o.id}')">
+        <div class="h-date"><b>${d.getDate()}.${d.getMonth() + 1}.</b>${d.getFullYear()}</div>
+        <div class="h-main">
+          <div class="t">${esc(o.supplierName)}</div>
+          <div class="d">${its.length} st. · ${esc(its.map(x => x.name).join(', '))}</div>
+        </div>
+        <div class="h-side">
+          ${o.status === 'received'
+            ? `<span class="st received">✅ Stiglo${orderShort(o) ? ' delimično' : ''}</span>`
+            : o.status === 'partial'
+            ? `<span class="st partial">🟡 Fali ${orderShort(o)}</span>
+               <div class="h-age ${age >= 7 ? 'late' : ''}">čeka ${age <= 0 ? 'od danas' : age === 1 ? '1 dan' : age + ' dana'}</div>`
+            : `<button class="btn btn-sm" onclick="event.stopPropagation();setOrderStatus('${o.id}','received')" title="Označi da je isporuka stigla">✅ Stiglo?</button>
+               <div class="h-age ${age >= 7 ? 'late' : ''}">čeka ${age <= 0 ? 'od danas' : age === 1 ? '1 dan' : age + ' dana'}</div>`}
+        </div>
+      </div>`;
+    }).join('') || `<div class="empty">Nema narudžbina za ovaj filter.</div>`}</div>`;
+}
+// Number of items in an order that did not (fully) arrive.
+function orderShort(o) {
+  if (o.status === 'sent') return 0;
+  return orderItems(o).filter(x => o.status === 'partial' ? (Number(x.got) || 0) < Number(x.qty) : (x.got != null && Number(x.got) < Number(x.qty))).length;
+}
+function openOrder(id) {
+  const o = data.orders[id];
+  if (!o) return;
+  const its = orderItems(o);
+  const open = o.status !== 'received';
+  let dev = null;
+  const rows = its.map(x => {
+    let h = '';
+    if (x.device !== dev) { dev = x.device; h += `<tr class="dev"><td colspan="2">${esc(dev)}</td></tr>`; }
+    const got = Number(x.got) || 0, q = Number(x.qty);
+    const name = `${esc(x.name)}${x.code ? ` <span class="small muted">#${esc(x.code)}</span>` : ''}`;
+    if (open) return h + `<tr class="rc-row">
+        <td><label><input type="checkbox" id="rk-${x.id}" ${got >= q ? 'checked' : ''} onchange="rcCheck('${x.id}', ${q})"> ${name}</label></td>
+        <td class="q"><input class="rc-in" type="number" min="0" inputmode="numeric" id="rg-${x.id}" value="${got || ''}" placeholder="0" oninput="rcInput('${x.id}', ${q})"> / ${q} ${esc(x.unit || 'kom')}</td></tr>`;
+    const short = o.status === 'received' && x.got != null && got < q;
+    return h + `<tr class="${short ? 'rc-row short' : ''}"><td>${name}</td><td class="q">${short ? `stiglo ${got} / ` : ''}${q} ${esc(x.unit || 'kom')}</td></tr>`;
+  }).join('');
+  const viaL = { gmail: '📤 poslato iz aplikacije', mejl: '📧 iz svog mejla', kopirano: '📋 kopirano' }[o.via] || o.via || '';
+  const missing = its.filter(x => (Number(x.got) || 0) < Number(x.qty)).length;
+  const badge = o.status === 'received' ? '✅ Stiglo ' + fmtDate(o.receivedAt, false) + (o.restReordered ? ' · ostatak ponovo naručen' : '')
+    : o.status === 'partial' ? `🟡 Delimično stiglo — fali ${missing}` : '📤 Čeka isporuku';
+  openModal(`🧾 ${esc(o.supplierName)}`, `
+    <div class="small muted">
+      ${fmtDate(o.sentAt)}${o.sentBy ? ' · ' + esc(o.sentBy) : ''} · ${viaL}${o.email ? `<br>✉️ ${esc(o.email)}` : ''}
+    </div>
+    <div style="margin-top:8px"><span class="st ${o.status}">${badge}</span></div>
+    ${o.note ? `<p style="margin:10px 0 0"><b>Napomena:</b> ${esc(o.note)}</p>` : ''}
+    ${open ? `<p class="small" style="margin:12px 0 0"><b>📦 Prijem robe:</b> čekirajte šta je stiglo (ili upišite koliko). Ono što fali ostaje „na putu” 🚚.</p>` : ''}
+    <table class="items"><thead><tr><th>Artikal</th><th style="text-align:right">${open ? 'Stiglo' : 'Količina'}</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="modal-foot">
+      <button class="btn btn-danger" style="margin-right:auto" onclick="deleteOrder('${id}')" title="Obriši iz istorije">🗑</button>
+      <button class="btn" onclick="copyOrder('${id}')" title="Kopiraj tekst">📋</button>
+      <button class="btn" onclick="repeatOrder('${id}')">🔁 Ponovi</button>
+      ${o.status === 'received'
+        ? `<button class="btn" onclick="setOrderStatus('${id}','sent')">↩ Nije stiglo</button>`
+        : `${o.status === 'partial' ? `<button class="btn" onclick="reorderRest('${id}')" title="Ono što fali stavi u listu, a ovu narudžbinu zatvori">↪ Ostatak u listu</button>` : ''}
+           <button class="btn" onclick="saveReceipt('${id}')">💾 Sačuvaj prijem</button>
+           <button class="btn btn-primary" onclick="setOrderStatus('${id}','received')">✅ Sve stiglo</button>`}
+    </div>`, 'wide');
+}
+function rcCheck(id, q) { document.getElementById('rg-' + id).value = document.getElementById('rk-' + id).checked ? q : ''; }
+function rcInput(id, q) { document.getElementById('rk-' + id).checked = Number(document.getElementById('rg-' + id).value) >= q; }
+function saveReceipt(id) {
+  const o = data.orders[id];
+  const before = snapshot();
+  const up = {};
+  let full = 0, any = 0;
+  const its = orderItems(o);
+  its.forEach(x => {
+    const v = document.getElementById('rg-' + x.id).value;
+    const got = v === '' ? 0 : Math.max(0, Math.round(Number(v)));
+    up[`orders/${id}/items/${x.id}/got`] = got;
+    if (got >= Number(x.qty)) full++;
+    if (got > 0) any++;
+  });
+  const status = full === its.length ? 'received' : any ? 'partial' : 'sent';
+  up[`orders/${id}/status`] = status;
+  up[`orders/${id}/receivedAt`] = status === 'received' ? Date.now() : null;
+  save(up);
+  closeModal();
+  undoable(status === 'received' ? `✅ ${o.supplierName}: sve je stiglo.`
+    : status === 'partial' ? `🟡 ${o.supplierName}: stiglo ${full} od ${its.length} — ostatak je i dalje „na putu”.`
+    : 'Ništa nije označeno kao stiglo.', before);
+}
+function reorderRest(id) {
+  const o = data.orders[id];
+  const before = snapshot();
+  const up = { [`orders/${id}/status`]: 'received', [`orders/${id}/receivedAt`]: Date.now(), [`orders/${id}/restReordered`]: true };
+  let n = 0;
+  orderItems(o).forEach(x => {
+    const left = Number(x.qty) - (Number(x.got) || 0);
+    if (left > 0) up[`orders/${id}/items/${x.id}/got`] = Number(x.got) || 0;
+    if (left > 0 && data.items[x.id]) { up['cart/' + x.id] = { qty: cartQty(x.id) + left, at: Date.now() }; n++; }
+  });
+  save(up);
+  closeModal();
+  state.view = 'katalog';
+  state.sup = o.supplierId in data.suppliers ? o.supplierId : state.sup;
+  render();
+  if (window.innerWidth <= 900 && n) toggleCart(true);
+  undoable(`↪ ${n} ${n === 1 ? 'artikal koji fali je' : 'artikala koji fale su'} u listi za ${o.supplierName}.`, before);
+}
+function setOrderStatus(id, status) {
+  const before = snapshot();
+  const up = { [`orders/${id}/status`]: status, [`orders/${id}/receivedAt`]: status === 'received' ? Date.now() : null, [`orders/${id}/receivedBy`]: null, [`orders/${id}/restReordered`]: null };
+  // „Sve stiglo” fills in every quantity; „Nije stiglo” clears them.
+  orderItems(data.orders[id]).forEach(x => { up[`orders/${id}/items/${x.id}/got`] = status === 'received' ? Number(x.qty) : null; });
+  save(up);
+  closeModal();
+  undoable(status === 'received' ? `✅ ${data.orders[id].supplierName}: isporuka je stigla.` : 'Vraćeno na „čeka isporuku”.', before);
+}
+async function copyOrder(id) {
+  const o = data.orders[id];
+  const ok = await copyText(orderText(o.supplierId, orderItems(o), o.note));
+  toast(ok ? 'Kopirano 📋' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
+}
+function deleteOrder(id) {
+  const before = snapshot();
+  save({ ['orders/' + id]: null });
+  closeModal();
+  undoable('Narudžbina je obrisana iz istorije.', before);
+}
+function repeatOrder(id) {
+  const o = data.orders[id];
+  const up = {};
+  let added = 0, missing = [];
+  orderItems(o).forEach(x => {
+    if (!data.items[x.id]) { missing.push(x.name); return; }
+    up['cart/' + x.id] = { qty: cartQty(x.id) + Number(x.qty || 1), at: Date.now() };
+    added++;
+  });
+  if (added) save(up);
+  closeModal();
+  state.view = 'katalog';
+  state.search = '';
+  state.sup = o.supplierId in data.suppliers ? o.supplierId : state.sup;
+  render();
+  if (window.innerWidth <= 900 && added) toggleCart(true);
+  toast(`🔁 ${added} stavki dodato u listu` + (missing.length ? ` · nema više u katalogu: ${missing.join(', ')}` : ''), missing.length ? '' : 'ok');
+}
+
+/* ---------- settings ---------- */
+function openSettings() {
+  const st = data.settings || {};
+  openModal('⚙️ Podešavanja', `
+    <label class="fl">Uvod mejla</label>
+    <textarea class="input" id="st-intro" rows="3">${esc(st.intro || DEFAULT_INTRO)}</textarea>
+    <label class="fl">Potpis (ime, laboratorija, telefon)</label>
+    <textarea class="input" id="st-sig" rows="3" placeholder="npr. Biohemijska laboratorija\nDom zdravlja …\ntel. 0xx/xxx-xxx">${esc(st.signature || '')}</textarea>
+    <div class="small muted" style="margin-top:4px">Potpis ide na kraj svakog mejla.</div>
+    <div class="modal-foot"><button class="btn btn-primary" onclick="saveSettings()">Sačuvaj</button></div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:18px 0 6px">
+    <label class="fl">Rezervna kopija</label>
+    <div class="row-wrap">
+      <button class="btn btn-sm" onclick="exportJson()">⬇️ Preuzmi kopiju (JSON)</button>
+      <label class="btn btn-sm">⬆️ Vrati iz kopije<input type="file" accept="application/json,.json" class="hidden" onchange="importJson(this.files[0])"></label>
+      <label class="btn btn-sm">📥 Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="closeModal();importOldApp(this.files[0])"></label>
+    </div>
+    <p class="small muted" style="margin-top:10px">💾 Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
+      Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>`);
+}
+function saveSettings() {
+  save({ settings: { intro: document.getElementById('st-intro').value.trim() || DEFAULT_INTRO, signature: document.getElementById('st-sig').value.trim() } });
+  closeModal();
+  toast('Podešavanja sačuvana.', 'ok');
+}
+function exportJson() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `nabavka-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  try { localStorage.setItem(LS_BACKUP_AT, String(Date.now())); } catch (e) { /* ignore */ }
+  toast('Kopija je preuzeta (folder Preuzimanja).', 'ok');
+  render();
+}
+function importJson(file) {
+  if (!file) return;
+  file.text().then(txt => {
+    const d = normalize(JSON.parse(txt));
+    const n = Object.keys(d.suppliers).length, m = Object.keys(d.items).length;
+    if (!n) throw new Error('U fajlu nema dobavljača.');
+    if (!confirm(`Zameniti sve podatke kopijom (${n} dobavljača, ${m} artikala, ${Object.keys(d.orders).length} narudžbina)?`)) return;
+    const up = {};
+    Object.keys(d).forEach(k => { up[k] = Object.keys(d[k]).length ? d[k] : null; });
+    save(up);
+    closeModal();
+    toast('Podaci su vraćeni iz kopije ✔', 'ok');
+  }).catch(err => toast('Neispravan fajl: ' + err.message, 'error'));
+}
+
+/* ---------- seed (what the old app's screenshot shows) ---------- */
+/* ---------- import from the old React app ----------
+   The old app kept everything in localStorage: trebovanjeAppData =
+   [{ naziv, aparati: [{ naziv, artikli: [{ id, naziv, kolicina }] }] }] and
+   trebovanjeListData = [{ artikalId, kolicina }]. The file is
+   JSON.stringify(localStorage), so both values are JSON strings inside JSON.
+   Import merges by name: nothing already in Nabavka is changed or removed. */
+function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim(); }
+function parseOldApp(text) {
+  let root = JSON.parse(text.trim().replace(/^\uFEFF/, ''));
+  const val = v => typeof v === 'string' ? JSON.parse(v) : v;
+  const sups = Array.isArray(root) ? root : val(root.trebovanjeAppData);
+  const cart = Array.isArray(root) ? [] : (root.trebovanjeListData ? val(root.trebovanjeListData) : []);
+  if (!Array.isArray(sups) || !sups.length || !sups[0].aparati) throw new Error('u fajlu nema podataka stare aplikacije (trebovanjeAppData)');
+  return { sups, cart: Array.isArray(cart) ? cart : [] };
+}
+function importOldApp(file) {
+  if (!file) return;
+  file.text().then(text => {
+    const old = parseOldApp(text);
+    const before = snapshot();
+    const up = {};
+    const supByName = {}, devByKey = {}, itemByKey = {}, oldToNew = {};
+    suppliers().forEach(s => { supByName[norm(s.name)] = s.id; });
+    list('devices').forEach(d => { devByKey[d.supplierId + '|' + norm(d.name)] = d.id; });
+    list('items').forEach(i => { itemByKey[i.deviceId + '|' + norm(i.name)] = i.id; });
+    let supOrder = nextOrder(suppliers());
+    const devOrder = {}, itemOrder = {};
+    let nS = 0, nD = 0, nI = 0, dup = 0;
+    old.sups.forEach(os => {
+      const sName = cleanName(os.naziv);
+      if (!sName) return;
+      let sid = supByName[norm(sName)];
+      if (!sid) { sid = newId(); supByName[norm(sName)] = sid; up['suppliers/' + sid] = { name: sName, email: '', contact: '', phone: '', order: supOrder++ }; nS++; }
+      (os.aparati || []).forEach(oa => {
+        const dName = cleanName(oa.naziv).replace(/^Potreošni/i, 'Potrošni');
+        if (!dName) return;
+        let did = devByKey[sid + '|' + norm(dName)];
+        if (!did) {
+          did = newId(); devByKey[sid + '|' + norm(dName)] = did;
+          devOrder[sid] = devOrder[sid] || nextOrder(devicesOf(sid));
+          up['devices/' + did] = { supplierId: sid, name: dName, order: devOrder[sid]++ };
+          nD++;
+        }
+        (oa.artikli || []).forEach(oi => {
+          let name = cleanName(oi.naziv);
+          // "TRAb (50 testova)" → name "TRAb", 50 tests per pack.
+          let perBox = null;
+          const m = name.match(/\s*\((\d+)\s*test(?:ova|a)?\)\s*$/i);
+          if (m) { perBox = Number(m[1]); name = name.slice(0, m.index).trim(); }
+          if (!name) return;
+          const key = did + '|' + norm(name);
+          if (itemByKey[key]) { oldToNew[oi.id] = itemByKey[key]; dup++; return; }
+          const iid = newId();
+          itemByKey[key] = iid; oldToNew[oi.id] = iid;
+          itemOrder[did] = itemOrder[did] || nextOrder(itemsOf(did));
+          up['items/' + iid] = { deviceId: did, name, code: '', qty: Math.max(1, parseInt(oi.kolicina, 10) || 1), unit: perBox ? 'kutija' : 'kom', perBox, order: itemOrder[did]++ };
+          nI++;
+        });
+      });
+    });
+    let nC = 0;
+    old.cart.forEach(c => {
+      const iid = oldToNew[c.artikalId];
+      if (!iid || cartQty(iid) > 0 || up['cart/' + iid]) return;
+      up['cart/' + iid] = { qty: Math.max(1, parseInt(c.kolicina, 10) || 1), at: Date.now() };
+      nC++;
+    });
+    if (!nS && !nD && !nI && !nC) return toast('Sve iz tog fajla već postoji u Nabavci.', 'ok');
+    save(up);
+    state.view = 'katalog'; state.search = '';
+    const first = suppliers()[0];
+    if (!state.sup && first) state.sup = first.id;
+    render();
+    undoable(`📥 Uvezeno: ${nS} dobavljača, ${nD} aparata, ${nI} artikala` + (nC ? `, ${nC} u listu` : '') + (dup ? ` (${dup} duplikata preskočeno)` : '') + '.', before);
+  }).catch(err => toast('Ne mogu da pročitam fajl: ' + (err.message || err), 'error'));
+}
+function seedFromOldApp() {
+  const up = {};
+  const sup = (name, order) => { const id = newId(); up['suppliers/' + id] = { name, email: '', contact: '', phone: '', order }; return id; };
+  const dev = (supplierId, name, order, items) => {
+    const id = newId();
+    up['devices/' + id] = { supplierId, name, order };
+    items.forEach((n, k) => { up['items/' + newId()] = { deviceId: id, name: n, code: '', qty: 1, unit: 'kom', order: k + 1 }; });
+  };
+  const adoc = sup('ADOC', 1);
+  ['VICOR', 'YUNYCOM', 'INTERLAB', 'NEOMEDICA', 'MS GLOBALMEDIC'].forEach((n, k) => sup(n, k + 2));
+  dev(adoc, 'INTEGRA 400+', 1, ['Kivetice za aparat', 'Plave čašice', 'Cleaner za aparat 1L', 'Hemolysing reagent', 'Ise Deproteinizer', 'NaCl diluent', 'Activator', 'HbA1c', 'PreciControl HbA1c norm']);
+  dev(adoc, 'C501', 2, []);
+  dev(adoc, 'E601', 3, ['FT3', 'TSH', 'FT4', 'Anti-TPO', 'PSA', 'PROCELL M E601']);
+  save(up);
+  state.sup = adoc;
+  render();
+  toast('Prenet je katalog sa slike — dopunite mejlove i ostale artikle.', 'ok');
+}
+
+/* ---------- modal ---------- */
+function openModal(title, body, wide) {
+  document.getElementById('modal-root').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal" style="${wide ? 'max-width:600px' : ''}" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2>${title}</h2><button class="icon-btn" onclick="closeModal()" aria-label="Zatvori">✕</button></div>
+      <div class="modal-body" id="modal-body">${body}</div>
+    </div></div>`;
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; sendCtx = null; }
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '');
+  if (e.key === '/' && !typing && !document.getElementById('modal-root').innerHTML && state.view === 'katalog') {
+    const el = document.getElementById('search');
+    if (el) { e.preventDefault(); el.focus(); }
+    return;
+  }
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('modal-root').innerHTML) closeModal();
+  else if (state.cartOpen) toggleCart(false);
+});
+window.addEventListener('resize', measureTop);
+window.addEventListener('resize', () => { if (window.innerWidth > 900 && state.cartOpen) toggleCart(false); });
+
+/* ---------- start ---------- */
+// Own service worker under /nabavka/ — makes Nabavka installable as its own
+// app (own icon and window), separate from OdmorPro.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(err => console.warn('SW:', err)));
+}
+data = normalize(lsGet(LS_LOCAL));
+// Ask the browser not to evict this site's storage when disk is low.
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+measureTop();
+render();
+</script>
+</body>
+</html>
