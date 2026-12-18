@@ -440,6 +440,10 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 .seg button { border: 0; background: transparent; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--text2); }
 .seg button.on { background: var(--primary); color: var(--on-primary); }
 .preview.mail { white-space: normal; font-family: Arial, Helvetica, sans-serif; background: #fff; color: #0F172A; max-height: 320px; }
+.steps h3 { text-align: center; margin: 4px 0 14px; }
+.step-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: var(--bg); font-size: 14px; }
+.step-row .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; font-weight: 800; }
+kbd { display: inline-block; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; font-size: 13px; font-weight: 700; background: var(--surface2); }
 .paste-box { display: grid; gap: 6px; justify-items: center; background: var(--primary-light); border: 2px dashed var(--primary); border-radius: 12px; padding: 12px 14px; margin: 10px 0 4px; }
 .paste-box b { font-size: 16px; color: var(--primary-dark, var(--primary)); }
 .paste-box span { font-size: 13px; color: var(--text2); }
@@ -1822,9 +1826,25 @@ async function sendMailto() {
   window.location.href = url;
   askSent(f, 'mejl');
 }
-async function sendGmail() {
-  const f = sendFields(false);
+let pendingSend = null;
+async function sendGmail(go) {
+  const f = go ? pendingSend : sendFields(false);
   if (!f) return;
+  if (f.html && !go) {
+    // Formatted mail needs one manual paste — explain it BEFORE Gmail opens, so it isn't missed.
+    pendingSend = f;
+    document.getElementById('modal-body').innerHTML = `<div class="steps">
+      <h3>Tabela se u Gmail ubacuje u 2 koraka</h3>
+      <div class="step-row"><span class="num">1</span><div><b>Kliknite dugme ispod.</b><br>Aplikacija kopira tabelu i otvara Gmail — primalac i naslov su već upisani, a telo mejla je prazno.</div></div>
+      <div class="step-row"><span class="num">2</span><div><b>U Gmailu kliknite u prazno telo mejla i pritisnite <kbd>Ctrl</kbd> + <kbd>V</kbd></b><br>(ili desni klik → <b>Nalepi</b>). Pojaviće se cela tabela — onda kliknite „Pošalji”.</div></div>
+      <div class="row-wrap" style="justify-content:center;margin-top:16px">
+        <button class="btn" onclick="openSendModal('${sendCtx.supId}')">← Nazad</button>
+        <button class="btn btn-primary" onclick="sendGmail(true)">📋 Kopiraj tabelu i otvori Gmail</button>
+      </div>
+      <p class="small muted" style="text-align:center;margin-top:12px">Ne želite da lepite? Izaberite „✏️ Običan tekst” — tada se sve upiše samo.</p>
+    </div>`;
+    return;
+  }
   rememberEmail(f.to);
   const acc = (data.settings && data.settings.gmail) || '';
   // Formatted mail can't go through a link — it is put on the clipboard and pasted (Ctrl+V) into the empty body.
