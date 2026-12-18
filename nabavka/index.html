@@ -149,7 +149,7 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .banner { margin: 12px 16px 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--warning-light); color: var(--text); font-size: 14px; border: 1px solid var(--border); }
 .banner b { color: var(--warning); }
 
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px; max-width: 1600px; margin: 0 auto; align-items: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 16px; max-width: 1600px; margin: 0 auto; align-items: start; }
 .card {
   background: var(--surface); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -259,18 +259,18 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .cat-h::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 .cat-h .k { font-weight: 500; letter-spacing: 0; text-transform: none; }
 .dev .cat-h:first-of-type, .dev-body > .cat-h:first-child { margin-top: 6px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-.tile { position: relative; border: 1px solid var(--border); background: var(--surface2); border-radius: 10px; padding: 8px 11px; cursor: pointer; min-height: 56px;
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.tile { position: relative; border: 1px solid var(--border); background: var(--surface2); border-radius: 9px; padding: 6px 10px; cursor: pointer; min-height: 44px;
   display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; transition: border-color .15s, background .15s, transform .1s; user-select: none; }
 .tile:hover { border-color: var(--primary); }
 .tile:active { transform: scale(.98); }
 .tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-.tile .t-name { font-size: 14px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.tile .t-name { font-size: 13.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .tile .t-meta { font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile.in { background: var(--primary-light); border-color: var(--primary); box-shadow: inset 4px 0 0 var(--primary); }
-.tile .tq { display: flex; align-items: center; gap: 8px; margin-top: 5px; cursor: default; }
+.tile .tq { display: flex; align-items: center; gap: 6px; margin-top: 4px; cursor: default; }
 .tile .tq .step { background: var(--surface2); border-color: var(--primary); }
-.tile .tq .step button { width: 30px; height: 26px; }
+.tile .tq .step button { width: 26px; height: 24px; font-size: 15px; }
 .tile .tq .step b { min-width: 26px; text-align: center; font-size: 14px; }
 .tile .tq small { font-size: 11.5px; color: var(--text3); }
 .tile.editing { border-style: dashed; border-color: var(--accent2); }
@@ -278,7 +278,6 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .dev.collapsed .dev-body { display: none; }
 .ic { display: inline-block; vertical-align: -3px; flex: none; }
 .mk { display: inline-block; font-size: 10.5px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 6px; vertical-align: 1px; cursor: help; letter-spacing: .02em; }
-.mk-pend { background: var(--primary-light); color: var(--primary-dark); }
 .mk-due { background: var(--warning-light); color: var(--warning); }
 img.brand-ico { object-fit: contain; }
 
@@ -374,25 +373,35 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 
 /* ---------- cart ---------- */
 .cart { position: sticky; top: 76px; max-height: calc(100vh - 92px); display: flex; flex-direction: column; }
-.cart-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
-.cart-head h2 { font-size: 19px; flex: 1; }
-.cart-n { background: var(--accent2); color: #fff; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
-.cart-ico .b { position: absolute; top: -8px; right: -10px; background: var(--accent2); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 6px; }
-.cart-body { overflow-y: auto; padding: 6px 12px; flex: 1; }
-.cart-sup { border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 8px 0; background: var(--surface2); overflow: hidden; }
-.cart-sup-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--primary-light); }
-.cart-sup-head b { flex: 1; letter-spacing: .02em; }
-.cart-dev { padding: 8px 12px 2px; font-size: 12px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
-.cart-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 12px; border-radius: 10px; }
-.cart-item .nm { flex: 1; min-width: 0; font-size: 14px; }
-.cart-item .nm .code { display: block; font-size: 11px; color: var(--text3); }
+.cart-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; border-bottom: 1px solid var(--border); }
+.cart-head h2 { font-size: 16px; }
+.cart-sum { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.cart-body { overflow-y: auto; padding: 4px 10px 8px; flex: 1; }
+.cart-sup { border: 1px solid var(--border); border-radius: 10px; margin: 8px 0; background: var(--surface2); overflow: hidden; }
+.cart-sup-head { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 10px; background: var(--primary-light); border-bottom: 1px solid var(--border); }
+.cart-sup-head b { font-size: 14px; letter-spacing: .02em; }
+.cart-sup-head .cs-n { font-size: 11.5px; color: var(--text3); margin-left: 6px; }
+.cs-send { padding: 5px 10px; font-size: 12.5px; }
+.cart-dev { padding: 6px 10px 3px; font-size: 10.5px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; }
+.cart-item { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); min-height: 34px; }
+.cart-dev + .cart-item { border-top: 0; }
+.cart-item:hover { background: var(--bg); }
+.cart-item .nm { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart-item .step button { width: 24px; height: 24px; font-size: 15px; }
+.cart-item .step input { width: 30px; font-size: 13px; }
+.cart-item .unit { font-size: 11px; color: var(--text3); width: 26px; line-height: 24px; }
+.ci-del { border: 0; background: transparent; color: var(--text3); width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; opacity: .55; }
+.ci-del .ic { width: 14px; height: 14px; }
+.cart-item:hover .ci-del { opacity: 1; }
+.ci-del:hover { color: var(--danger); background: var(--danger-light); }
+.linkish.danger { color: var(--danger); justify-self: center; }
 .step { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; flex: none; }
 .step button { width: 30px; height: 30px; border: 0; background: transparent; font-size: 17px; font-weight: 700; color: var(--primary); }
 .step button:hover { background: var(--primary-light); }
 .step input { width: 40px; border: 0; background: transparent; text-align: center; font-weight: 700; padding: 0; outline: none; -moz-appearance: textfield; }
 .step input::-webkit-outer-spin-button, .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .unit { font-size: 12px; color: var(--text3); width: 34px; }
-.cart-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
+.cart-foot { padding: 8px 14px 10px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
 .cart-note { font-size: 12px; color: var(--text3); text-align: center; }
 .fab {
   display: none; position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40;
@@ -961,7 +970,7 @@ function tileHtml(i) {
   const def = Number(i.qty) || 1;
   const unit = esc(i.unit || 'kom');
   const pend = PENDING[i.id];
-  const marks = (pend ? `<span class="mk mk-pend" title="${esc(pendTitle(pend))}">na putu</span> ` : '') +
+  const marks =
     (DUE[i.id] ? `<span class="mk mk-due" title="${esc(dueTitle(DUE[i.id]))}">naručiti</span> ` : '');
   const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', !q && def > 1 ? `×${def} ${unit}` : ''].filter(Boolean).join(' · ');
   const body = `<div class="t-name" title="${esc(i.name)}">${state.edit ? '' : ''}${marks}${esc(i.name)}</div>${meta ? `<div class="t-meta">${meta}</div>` : ''}`;
@@ -969,7 +978,7 @@ function tileHtml(i) {
   if (q) return `<div class="tile in" data-item="${i.id}" role="button" tabindex="0" title="Dodaj još ${def} ${unit}" onclick="addToCart('${i.id}')" onkeydown="if(event.key==='Enter')addToCart('${i.id}')">
       ${body}
       <div class="tq" onclick="event.stopPropagation()"><span class="step">
-        <button onclick="stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button><b>${q}</b><button onclick="stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button></span><small>${unit} u listi</small>
+        <button onclick="stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button><b>${q}</b><button onclick="stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button></span><small>${unit}</small>
       </div>
     </div>`;
   return `<button class="tile" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">${body}</button>`;
@@ -995,7 +1004,7 @@ function searchResultsHtml(q) {
       const pend = PENDING[i.id];
       return `<div class="res-row" data-item="${i.id}">
         <div class="grow">
-          <div>${pend ? `<span class="mk mk-pend" title="${esc(pendTitle(pend))}">na putu</span> ` : ''}<b>${highlight(i.name, q)}</b>${i.code ? ` <span class="small muted">#${highlight(i.code, q)}</span>` : ''}</div>
+          <div><b>${highlight(i.name, q)}</b>${i.code ? ` <span class="small muted">#${highlight(i.code, q)}</span>` : ''}</div>
           <div class="res-path">${esc(p.sup.name)} › ${highlight(p.dev.name, q)}</div>
         </div>
         ${qn ? `<span class="small" style="font-weight:700;color:var(--primary)">${qn} ${esc(i.unit || 'kom')} u listi</span>` : ''}
@@ -1648,32 +1657,32 @@ function renderCart() {
     const n = g.devices.reduce((s, d) => s + d.items.length, 0);
     return `<div class="cart-sup">
       <div class="cart-sup-head">
-        <b>${esc(g.sup.name)}</b><span class="small muted">${n} ${n === 1 ? 'stavka' : n < 5 ? 'stavke' : 'stavki'}</span>
-        <button class="btn btn-sm btn-primary" onclick="openSendModal('${g.supId}')">Pošalji</button>
+        <div class="grow"><b>${esc(g.sup.name)}</b><span class="cs-n">${n} ${n === 1 ? 'stavka' : n < 5 ? 'stavke' : 'stavki'}</span></div>
+        <button class="btn btn-sm btn-primary cs-send" onclick="openSendModal('${g.supId}')">${IC.mail} Pošalji</button>
       </div>
       ${g.devices.map(d => `<div class="cart-dev">${esc(d.dev.name)}</div>` + d.items.map(x => `
         <div class="cart-item" data-item="${x.id}">
-          <div class="nm">${PENDING[x.id] ? `<span class="mk mk-pend" title="${esc(pendTitle(PENDING[x.id]))}">na putu</span> ` : ''}${esc(x.it.name)}${x.it.code ? `<span class="code">#${esc(x.it.code)}</span>` : ''}</div>
+          <div class="nm" title="${esc(x.it.name)}${x.it.code ? ' · šifra ' + esc(x.it.code) : ''}">${esc(x.it.name)}</div>
           <div class="step">
             <button onclick="stepQty('${x.id}',-1)" aria-label="Manje">−</button>
             <input type="number" min="0" inputmode="numeric" value="${x.qty}" onchange="setQty('${x.id}', this.value)" aria-label="Količina">
             <button onclick="stepQty('${x.id}',1)" aria-label="Više">+</button>
           </div>
           <span class="unit">${esc(x.it.unit || 'kom')}</span>
-          <button class="icon-btn" onclick="removeFromCart('${x.id}')" title="Skini sa liste">${IC.trash}</button>
+          <button class="ci-del" onclick="removeFromCart('${x.id}')" title="Skini sa liste">${IC.trash}</button>
         </div>`).join('')).join('')}
     </div>`;
   }).join('') : `<div class="empty" style="padding:30px 10px"><p><b>Lista je prazna.</b><br>Kliknite na artikal u katalogu da ga dodate.${Object.keys(data.orders).length ? '<br>Ili u „Istoriji” ponovite neku raniju narudžbinu.' : ''}</p></div>`;
   document.getElementById('cart').innerHTML = `
     <div class="cart-head">
-      <h2>Lista trebovanja</h2>${total ? `<span class="cart-n" title="${total} kom ukupno">${total}</span>` : ''}
+      <div class="grow"><h2>Lista trebovanja</h2>${total ? `<div class="cart-sum">${cartEntries().length} stavki · ${total} kom</div>` : ''}</div>
       ${groups.length ? `<button class="icon-btn" onclick="copyAll()" title="Kopiraj celu listu">${IC.copy}</button>` : ''}
       <button class="icon-btn mobile-close" onclick="toggleCart(false)" title="Zatvori" style="${state.cartOpen ? '' : 'display:none'}">✕</button>
     </div>
     <div class="cart-body">${body}</div>
     ${groups.length ? `<div class="cart-foot">
       ${groups.length > 1 ? `<div class="cart-note">Svaki dobavljač dobija svoj mejl — „Pošalji” pored imena.</div>` : ''}
-      <button class="btn btn-danger btn-block" onclick="clearCart()">Obriši celu listu</button>
+      <button class="linkish danger" onclick="clearCart()">Obriši celu listu</button>
     </div>` : ''}`;
 }
 function toggleCart(open) { state.cartOpen = open; renderCart(); }
