@@ -1514,56 +1514,67 @@ function countSheetHtml(supIds, opts) {
   </style></head><body>${pages}</body></html>`;
 }
 
-// The lab's old Word sheets: per device a material table (Ima / Potpis / Poručiti / Potpis)
-// and a reagent table (Broj u aparatu, Broj testova, Broj kaseta, Potreban broj, Potrošnja).
+// The lab's old Word sheets, packed tight: per device a material table in two columns
+// (Ima / Poručiti) and a reagent table (Broj u aparatu, Broj testova, Broj kaseta, Potreban broj, Potrošnja).
+// Devices and suppliers flow one after another — no forced page breaks; a small device is kept on one page.
 function classicSheetHtml(supIds) {
-  const pages = [];
-  supIds.forEach(sid => {
+  const matTable = (label, its, start) => {
+    const half = Math.ceil(its.length / 2);
+    const cell = (i, k) => i ? `<td class="n">${start + k + 1}.</td><td class="nm">${esc(i.name)}</td><td></td><td></td>` : '<td class="n"></td><td></td><td></td><td></td>';
+    let rows = '';
+    for (let r = 0; r < half; r++) rows += `<tr>${cell(its[r], r)}<td class="gap"></td>${cell(its[half + r], half + r)}</tr>`;
+    const th = `<th class="n"></th><th class="nmh">${label}</th><th class="q">Ima</th><th class="q">Poručiti</th>`;
+    return `<table class="mat"><thead><tr>${th}<th class="gap"></th>${th}</tr></thead><tbody>${rows}</tbody></table>`;
+  };
+  const pages = supIds.map(sid => {
     const s = data.suppliers[sid];
-    devicesOf(sid).forEach(d => {
+    const blocks = devicesOf(sid).map(d => {
       const items = itemsOf(d.id);
-      if (!items.length) return;
+      if (!items.length) return '';
       const reag = items.filter(i => itemCat(i) === 'reag');
-      const mat = CATS.filter(c => c[0] !== 'reag').map(c => [c, items.filter(i => itemCat(i) === c[0])]).filter(x => x[1].length);
-      const matRows = [];
-      let n = 0;
-      mat.forEach(([c, its]) => {
-        if (mat.length > 1) matRows.push(`<tr class="grp"><td></td><td colspan="5">${c[1]}</td></tr>`);
-        its.forEach(i => matRows.push(`<tr><td class="n">${++n}.</td><td class="nm">${esc(i.name)}</td><td></td><td></td><td></td><td></td></tr>`));
-      });
+      // calibrators, controls and consumables in one two-column table, in that order
+      const matCats = CATS.filter(c => c[0] !== 'reag');
+      const matItems = matCats.flatMap(c => items.filter(i => itemCat(i) === c[0]));
+      const present = matCats.filter(c => matItems.some(i => itemCat(i) === c[0])).map(c => c[1]);
+      const mats = matItems.length ? matTable(present.length === 1 ? present[0] : 'Potrošni materijal', matItems, 0) : '';
       const reagRows = reag.map((i, k) => `<tr><td class="n">${k + 1}.</td><td class="nm">${esc(i.name)}</td><td></td><td class="c">${i.perBox || ''}</td><td></td><td></td><td></td><td></td><td class="c">${i.use ?? ''}</td></tr>`).join('');
-      pages.push(`<section class="sheet">
-        <div class="head"><div><h1>TREBOVANJE</h1><h2>${esc(d.name)}</h2></div><div class="who">${esc(s.name)}<br>Datum: ____________</div></div>
-        ${matRows.length ? `<table class="mat"><thead><tr><th class="n"></th><th>Potrošni materijal</th><th>Ima</th><th>Potpis</th><th>Poručiti</th><th>Potpis</th></tr></thead>
-          <tbody>${matRows.join('')}<tr class="foot"><td></td><td></td><td></td><td></td><td></td><td>Datum:</td></tr></tbody></table>` : ''}
-        ${reag.length ? `<table class="reag"><thead><tr><th class="n"></th><th>Reagens</th><th>Broj u<br>aparatu</th><th>Broj<br>testova</th><th>Broj<br>kaseta</th><th>Broj<br>kaseta</th><th>Potreban<br>broj</th><th>Potreban<br>broj</th><th>Potrošnja</th></tr></thead>
-          <tbody>${reagRows}<tr class="foot"><td></td><td></td><td></td><td></td><td></td><td>Potpis:</td><td>Potpis:</td><td>Datum:</td><td>Datum:</td></tr></tbody></table>` : ''}
-      </section>`);
-    });
-  });
+      return `<div class="dev ${items.length <= 30 ? 'keep' : ''}">
+        <h2>${esc(d.name)}</h2>
+        ${mats}
+        ${reag.length ? `<table class="reag"><thead><tr><th class="n"></th><th class="nmh">Reagens</th><th>Broj u aparatu</th><th>Broj testova</th><th>Broj kaseta</th><th>Broj kaseta</th><th>Potreban broj</th><th>Potreban broj</th><th>Potrošnja</th></tr></thead><tbody>${reagRows}</tbody></table>` : ''}
+      </div>`;
+    }).join('');
+    return `<section class="sheet">
+      <div class="head"><h1>TREBOVANJE — ${esc(s.name)}</h1><div class="who">Datum: ______________</div></div>
+      ${blocks}
+      <div class="sign"><span>Popisao/la: ____________________</span><span>Potpis: ____________________</span><span>Odobrio: ____________________</span></div>
+    </section>`;
+  }).join('');
   return `<!DOCTYPE html><html lang="sr"><head><meta charset="UTF-8"><title>Trebovanje</title><style>
-    @page { size: A4; margin: 10mm 12mm; }
+    @page { size: A4; margin: 9mm 10mm; }
     * { box-sizing: border-box; }
-    body { font-family: 'Times New Roman', Times, serif; color: #000; margin: 0; font-size: 11pt; }
-    .sheet { page-break-after: always; }
-    .sheet:last-child { page-break-after: auto; }
-    .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
-    h1 { font-size: 15pt; margin: 0; letter-spacing: .04em; }
-    h2 { font-size: 13pt; margin: 2px 0 0; }
-    .who { text-align: right; font-size: 10pt; line-height: 1.6; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; font-size: 9pt; }
+    .sheet + .sheet { margin-top: 9mm; }
+    .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #000; padding-bottom: 3px; margin-bottom: 4px; break-after: avoid; page-break-after: avoid; }
+    h1 { font-size: 13pt; margin: 0; letter-spacing: .03em; }
+    .who { font-size: 9.5pt; }
+    .dev { margin-top: 7px; }
+    .dev.keep { break-inside: avoid; page-break-inside: avoid; }
+    h2 { font-size: 10.5pt; margin: 0 0 2px; padding: 2px 6px; background: #d9d9d9; border: 1px solid #000; border-bottom: 0; break-after: avoid; page-break-after: avoid; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 4px; table-layout: fixed; }
     thead { display: table-header-group; }
-    th, td { border: 1px solid #000; padding: 3px 5px; height: 7.2mm; vertical-align: middle; }
-    th { font-size: 9.5pt; font-weight: bold; text-align: center; line-height: 1.1; }
-    tr { page-break-inside: avoid; }
-    td.n, th.n { width: 9mm; text-align: center; }
-    td.nm { font-weight: bold; }
+    th, td { border: 1px solid #000; padding: 1px 4px; height: 5.2mm; vertical-align: middle; overflow: hidden; }
+    th { font-size: 7.5pt; font-weight: bold; text-align: center; line-height: 1.05; background: #f0f0f0; height: 6mm; }
+    th.nmh { text-align: left; text-transform: uppercase; letter-spacing: .03em; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    td.n, th.n { width: 7mm; text-align: center; font-size: 8pt; color: #333; }
+    td.nm { font-weight: bold; font-size: 8.5pt; line-height: 1.15; word-break: break-word; }
     td.c { text-align: center; }
-    .mat th:nth-child(n+3) { width: 22mm; }
-    .reag th:nth-child(n+3) { width: 15mm; }
-    tr.grp td { background: #e6e6e6; font-weight: bold; font-size: 9pt; text-transform: uppercase; letter-spacing: .04em; height: 6mm; }
-    tr.foot td { height: 9mm; font-size: 9pt; vertical-align: top; }
-  </style></head><body>${pages.join('') || '<p>Nema artikala.</p>'}</body></html>`;
+    .mat th.q { width: 13mm; }
+    .mat .gap { width: 2.5mm; border-top: 0; border-bottom: 0; background: #fff; }
+    .reag th:nth-child(n+3) { width: 14mm; }
+    .sign { display: flex; justify-content: space-between; margin-top: 8mm; font-size: 9pt; break-inside: avoid; }
+  </style></head><body>${pages || '<p>Nema artikala.</p>'}</body></html>`;
 }
 // Print through a hidden iframe — no popup window to be blocked.
 function printHtml(html) {
