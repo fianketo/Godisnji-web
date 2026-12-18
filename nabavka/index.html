@@ -276,6 +276,43 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .tile.editing { border-style: dashed; border-color: var(--accent2); }
 .tile.add { border-style: dashed; color: var(--primary); background: transparent; align-items: center; font-weight: 600; font-size: 14px; }
 .dev.collapsed .dev-body { display: none; }
+.etile { cursor: default; padding: 6px 8px; gap: 5px; justify-content: flex-start; border-style: dashed; border-color: var(--accent2); }
+.etile:hover { border-color: var(--accent2); }
+.etile:active { transform: none; }
+.etile.sel { background: var(--accent2-light); border-style: solid; box-shadow: inset 4px 0 0 var(--accent2); }
+.et-top, .et-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.et-top input[type=checkbox] { width: 17px; height: 17px; flex: none; accent-color: var(--accent2); cursor: pointer; }
+.et-name { flex: 1; min-width: 0; border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text); }
+.et-name:hover { border-color: var(--border); }
+.et-name:focus { border-color: var(--primary); background: var(--surface2); outline: none; }
+.et-cat { flex: 1; min-width: 0; font-size: 12px; padding: 3px 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); color: var(--text2); }
+.et-btn { width: 28px; height: 26px; border: 1px solid var(--border); background: var(--surface2); border-radius: 6px; font-size: 13px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.et-btn:hover { border-color: var(--primary); }
+.et-btn.del:hover { border-color: var(--danger, #dc2626); background: #fee2e2; }
+.handle { cursor: grab; color: var(--text3); font-size: 15px; padding: 0 2px; flex: none; user-select: none; }
+.handle:active { cursor: grabbing; }
+.tile.qa { padding: 4px; border-style: dashed; background: transparent; justify-content: center; }
+.tile.qa input { border: 0; background: transparent; font: inherit; font-size: 14px; padding: 8px; width: 100%; outline: none; color: var(--text); }
+.tile.qa:focus-within { border-color: var(--primary); background: var(--surface2); }
+.tiles.empty-drop { min-height: 10px; }
+.drop-on { outline: 2px dashed var(--primary) !important; outline-offset: 3px; background: var(--primary-light) !important; border-radius: 10px; }
+.cat-h .selall { margin-left: auto; order: 3; border: 0; background: transparent; color: var(--accent2); font-size: 11.5px; font-weight: 600; text-transform: none; letter-spacing: 0; padding: 0 2px; }
+.et-dev { font: inherit; font-family: inherit; font-size: 18px; font-weight: 700; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; background: var(--surface2); color: var(--text); min-width: 0; flex: 1; max-width: 320px; }
+.bulk-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 60; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  background: var(--surface2); border: 1px solid var(--accent2); box-shadow: var(--shadow-lg); border-radius: 14px; padding: 8px 10px; max-width: calc(100vw - 24px); }
+.bulk-bar b { color: var(--accent2); white-space: nowrap; }
+.bulk-bar select { font-size: 13px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); color: var(--text); max-width: 200px; }
+.edit-help { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--text2); background: var(--accent2-light); border: 1px solid var(--accent2); border-radius: 10px; padding: 8px 12px; margin: -2px 0 12px; }
+.etiles { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+body:has(.bulk-bar) .toast-wrap { bottom: 96px; }
+@media (max-width: 900px) {
+  .bulk-bar { bottom: 84px; left: 10px; right: 10px; transform: none; max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+  .bulk-bar b { grid-column: 1 / -1; text-align: center; }
+  .bulk-bar select { max-width: none; width: 100%; }
+  body:has(.bulk-bar) .toast-wrap { bottom: 230px; }
+}
+@media (max-width: 560px) { .tiles.etiles { grid-template-columns: 1fr; } }
+
 @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .tile { padding: 7px 9px; } .tile .t-name { font-size: 13.5px; } }
 
 .chip.editing { border-style: dashed; border-color: var(--accent2); }
@@ -464,7 +501,8 @@ let collapsed = lsGet('nabavka-collapsed') || {};
 let devSel = lsGet('nabavka-dev') || {};   // supId -> deviceId | 'all'
 let pulseId = null;
 let DUE = {};           // itemId -> { every, since, qty } for items that are usually re-ordered about now
-let state = { view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
+let dragIds = null;
+let state = { sel: {}, view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
 
 function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {} }; }
 function normalize(d) {
@@ -687,7 +725,7 @@ function catalogHtml() {
   }).join('') + `<button class="sup-tab add" onclick="openSupplierModal()">＋ Dobavljač</button>`;
   if (state.popis && state.popis !== state.sup) state.popis = null;
   return `<div class="cat-bar">${search}<div class="sup-tabs" id="sup-tabs">${tabs}</div></div>` +
-    (state.popis || state.edit ? '' : dueHtml()) + supplierHtml(data.suppliers[state.sup], state.sup);
+    (state.popis || state.edit ? '' : dueHtml()) + supplierHtml(data.suppliers[state.sup], state.sup) + bulkBarHtml();
 }
 function dueHtml() {
   const ids = Object.keys(DUE).filter(id => itemPath(id)).sort((a, b) => (DUE[b].since - DUE[b].every) - (DUE[a].since - DUE[a].every));
@@ -729,7 +767,7 @@ function supplierHtml(s, supId) {
       devs.map(d => deviceHtml(d, true)).join('');
   } else body = deviceHtml(data.devices[sel] ? { id: sel, ...data.devices[sel] } : devs[0], false);
   const hint = state.edit
-    ? `<p class="hint">✏️ Režim uređivanja: klik na artikal ga menja ili briše; strelice pomeraju aparat levo/desno.</p>`
+    ? `<div class="edit-help"><span>✏️ <b>Naziv</b> menjaš direktno u polju (Enter)</span><span>📂 <b>Grupu</b> biraš iz menija ispod naziva</span><span>⠿ <b>Prevuci</b> pločicu u drugu grupu ili na tab aparata</span><span>☑ <b>Štikliraj više</b> za premeštanje/brisanje odjednom</span><span>⋯ šifra, količina, minimum</span><span>🗑 briše (može ↩ Poništi)</span></div>`
     : (!cartEntries().length && nItems ? `<p class="hint">👆 Klik na pločicu stavlja artikal u listu; količina se posle menja sa − / +.</p>` : '');
   return `<div class="sup-head">
       <div class="grow">
@@ -763,7 +801,8 @@ function devTabsHtml(supId, devs, sel) {
     const items = itemsOf(d.id);
     const inCart = items.filter(i => cartQty(i.id) > 0).length;
     const due = items.some(i => DUE[i.id]);
-    return `<button class="dev-tab ${sel === d.id ? 'on' : ''}" onclick="pickDev('${supId}','${d.id}')">🔬 ${esc(d.name)} <span class="n">${items.length}</span>${due ? '<span class="d" title="Ima artikala koje je vreme naručiti"></span>' : ''}${inCart ? `<span class="b" title="${inCart} artikala u listi">${inCart}</span>` : ''}</button>`;
+    const dnd = state.edit ? ` ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTo(event,'${d.id}',null)"` : '';
+    return `<button class="dev-tab ${sel === d.id ? 'on' : ''}"${dnd} onclick="pickDev('${supId}','${d.id}')">🔬 ${esc(d.name)} <span class="n">${items.length}</span>${due ? '<span class="d" title="Ima artikala koje je vreme naručiti"></span>' : ''}${inCart ? `<span class="b" title="${inCart} artikala u listi">${inCart}</span>` : ''}</button>`;
   }).join('');
   return `<div class="dev-tabs">${tabs}
     ${devs.length > 1 ? `<button class="dev-tab ${sel === 'all' ? 'on' : ''}" onclick="pickDev('${supId}','all')">☰ Svi aparati</button>` : ''}
@@ -790,11 +829,19 @@ function deviceHtml(d, inAll) {
   const editBtns = state.edit ? `
       <button class="icon-btn" title="Pomeri levo" onclick="event.stopPropagation();moveDevice('${d.id}',-1)">←</button>
       <button class="icon-btn" title="Pomeri desno" onclick="event.stopPropagation();moveDevice('${d.id}',1)">→</button>
-      <button class="icon-btn" title="Preimenuj / obriši" onclick="event.stopPropagation();openDeviceModal('${d.supplierId}','${d.id}')">✏️</button>` : '';
-  const groups = CATS.map(([k, label]) => ({ k, label, items: items.filter(i => itemCat(i) === k).sort(byName) })).filter(g => g.items.length);
+      <button class="icon-btn" title="Prebaci kod drugog dobavljača" onclick="event.stopPropagation();openDeviceModal('${d.supplierId}','${d.id}')">⚙️</button>
+      <button class="icon-btn" title="Obriši aparat (može ↩ Poništi)" onclick="event.stopPropagation();deleteDevice('${d.id}')">🗑</button>` : '';
+  const devName = state.edit ? `<input class="et-dev" value="${esc(d.name)}" title="Naziv aparata" onclick="event.stopPropagation()" onchange="renameDevice('${d.id}',this)" onkeydown="if(event.key==='Enter')this.blur()">` : `<h3>${esc(d.name)}</h3>`;
+  const groups = CATS.map(([k, label]) => ({ k, label, items: items.filter(i => itemCat(i) === k).sort(byName) })).filter(g => g.items.length || state.edit);
   const addTile = `<button class="tile add" onclick="openItemModal('${d.id}')">＋ Artikal</button>`;
   let inner;
-  if (!items.length) inner = `<div class="tiles">${addTile}</div><p class="small muted" style="margin:8px 0 0">Ovaj aparat još nema artikala.</p>`;
+  if (state.edit) inner = groups.map(g => {
+    const allSel = g.items.length && g.items.every(i => state.sel[i.id]);
+    return `<div class="cat-h" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTo(event,'${d.id}','${g.k}')">${g.label} <span class="k">${g.items.length}</span>${g.items.length ? `<button class="selall" onclick="selectGroup('${d.id}','${g.k}')">${allSel ? '☐ poništi izbor' : '☑ izaberi sve'}</button>` : ''}</div>
+      <div class="tiles etiles" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTo(event,'${d.id}','${g.k}')">${g.items.map(etileHtml).join('')}
+        <div class="tile qa"><input id="qa-${d.id}-${g.k}" placeholder="＋ novi artikal, pa Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAdd('${d.id}','${g.k}',this)}"></div></div>`;
+  }).join('') + `<p class="small muted" style="margin:10px 0 0">Za više artikala odjednom (sa šiframa): <button class="linkish" onclick="openItemModal('${d.id}')">📋 dodaj listu</button></p>`;
+  else if (!items.length) inner = `<div class="tiles">${addTile}</div><p class="small muted" style="margin:8px 0 0">Ovaj aparat još nema artikala.</p>`;
   else if (groups.length === 1) inner = `<div class="tiles">${groups[0].items.map(tileHtml).join('')}${addTile}</div>`;
   else inner = groups.map((g, gi) => `<div class="cat-h">${g.label} <span class="k">${g.items.length}</span></div>
       <div class="tiles">${g.items.map(tileHtml).join('')}${gi === groups.length - 1 ? addTile : ''}</div>`).join('');
@@ -802,13 +849,34 @@ function deviceHtml(d, inAll) {
   const head = inAll
     ? `<div class="dev-head">
         <button class="dev-toggle" onclick="toggleDev('${d.id}')" title="${isCol ? 'Raširi' : 'Skupi'}">
-          <span class="caret">▼</span><h3>${esc(d.name)}</h3><span class="cnt">${items.length} art.</span>
+          <span class="caret">▼</span>${devName}<span class="cnt">${items.length} art.</span>
         </button>
         ${inCart ? `<span class="in-badge">🛒 ${inCart}</span>` : ''}
         ${editBtns}
       </div>`
+    : state.edit ? `<div class="dev-bar">${devName}<span class="cnt">${items.length} art.</span><span style="flex:1"></span>${editBtns}</div>`
     : `<div class="dev-bar"><h3>${esc(d.name)} <span class="cnt">· ${items.length} art.${inCart ? ` · 🛒 ${inCart} u listi` : ''}</span></h3>${editBtns}</div>`;
   return `<section class="card dev ${isCol ? 'collapsed' : ''}">${head}<div class="dev-body">${inner}</div></section>`;
+}
+function catOptions(i) {
+  const cur = itemCat(i);
+  return CATS.map(c => `<option value="${c[0]}" ${c[0] === cur ? 'selected' : ''}>${c[1]}</option>`).join('');
+}
+function etileHtml(i) {
+  const sel = !!state.sel[i.id];
+  const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', (Number(i.qty) || 1) > 1 ? `×${i.qty}` : '', i.min != null ? `min ${i.min}` : ''].filter(Boolean).join(' · ');
+  return `<div class="tile etile ${sel ? 'sel' : ''}" data-item="${i.id}" ondragend="dragEnd()">
+    <div class="et-top">
+      <span class="handle" draggable="true" ondragstart="dragStart(event,'${i.id}')" title="Prevuci u drugu grupu ili na drugi aparat">⠿</span>
+      <input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleSel('${i.id}')" title="Izaberi (za premeštanje ili brisanje više odjednom)">
+      <input class="et-name" value="${esc(i.name)}" title="Klikni i ispravi naziv" onchange="renameItem('${i.id}',this)" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){this.value=this.defaultValue;this.blur()}">
+    </div>
+    <div class="et-row">
+      <select class="et-cat" title="Grupa" onchange="relocate(['${i.id}'], null, this.value)">${catOptions(i)}</select>
+      <button class="et-btn" title="Više: šifra, količina, jedinica, minimum, testova/pak.${meta ? ' — ' + meta : ''}" onclick="openItemModal('${i.deviceId}','${i.id}')">⋯</button>
+      <button class="et-btn del" title="Obriši (može ↩ Poništi)" onclick="deleteItems(['${i.id}'])">🗑</button>
+    </div>
+  </div>`;
 }
 function tileHtml(i) {
   const q = cartQty(i.id);
@@ -895,7 +963,116 @@ function pickSup(id) {
   const bar = document.querySelector('.cat-bar');
   if (bar && window.scrollY > bar.offsetTop) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function toggleEdit() { state.edit = !state.edit; state.popis = null; render(); }
+function toggleEdit() { state.edit = !state.edit; state.popis = null; state.sel = {}; render(); }
+
+/* ---------- inline catalog editing ---------- */
+function selIds() { return Object.keys(state.sel).filter(id => data.items[id]); }
+function toggleSel(id) { if (state.sel[id]) delete state.sel[id]; else state.sel[id] = 1; render(); }
+function clearSel() { state.sel = {}; render(); }
+function selectGroup(devId, cat) {
+  const ids = itemsOf(devId).filter(i => itemCat(i) === cat).map(i => i.id);
+  const all = ids.every(id => state.sel[id]);
+  ids.forEach(id => { if (all) delete state.sel[id]; else state.sel[id] = 1; });
+  render();
+}
+function catLabel(k) { const c = CATS.find(c => c[0] === k); return c ? c[1].replace(/^\S+\s/, '') : k; }
+function renameItem(id, el) {
+  const it = data.items[id]; if (!it) return;
+  const name = el.value.trim();
+  if (!name || name === it.name) { el.value = it.name; return; }
+  if (itemsOf(it.deviceId).some(x => x.id !== id && norm(x.name) === norm(name))) {
+    el.value = it.name; return toast('Taj artikal već postoji na ovom aparatu.', 'error');
+  }
+  const before = snapshot();
+  const cur = itemCat(it);
+  // keep the item in the group it is shown in, even if the new name would be guessed differently
+  save({ ['items/' + id + '/name']: name, ['items/' + id + '/cat']: itemCat({ name }) === cur ? null : cur }, true);
+  el.defaultValue = name;
+  undoable(`Preimenovano u „${name}”.`, before);
+}
+function renameDevice(id, el) {
+  const d = data.devices[id]; if (!d) return;
+  const name = el.value.trim();
+  if (!name || name === d.name) { el.value = d.name; return; }
+  if (devicesOf(d.supplierId).some(x => x.id !== id && norm(x.name) === norm(name))) { el.value = d.name; return toast('Taj aparat već postoji.', 'error'); }
+  const before = snapshot();
+  save({ ['devices/' + id + '/name']: name });
+  undoable(`Aparat preimenovan u „${name}”.`, before);
+}
+// move items to another group and/or another device, as one undoable step
+function relocate(ids, devId, cat) {
+  ids = ids.filter(id => data.items[id]);
+  if (!ids.length) return;
+  const before = snapshot(), up = {};
+  let moved = 0, skipped = 0, order = devId ? nextOrder(itemsOf(devId)) : 0;
+  const taken = devId ? new Set(itemsOf(devId).map(x => norm(x.name))) : null;
+  ids.forEach(id => {
+    const it = data.items[id];
+    const next = { ...it };
+    if (devId && devId !== it.deviceId) {
+      if (taken.has(norm(it.name))) { skipped++; return; }
+      taken.add(norm(it.name));
+      const keep = itemCat(it);
+      next.deviceId = devId; next.order = order++;
+      if (!cat) next.cat = itemCat({ name: it.name }) === keep ? null : keep;
+    }
+    if (cat) next.cat = itemCat({ name: it.name }) === cat ? null : cat;
+    up['items/' + id] = next; moved++;
+  });
+  if (!moved) return toast(skipped ? 'Ti artikli već postoje na tom aparatu.' : 'Nema promene.', skipped ? 'error' : '');
+  state.sel = {};
+  save(up);
+  const where = [devId ? `na „${data.devices[devId].name}”` : '', cat ? `u „${catLabel(cat)}”` : ''].filter(Boolean).join(', ');
+  undoable(`${moved === 1 ? 'Artikal premešten' : moved + ' artikala premešteno'} ${where}` + (skipped ? ` (${skipped} preskočeno — već postoje)` : '') + '.', before);
+}
+function deleteItems(ids) {
+  ids = ids.filter(id => data.items[id]);
+  if (!ids.length) return;
+  const before = snapshot(), up = {};
+  const one = ids.length === 1 ? data.items[ids[0]].name : '';
+  ids.forEach(id => { up['items/' + id] = null; up['cart/' + id] = null; delete state.sel[id]; });
+  save(up);
+  undoable(one ? `Obrisan „${one}”.` : `Obrisano ${ids.length} artikala.`, before);
+}
+function quickAdd(devId, cat, el) {
+  const name = el.value.trim();
+  if (!name) return;
+  if (itemsOf(devId).some(x => norm(x.name) === norm(name))) return toast('Taj artikal već postoji na ovom aparatu.', 'error');
+  save({ ['items/' + newId()]: { deviceId: devId, name, code: '', qty: 1, unit: 'kom', order: nextOrder(itemsOf(devId)),
+    cat: itemCat({ name }) === cat ? null : cat } });
+  const again = document.getElementById(`qa-${devId}-${cat}`);
+  if (again) again.focus();
+  toast(`„${name}” dodat u ${catLabel(cat)}.`, 'ok');
+}
+function dragStart(e, id) {
+  dragIds = state.sel[id] ? selIds() : [id];
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', id);
+  const t = e.target.closest('.tile');
+  if (t && e.dataTransfer.setDragImage) e.dataTransfer.setDragImage(t, 16, 16);
+}
+function dragEnd() { dragIds = null; document.querySelectorAll('.drop-on').forEach(x => x.classList.remove('drop-on')); }
+function dragOver(e) { if (!dragIds) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.classList.add('drop-on'); }
+function dragLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('drop-on'); }
+function dropTo(e, devId, cat) {
+  e.preventDefault();
+  const ids = dragIds; dragEnd();
+  if (!ids) return;
+  const sameDev = ids.every(id => data.items[id] && data.items[id].deviceId === devId);
+  relocate(ids, sameDev ? null : devId, cat || null);
+}
+function bulkBarHtml() {
+  const ids = selIds();
+  if (!state.edit || !ids.length) return '';
+  const devOpts = suppliers().map(s => `<optgroup label="${esc(s.name)}">${devicesOf(s.id).map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</optgroup>`).join('');
+  return `<div class="bulk-bar">
+    <b>☑ ${ids.length} izabrano</b>
+    <select onchange="if(this.value)relocate(selIds(), null, this.value)"><option value="">Premesti u grupu…</option>${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select>
+    <select onchange="if(this.value)relocate(selIds(), this.value, null)"><option value="">Premesti na aparat…</option>${devOpts}</select>
+    <button class="btn btn-sm btn-danger" onclick="deleteItems(selIds())">🗑 Obriši</button>
+    <button class="btn btn-sm btn-ghost" onclick="clearSel()" title="Poništi izbor">✕</button>
+  </div>`;
+}
 
 /* ---------- reminders ---------- */
 function addDue(id) {

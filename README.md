@@ -107,6 +107,11 @@ vraća i na drugom računaru.
   artikli su pločice po abecedi, podeljene u grupe Reagensi / Kalibratori /
   Kontrole / Potrošni materijal. Grupa se pogađa iz naziva; u artiklu se može
   ručno izabrati („Grupa”).
+- **Uređivanje na licu mesta** („✏️ Uredi katalog”): naziv artikla i aparata
+  se ispravlja direktno u polju, grupa iz menija na pločici, 🗑 briše (uz
+  „↩ Poništi”), „＋ novi artikal” na kraju svake grupe dodaje jednim Enterom.
+  Pločica se prevlači (⠿) u drugu grupu ili na tab drugog aparata; štiklirani
+  artikli se premeštaju ili brišu odjednom iz trake na dnu.
 - **Pretraga** kroz sve dobavljače po nazivu ili šifri.
 - **Lista trebovanja** grupisana po dobavljaču i aparatu. „✉️ Pošalji” pored
   dobavljača otvara mejl (Outlook/Gmail) sa popunjenom porukom ili kopira tekst.
