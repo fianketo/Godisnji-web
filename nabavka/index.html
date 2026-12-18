@@ -442,6 +442,8 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 .cart { position: sticky; top: 76px; max-height: calc(100vh - 92px); display: flex; flex-direction: column; }
 .cart-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; border-bottom: 1px solid var(--border); }
 .cart-head h2 { font-size: 16px; }
+.ab-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+.ab-box.on { border-color: var(--success); box-shadow: inset 4px 0 0 var(--success); }
 .cart-sum { font-size: 12px; color: var(--text3); margin-top: 1px; }
 .cs-val { font-size: 12px; color: var(--text2); padding: 0 12px 4px; font-weight: 600; }
 .cs-val small, .cs-val .muted { font-weight: 400; color: var(--text3); }
@@ -811,6 +813,7 @@ function save(updates, silent) {
   Object.entries(updates).forEach(([p, v]) => setPath(data, p, v));
   data = normalize(data);
   if (!lsSet(LS_LOCAL, data)) toast('Čuvanje nije uspelo — browser ne dozvoljava lokalno čuvanje.', 'error');
+  scheduleAutoBackup();
   if (!silent) render();
 }
 
@@ -822,6 +825,12 @@ function render() {
   const searchFocused = document.activeElement && document.activeElement.id === 'search';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
   document.getElementById('banner').innerHTML = bannerHtml();
+  const pill = document.getElementById('status-pill');
+  if (pill) {
+    const on = typeof AB !== 'undefined' && AB.dir && AB.perm === 'granted';
+    pill.textContent = on ? 'Kopija: automatski' : 'Na ovom računaru';
+    pill.classList.toggle('ok', !!on);
+  }
   const main = document.getElementById('main');
   main.className = state.view === 'katalog' ? 'cat' : '';
   document.querySelector('.layout').classList.toggle('solo', state.view === 'izvestaj');
@@ -851,11 +860,15 @@ function bannerHtml() {
     <button class="btn btn-sm" style="margin-left:6px" onclick="copyAppLink()">Kopiraj adresu</button>
     <button class="btn btn-sm btn-ghost" onclick="state.hideAppHint=true;render()">✕</button></div>`;
   if (!Object.keys(data.items).length) return '';
+  if (AB.dir && AB.perm !== 'granted') return `<div class="banner"><b>Automatska kopija je pauzirana.</b> Browser traži da ponovo dozvolite upis u folder „${esc(AB.dir.name)}”.
+    <button class="btn btn-sm btn-primary" style="margin-left:6px" onclick="resumeAutoBackup()">Nastavi automatsku kopiju</button></div>`;
+  if (AB.dir && AB.perm === 'granted') return '';
   const age = backupAge();
   if (age !== null && age < BACKUP_REMIND_DAYS) return '';
   return `<div class="banner"><b>Napravite rezervnu kopiju.</b> Podaci su samo u ovom browseru na ovom računaru — ako se obriše istorija pregledača ili promeni računar, nestaju.
     ${age === null ? 'Kopija još nije pravljena.' : `Poslednja kopija pre ${age} dana.`}
-    <button class="btn btn-sm" style="margin-left:6px" onclick="exportJson()">Preuzmi kopiju</button></div>`;
+    <button class="btn btn-sm" style="margin-left:6px" onclick="exportJson()">Preuzmi kopiju</button>
+    ${AB.supported ? `<button class="btn btn-sm btn-primary" onclick="setupAutoBackup()">Uključi automatsku kopiju</button>` : ''}</div>`;
 }
 
 /* ---------- catalog ---------- */
@@ -2644,6 +2657,17 @@ function repeatOrder(id) {
 function openSettings() {
   const st = data.settings || {};
   openModal('Podešavanja', `
+    <div class="set-h" style="margin-top:0">Rezervna kopija</div>
+    <label class="fl">Automatska</label>
+    ${autoBackupSettingsHtml()}
+    <label class="fl">Ručna kopija</label>
+    <div class="row-wrap">
+      <button class="btn btn-sm" onclick="exportJson()">Preuzmi kopiju (JSON)</button>
+      <label class="btn btn-sm">Vrati iz kopije<input type="file" accept="application/json,.json" class="hidden" onchange="importJson(this.files[0])"></label>
+      <label class="btn btn-sm">Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="closeModal();importOldApp(this.files[0])"></label>
+    </div>
+    <p class="small muted" style="margin-top:10px">Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
+      Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>
     <div class="set-h">Tekst mejla</div>
     <label class="fl">Naslov mejla (subject)</label>
     <input class="input" id="st-subject" value="${esc(st.subject || DEFAULT_SUBJECT)}">
@@ -2672,15 +2696,7 @@ function openSettings() {
     <input class="input" id="st-gmail" type="email" value="${esc(st.gmail || '')}" placeholder="npr. laboratorija@gmail.com">
     <div class="small muted" style="margin-top:4px">Ako ste u browseru prijavljeni na više Gmail naloga, upišite sa kog se šalje. Inače ostavite prazno.</div>
     <div class="modal-foot"><button class="btn btn-primary" onclick="saveSettings()">Sačuvaj</button></div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:18px 0 6px">
-    <label class="fl">Rezervna kopija</label>
-    <div class="row-wrap">
-      <button class="btn btn-sm" onclick="exportJson()">Preuzmi kopiju (JSON)</button>
-      <label class="btn btn-sm">Vrati iz kopije<input type="file" accept="application/json,.json" class="hidden" onchange="importJson(this.files[0])"></label>
-      <label class="btn btn-sm">Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="closeModal();importOldApp(this.files[0])"></label>
-    </div>
-    <p class="small muted" style="margin-top:10px">Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
-      Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>`);
+`);
 }
 function resetMailText() {
   document.getElementById('st-subject').value = DEFAULT_SUBJECT;
@@ -2696,6 +2712,129 @@ function saveSettings() {
     gmail: cleanEmails(document.getElementById('st-gmail').value) || '' } });
   closeModal();
   toast('Podešavanja sačuvana.', 'ok');
+}
+
+/* ---------- automatic backup into a folder the user picks (Chrome / Edge) ----------
+   The folder handle is kept in IndexedDB. After every change (2 s debounce) the app writes
+   nabavka-kopija.json (latest) and nabavka-YYYY-MM-DD.json (one per day, last 30 days kept).
+   A folder synced by Google Drive / OneDrive puts the copy off this computer too. */
+const AB = { supported: 'showDirectoryPicker' in window, dir: null, perm: null, at: 0, timer: null, err: '' };
+const AB_KEEP_DAYS = 30;
+function abDb() {
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open('nabavka-fs', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('h');
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  });
+}
+async function abStore(val) {
+  const db = await abDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('h', 'readwrite');
+    if (val) tx.objectStore('h').put(val, 'dir'); else tx.objectStore('h').delete('dir');
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+}
+async function abLoad() {
+  const db = await abDb();
+  return new Promise(res => {
+    const rq = db.transaction('h').objectStore('h').get('dir');
+    rq.onsuccess = () => res(rq.result || null);
+    rq.onerror = () => res(null);
+  });
+}
+async function initAutoBackup() {
+  if (!AB.supported) return;
+  try {
+    AB.dir = await abLoad();
+    if (!AB.dir) return;
+    AB.perm = await AB.dir.queryPermission({ mode: 'readwrite' });
+    try { AB.at = Number(localStorage.getItem('nabavka-autobackup-at') || 0); } catch (e) { /* ignore */ }
+    if (AB.perm === 'granted') writeAutoBackup();
+    render();
+  } catch (e) { console.warn('auto backup:', e); }
+}
+async function setupAutoBackup() {
+  try {
+    const dir = await window.showDirectoryPicker({ id: 'nabavka-kopija', mode: 'readwrite', startIn: 'documents' });
+    AB.dir = dir;
+    AB.perm = await dir.requestPermission({ mode: 'readwrite' });
+    await abStore(dir);
+    if (AB.perm !== 'granted') throw new Error('upis nije dozvoljen');
+    await writeAutoBackup(true);
+    closeModal();
+    render();
+    toast(`Automatska kopija je uključena — folder „${dir.name}”.`, 'ok');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('Automatska kopija nije uključena: ' + (e.message || e), 'error');
+  }
+}
+async function resumeAutoBackup() {
+  if (!AB.dir) return setupAutoBackup();
+  try {
+    AB.perm = await AB.dir.requestPermission({ mode: 'readwrite' });
+    if (AB.perm === 'granted') { await writeAutoBackup(true); toast('Automatska kopija radi.', 'ok'); }
+    render();
+  } catch (e) { toast('Nije uspelo — izaberite folder ponovo u Podešavanjima.', 'error'); }
+}
+async function stopAutoBackup() {
+  AB.dir = null; AB.perm = null;
+  await abStore(null).catch(() => {});
+  closeModal(); render();
+  toast('Automatska kopija je isključena. Fajlovi u folderu ostaju.', '');
+}
+function scheduleAutoBackup() {
+  if (!AB.dir || AB.perm !== 'granted') return;
+  clearTimeout(AB.timer);
+  AB.timer = setTimeout(() => writeAutoBackup(), 2000);
+}
+async function writeFile(dir, name, text) {
+  const fh = await dir.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(text);
+  await w.close();
+}
+async function writeAutoBackup(force) {
+  if (!AB.dir || AB.perm !== 'granted') return;
+  try {
+    // Never let an empty app overwrite a good copy (e.g. after the browser lost its data).
+    if (!Object.keys(data.items).length && !force) return;
+    const text = JSON.stringify(data, null, 1);
+    const day = new Date().toISOString().slice(0, 10);
+    await writeFile(AB.dir, 'nabavka-kopija.json', text);
+    await writeFile(AB.dir, `nabavka-${day}.json`, text);
+    AB.at = Date.now(); AB.err = '';
+    try { localStorage.setItem('nabavka-autobackup-at', String(AB.at)); localStorage.setItem(LS_BACKUP_AT, String(AB.at)); } catch (e) { /* ignore */ }
+    // keep the last AB_KEEP_DAYS daily files
+    const old = [];
+    for await (const [name] of AB.dir.entries()) {
+      const m = name.match(/^nabavka-(\d{4}-\d{2}-\d{2})\.json$/);
+      if (m && (Date.now() - new Date(m[1]).getTime()) / 86400000 > AB_KEEP_DAYS) old.push(name);
+    }
+    for (const n of old) await AB.dir.removeEntry(n).catch(() => {});
+  } catch (e) {
+    AB.err = e.message || String(e);
+    if (e && e.name === 'NotAllowedError') { AB.perm = 'prompt'; render(); }
+    console.warn('auto backup:', e);
+  }
+}
+function autoBackupSettingsHtml() {
+  if (!AB.supported) return `<p class="small muted" style="margin:4px 0 0">Automatska kopija radi u Chrome-u i Edge-u. U ovom browseru koristite „Preuzmi kopiju”.</p>`;
+  if (!AB.dir) return `<div class="ab-box">
+      <p class="small" style="margin:0 0 8px">Izaberite folder (npr. <b>Dokumenti</b>, a najbolje folder <b>Google Drive</b> ili <b>OneDrive</b> na računaru). Posle svake izmene aplikacija sama upiše kopiju — i čuva po jednu kopiju za svaki dan (poslednjih ${AB_KEEP_DAYS} dana).</p>
+      <button class="btn btn-primary btn-sm" onclick="setupAutoBackup()">Izaberi folder i uključi</button></div>`;
+  const ok = AB.perm === 'granted';
+  return `<div class="ab-box ${ok ? 'on' : ''}">
+      <div><b>${ok ? 'Uključena' : 'Pauzirana — potrebna dozvola'}</b> · folder „${esc(AB.dir.name)}”</div>
+      <div class="small muted" style="margin-top:2px">${AB.at ? 'Poslednji upis: ' + fmtDate(AB.at) : 'Još nije upisano.'}${AB.err ? ' · greška: ' + esc(AB.err) : ''}</div>
+      <div class="row-wrap" style="margin-top:8px">
+        ${ok ? `<button class="btn btn-sm" onclick="writeAutoBackup(true).then(()=>{toast('Kopija je upisana.','ok');openSettings()})">Upiši sada</button>` : `<button class="btn btn-sm btn-primary" onclick="resumeAutoBackup().then(openSettings)">Dozvoli</button>`}
+        <button class="btn btn-sm" onclick="setupAutoBackup()">Promeni folder</button>
+        <button class="linkish danger" onclick="stopAutoBackup()">Isključi</button>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">Vraćanje: „Vrati iz kopije” i izaberite <b>nabavka-kopija.json</b> (ili kopiju od određenog dana) iz tog foldera.</p></div>`;
 }
 function exportJson() {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -2929,6 +3068,7 @@ data = normalize(lsGet(LS_LOCAL));
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 measureTop();
 render();
+initAutoBackup();
 </script>
 </body>
 </html>
