@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-title" content="Nabavka">
 <style>
 :root {
-  --bg: #EDF2F8;
-  --surface: rgba(255,255,255,.78);
+  --bg: #E7ECF3;
+  --surface: #FFFFFF;
   --surface2: #FFFFFF;
-  --border: rgba(15,23,42,.09);
+  --border: rgba(15,23,42,.12);
   --text: #0F1B2D;
   --text2: #4F5D73;
   --text3: #74819A;
@@ -149,7 +149,7 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .banner { margin: 12px 16px 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--warning-light); color: var(--text); font-size: 14px; border: 1px solid var(--border); }
 .banner b { color: var(--warning); }
 
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; padding: 16px; max-width: 1400px; margin: 0 auto; align-items: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px; max-width: 1600px; margin: 0 auto; align-items: start; }
 .card {
   background: var(--surface); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -276,6 +276,44 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .tile.editing { border-style: dashed; border-color: var(--accent2); }
 .tile.add { border-style: dashed; color: var(--primary); background: transparent; align-items: center; font-weight: 600; font-size: 14px; }
 .dev.collapsed .dev-body { display: none; }
+/* ---------- clearer catalog layout ---------- */
+.cat-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: start; }
+.sup-side { position: sticky; top: calc(var(--top-h, 60px) + 72px); background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 8px; max-height: calc(100vh - var(--top-h, 60px) - 90px); overflow-y: auto; }
+.side-h { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); padding: 6px 10px 8px; }
+.side-sup { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 9px 10px; margin-bottom: 2px; border-left: 4px solid transparent; }
+.side-sup:hover { background: var(--primary-light); }
+.side-sup .nm { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-sup .mt { grid-column: 1; font-size: 11.5px; color: var(--text3); }
+.side-sup .bd { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 5px; align-items: center; }
+.side-sup .bd .n { background: var(--accent2); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 800; padding: 1px 7px; }
+.side-sup .bd .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+.side-sup.active { background: var(--primary); color: var(--on-primary); border-left-color: var(--primary-dark); }
+.side-sup.active .mt { color: rgba(255,255,255,.85); }
+.side-sup.add { color: var(--primary); font-weight: 600; font-size: 13.5px; display: block; border-top: 1px dashed var(--border); border-radius: 0 0 10px 10px; margin-top: 6px; }
+.sup-panel { background: var(--surface2); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+.sup-panel > .sup-head { padding: 16px 18px 12px; margin: 0; }
+.sup-panel > .dev-tabs { margin: 0; padding: 0 12px; background: var(--bg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.sup-panel .dev-tab { border-radius: 0; margin-bottom: -1px; padding: 11px 14px 10px; }
+.sup-panel .dev-tab.on { background: var(--surface2); border-bottom-color: var(--primary); }
+.sup-body { padding: 14px 18px 18px; }
+.sup-body > .hint { margin: 0 0 10px; }
+.dev.single { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.sup-body .card.dev:not(.single) { background: var(--surface2); box-shadow: none; }
+.grp { --gc: var(--primary); border: 1px solid var(--border); border-left: 4px solid var(--gc); border-radius: 12px; padding: 10px 12px 12px; margin-top: 12px; background: color-mix(in srgb, var(--gc) 4%, var(--surface2)); }
+.grp:first-child { margin-top: 0; }
+.grp > .cat-h { margin: 0 0 9px; color: var(--gc); font-size: 12.5px; }
+.grp > .cat-h::after { background: color-mix(in srgb, var(--gc) 25%, transparent); }
+.grp > .cat-h .k { color: var(--text3); }
+.grp-reag { --gc: #0E7490; } .grp-cal { --gc: #7C3AED; } .grp-ctrl { --gc: #15803D; } .grp-cons { --gc: #B45309; }
+@media (prefers-color-scheme: dark) { .grp-reag { --gc: #22D3EE; } .grp-cal { --gc: #A78BFA; } .grp-ctrl { --gc: #4ADE80; } .grp-cons { --gc: #FBBF24; } }
+.grp.drop-on { outline-offset: 2px; }
+.cat-main > .due-card { margin-bottom: 14px; }
+.cart { background: var(--surface2); }
+.cart-col .cart { border-top: 4px solid var(--accent2); }
+@media (min-width: 1101px) { .cat-bar .sup-tabs { display: none; } }
+@media (max-width: 1100px) { .cat-grid { grid-template-columns: minmax(0, 1fr); } .sup-side { display: none; } }
+@media (max-width: 560px) { .sup-panel > .sup-head { padding: 12px 12px 10px; } .sup-body { padding: 10px 10px 14px; } .grp { padding: 8px 8px 10px; } }
+
 .etile { cursor: default; padding: 6px 8px; gap: 5px; justify-content: flex-start; border-style: dashed; border-color: var(--accent2); }
 .etile:hover { border-color: var(--accent2); }
 .etile:active { transform: none; }
@@ -737,8 +775,19 @@ function catalogHtml() {
     return `<button class="sup-tab ${s.id === state.sup ? 'active' : ''}" id="tab-${s.id}" onclick="pickSup('${s.id}')">${esc(s.name)}${due ? `<span class="dot" title="Ima artikala koje je vreme naručiti"></span>` : ''}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</button>`;
   }).join('') + `<button class="sup-tab add" onclick="openSupplierModal()">＋ Dobavljač</button>`;
   if (state.popis && state.popis !== state.sup) state.popis = null;
-  return `<div class="cat-bar">${search}<div class="sup-tabs" id="sup-tabs">${tabs}</div></div>` +
-    (state.popis || state.edit ? '' : dueHtml()) + supplierHtml(data.suppliers[state.sup], state.sup) + bulkBarHtml();
+  const side = sups.map(s => {
+    const n = cartCountFor(s.id);
+    const devs = devicesOf(s.id);
+    const nItems = devs.reduce((k, d) => k + itemsOf(d.id).length, 0);
+    const due = Object.keys(DUE).some(id => { const p = itemPath(id); return p && p.supId === s.id; });
+    return `<button class="side-sup ${s.id === state.sup ? 'active' : ''}" onclick="pickSup('${s.id}')">
+      <span class="nm">${esc(s.name)}</span>
+      <span class="bd">${due ? '<span class="dot" title="Ima artikala koje je vreme naručiti"></span>' : ''}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</span>
+      <span class="mt">${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></button>`;
+  }).join('') + `<button class="side-sup add" onclick="openSupplierModal()">＋ Dobavljač</button>`;
+  return `<div class="cat-bar">${search}<div class="sup-tabs" id="sup-tabs">${tabs}</div></div>
+    <div class="cat-grid"><nav class="sup-side"><div class="side-h">Dobavljači</div>${side}</nav>
+    <div class="cat-main">${state.popis || state.edit ? '' : dueHtml()}${supplierHtml(data.suppliers[state.sup], state.sup)}</div></div>` + bulkBarHtml();
 }
 function dueHtml() {
   const ids = Object.keys(DUE).filter(id => itemPath(id)).sort((a, b) => (DUE[b].since - DUE[b].every) - (DUE[a].since - DUE[a].every));
@@ -782,7 +831,7 @@ function supplierHtml(s, supId) {
   const hint = state.edit
     ? `<div class="edit-help"><span>✏️ <b>Naziv</b> menjaš direktno u polju (Enter)</span><span>📂 <b>Grupu</b> biraš iz menija ispod naziva</span><span>⠿ <b>Prevuci</b> pločicu u drugu grupu ili na tab aparata</span><span>☑ <b>Štikliraj više</b> za premeštanje/brisanje odjednom</span><span>⋯ šifra, količina, minimum</span><span>🗑 briše (može ↩ Poništi)</span></div>`
     : (!cartEntries().length && nItems ? `<p class="hint">👆 Klik na pločicu stavlja artikal u listu; količina se posle menja sa − / +.</p>` : '');
-  return `<div class="sup-head">
+  return `<section class="sup-panel"><div class="sup-head">
       <div class="grow">
         <h2>${esc(s.name)} <span class="small muted" style="font-family:Inter;font-weight:500">· ${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></h2>
         <div class="sup-meta">${meta}</div>
@@ -795,8 +844,7 @@ function supplierHtml(s, supId) {
       </div>
     </div>
     ${devs.length ? devTabsHtml(supId, devs, sel) : ''}
-    ${hint}
-    ${body}`;
+    <div class="sup-body">${hint}${body}</div></section>`;
 }
 function curDev(supId, devs) {
   const v = devSel[supId];
@@ -850,14 +898,13 @@ function deviceHtml(d, inAll) {
   let inner;
   if (state.edit) inner = groups.map(g => {
     const allSel = g.items.length && g.items.every(i => state.sel[i.id]);
-    return `<div class="cat-h" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTo(event,'${d.id}','${g.k}')">${g.label} <span class="k">${g.items.length}</span>${g.items.length ? `<button class="selall" onclick="selectGroup('${d.id}','${g.k}')">${allSel ? '☐ poništi izbor' : '☑ izaberi sve'}</button>` : ''}</div>
-      <div class="tiles etiles" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTo(event,'${d.id}','${g.k}')">${g.items.map(etileHtml).join('')}
-        <div class="tile qa"><input id="qa-${d.id}-${g.k}" placeholder="＋ novi artikal, pa Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAdd('${d.id}','${g.k}',this)}"></div></div>`;
+    return `<div class="grp grp-${g.k}" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTo(event,'${d.id}','${g.k}')"><div class="cat-h">${g.label} <span class="k">${g.items.length}</span>${g.items.length ? `<button class="selall" onclick="selectGroup('${d.id}','${g.k}')">${allSel ? '☐ poništi izbor' : '☑ izaberi sve'}</button>` : ''}</div>
+      <div class="tiles etiles">${g.items.map(etileHtml).join('')}
+        <div class="tile qa"><input id="qa-${d.id}-${g.k}" placeholder="＋ novi artikal, pa Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAdd('${d.id}','${g.k}',this)}"></div></div></div>`;
   }).join('') + `<p class="small muted" style="margin:10px 0 0">Za više artikala odjednom (sa šiframa): <button class="linkish" onclick="openItemModal('${d.id}')">📋 dodaj listu</button></p>`;
   else if (!items.length) inner = `<div class="tiles">${addTile}</div><p class="small muted" style="margin:8px 0 0">Ovaj aparat još nema artikala.</p>`;
-  else if (groups.length === 1) inner = `<div class="tiles">${groups[0].items.map(tileHtml).join('')}${addTile}</div>`;
-  else inner = groups.map((g, gi) => `<div class="cat-h">${g.label} <span class="k">${g.items.length}</span></div>
-      <div class="tiles">${g.items.map(tileHtml).join('')}${gi === groups.length - 1 ? addTile : ''}</div>`).join('');
+  else inner = groups.map((g, gi) => `<div class="grp grp-${g.k}"><div class="cat-h">${g.label} <span class="k">${g.items.length}</span></div>
+      <div class="tiles">${g.items.map(tileHtml).join('')}${gi === groups.length - 1 ? addTile : ''}</div></div>`).join('');
   const isCol = inAll && !!collapsed[d.id] && !state.edit;
   const head = inAll
     ? `<div class="dev-head">
@@ -868,8 +915,8 @@ function deviceHtml(d, inAll) {
         ${editBtns}
       </div>`
     : state.edit ? `<div class="dev-bar">${devName}<span class="cnt">${items.length} art.</span><span style="flex:1"></span>${editBtns}</div>`
-    : `<div class="dev-bar"><h3>${esc(d.name)} <span class="cnt">· ${items.length} art.${inCart ? ` · 🛒 ${inCart} u listi` : ''}</span></h3>${editBtns}</div>`;
-  return `<section class="card dev ${isCol ? 'collapsed' : ''}">${head}<div class="dev-body">${inner}</div></section>`;
+    : '';
+  return `<section class="${inAll ? 'card dev' : 'dev single'} ${isCol ? 'collapsed' : ''}">${head}<div class="dev-body">${inner}</div></section>`;
 }
 function catOptions(i) {
   const cur = itemCat(i);
