@@ -114,7 +114,8 @@ vraća i na drugom računaru.
   artikli se premeštaju ili brišu odjednom iz trake na dnu.
 - **Pretraga** kroz sve dobavljače po nazivu ili šifri.
 - **Lista trebovanja** grupisana po dobavljaču i aparatu. „✉️ Pošalji” pored
-  dobavljača otvara mejl (Outlook/Gmail) sa popunjenom porukom ili kopira tekst.
+  dobavljača otvara Gmail u browseru sa popunjenim mejlom (nalog se može
+  izabrati u ⚙️ Podešavanjima), program za mejl (Outlook…) ili kopira tekst.
 - **Istorija:** svaka poslata narudžbina, status „čeka isporuku / stiglo”,
   „🔁 Ponovi” vraća iste stavke u listu.
 - **📋 Popis:** artikal ima *minimum na stanju*; u popisu se upiše koliko je
