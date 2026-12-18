@@ -75,6 +75,12 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+/* keep the scrollbar space reserved, so a shorter page doesn't shift the whole app sideways */
+html { scrollbar-gutter: stable; }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+.enter { animation: enter .2s ease-out; }
+.side-sup, .sup-tab, .dev-tab, .tab, .seg button { transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s; }
+@media (prefers-reduced-motion: reduce) { .enter { animation: none; } html { scroll-behavior: auto !important; } }
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background: var(--bg);
@@ -806,7 +812,7 @@ function save(updates, silent) {
 }
 
 /* ---------- render ---------- */
-function setView(v) { state.view = v; render(); window.scrollTo(0, 0); }
+function setView(v) { const ch = state.view !== v; state.view = v; render(); window.scrollTo(0, 0); if (ch) animIn('#main'); }
 function render() {
   PENDING = pendingMap();
   DUE = dueMap();
@@ -961,6 +967,15 @@ function pickDev(supId, devId) {
   devSel[supId] = devId;
   lsSet('nabavka-dev', devSel);
   render();
+  animIn('.sup-body');
+}
+// soft fade-in of freshly switched content (only on navigation, not on every +/− click)
+function animIn(sel) {
+  const el = document.querySelector(sel);
+  if (!el) return;
+  el.classList.remove('enter');
+  void el.offsetWidth;
+  el.classList.add('enter');
 }
 function devTabsHtml(supId, devs, sel) {
   const tabs = devs.map(d => {
@@ -1133,10 +1148,12 @@ function onSearch(v, focus) {
   }, focus ? 0 : 120);
 }
 function pickSup(id) {
+  const same = state.sup === id;
   state.sup = id;
   const tabs = document.getElementById('sup-tabs');
   const sl = tabs ? tabs.scrollLeft : 0;
   render();
+  if (!same) animIn('.sup-panel');
   const t2 = document.getElementById('sup-tabs');
   if (t2) t2.scrollLeft = sl;
   const tab = document.getElementById('tab-' + id);
