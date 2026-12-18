@@ -443,6 +443,8 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 .cart-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; border-bottom: 1px solid var(--border); }
 .cart-head h2 { font-size: 16px; }
 .cart-sum { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.cs-val { font-size: 12px; color: var(--text2); padding: 0 12px 4px; font-weight: 600; }
+.cs-val small, .cs-val .muted { font-weight: 400; color: var(--text3); }
 .cart-body { overflow-y: auto; padding: 4px 10px 8px; flex: 1; }
 .cart-sup { border: 1px solid var(--border); border-radius: 10px; margin: 8px 0; background: var(--surface2); overflow: hidden; }
 .cart-sup-head { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 10px; background: var(--primary-light); border-bottom: 1px solid var(--border); }
@@ -1066,7 +1068,7 @@ function rowHtml(i) {
   const def = Number(i.qty) || 1;
   const unit = esc(i.unit || 'kom');
   const due = DUE[i.id] ? `<span class="mk mk-due" title="${esc(dueTitle(DUE[i.id]))}">naručiti</span> ` : '';
-  const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : ''].filter(Boolean).join(' · ');
+  const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', itemPrice(i) ? fmtRsd(itemPrice(i)) : ''].filter(Boolean).join(' · ');
   return `<div class="lrow ${q ? 'in' : ''}" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">
     <div class="ln">${due}${esc(i.name)}</div>
     <div class="lm">${meta}</div>
@@ -1083,7 +1085,7 @@ function tileHtml(i) {
   const marks =
     (DUE[i.id] ? `<span class="mk mk-due" title="${esc(dueTitle(DUE[i.id]))}">naručiti</span> ` : '');
   const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', !q && def > 1 ? `×${def} ${unit}` : ''].filter(Boolean).join(' · ');
-  const body = `<div class="t-name" title="${esc(i.name)}">${state.edit ? '' : ''}${marks}${esc(i.name)}</div>${meta ? `<div class="t-meta">${meta}</div>` : ''}`;
+  const body = `<div class="t-name" title="${esc(i.name)}${itemPrice(i) ? ' · ' + fmtRsd(itemPrice(i)) + ' bez PDV' : ''}">${state.edit ? '' : ''}${marks}${esc(i.name)}</div>${meta ? `<div class="t-meta">${meta}</div>` : ''}`;
   if (state.edit) return `<button class="tile editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">${body}</button>`;
   if (q) return `<div class="tile in" data-item="${i.id}" role="button" tabindex="0" title="Svaki klik dodaje još 1 ${unit}" onclick="addToCart('${i.id}')" onkeydown="if(event.key==='Enter')addToCart('${i.id}')">
       ${body}
@@ -1301,6 +1303,15 @@ function startPopis(supId) {
   const first = document.querySelector('.pi.stock');
   if (first) first.focus();
 }
+// money: prices are VP per ordered unit, RSD without VAT
+function fmtRsd(x) { return Math.round(Number(x) || 0).toLocaleString('sr-RS') + ' RSD'; }
+function itemPrice(i) { const p = Number(i && i.price); return p > 0 ? p : 0; }
+function linesValue(lines) {   // [{price, qty}] → { sum, priced, total }
+  let sum = 0, priced = 0;
+  lines.forEach(x => { const p = Number(x.price) || 0; if (p > 0) { sum += p * (Number(x.qty) || 0); priced++; } });
+  return { sum, priced, total: lines.length };
+}
+function valueText(v) { return v.priced ? `≈ ${fmtRsd(v.sum)}${v.priced < v.total ? ` <span class="muted">(${v.priced}/${v.total} sa cenom)</span>` : ''}` : ''; }
 function fmtNum(x) { return String(Math.round(Number(x) * 10) / 10).replace('.', ','); }
 function packLabel(i) { return i.perBox ? `${i.perBox} test/${i.unit || 'kom'}` : (i.unit || 'kom'); }
 function popisHtml(s, supId, devs) {
@@ -1414,17 +1425,24 @@ function applyPopis(supId) {
 function openPrintModal(supId) {
   const sups = suppliers().filter(s => devicesOf(s.id).some(d => itemsOf(d.id).length));
   openModal('Lista za popis', `
-    <p class="small muted" style="margin:0 0 6px">Prazna lista za ručni popis: za svaki artikal upisujete koliko je ostalo <b>na aparatu (testova)</b> i <b>u magacinu (kutija)</b>. Posle brojeve prepišete u „Popis”.</p>
+    <p class="small muted" style="margin:0 0 6px">Prazna lista za ručni popis i trebovanje — štampa se za izabrane dobavljače.</p>
     <label class="fl">Dobavljači</label>
     <div style="display:grid;gap:6px;max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px">
       <label class="row"><input type="checkbox" id="pr-all" onchange="document.querySelectorAll('.pr-sup').forEach(c => c.checked = this.checked)"> <b>Svi</b></label>
       ${sups.map(s => `<label class="row"><input type="checkbox" class="pr-sup" value="${s.id}" ${s.id === supId ? 'checked' : ''}> ${esc(s.name)} <span class="small muted">· ${devicesOf(s.id).reduce((n, d) => n + itemsOf(d.id).length, 0)} art.</span></label>`).join('')}
     </div>
+    <label class="fl">Izgled</label>
+    <div style="display:grid;gap:6px">
+      <label class="row"><input type="radio" name="pr-fmt" value="classic" checked onchange="document.getElementById('pr-cols').classList.add('hidden')"> <span><b>Trebovanje — kao ranije</b> <span class="small muted">· po aparatu: materijal (Ima / Poručiti) i reagensi (Broj u aparatu, Broj testova, Broj kaseta, Potreban broj, Potrošnja)</span></span></label>
+      <label class="row"><input type="radio" name="pr-fmt" value="count" onchange="document.getElementById('pr-cols').classList.remove('hidden')"> <span><b>Popis</b> <span class="small muted">· na aparatu (testova) i magacin (pakovanja)</span></span></label>
+    </div>
+    <div id="pr-cols" class="hidden">
     <label class="fl">Kolone</label>
     <div style="display:grid;gap:6px">
       <label class="row"><input type="checkbox" id="pr-last" checked> Prošli popis (za poređenje)</label>
       <label class="row"><input type="checkbox" id="pr-min" checked> Minimum</label>
       <label class="row"><input type="checkbox" id="pr-code"> Šifra artikla</label>
+    </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-primary" onclick="printSelected()">Štampaj</button>
@@ -1434,8 +1452,9 @@ function printSelected() {
   const ids = [...document.querySelectorAll('.pr-sup:checked')].map(c => c.value);
   if (!ids.length) return toast('Izaberite bar jednog dobavljača.', 'error');
   const opts = { last: document.getElementById('pr-last').checked, min: document.getElementById('pr-min').checked, code: document.getElementById('pr-code').checked };
+  const fmt = (document.querySelector('input[name="pr-fmt"]:checked') || {}).value;
   closeModal();
-  printHtml(countSheetHtml(ids, opts));
+  printHtml(fmt === 'classic' ? classicSheetHtml(ids) : countSheetHtml(ids, opts));
 }
 function countSheetHtml(supIds, opts) {
   const date = fmtDate(Date.now(), false);
@@ -1493,6 +1512,58 @@ function countSheetHtml(supIds, opts) {
     td.blank small { font-size: 7pt; color: #777; }
     .sign { display: flex; justify-content: space-between; margin-top: 14mm; font-size: 10pt; }
   </style></head><body>${pages}</body></html>`;
+}
+
+// The lab's old Word sheets: per device a material table (Ima / Potpis / Poručiti / Potpis)
+// and a reagent table (Broj u aparatu, Broj testova, Broj kaseta, Potreban broj, Potrošnja).
+function classicSheetHtml(supIds) {
+  const pages = [];
+  supIds.forEach(sid => {
+    const s = data.suppliers[sid];
+    devicesOf(sid).forEach(d => {
+      const items = itemsOf(d.id);
+      if (!items.length) return;
+      const reag = items.filter(i => itemCat(i) === 'reag');
+      const mat = CATS.filter(c => c[0] !== 'reag').map(c => [c, items.filter(i => itemCat(i) === c[0])]).filter(x => x[1].length);
+      const matRows = [];
+      let n = 0;
+      mat.forEach(([c, its]) => {
+        if (mat.length > 1) matRows.push(`<tr class="grp"><td></td><td colspan="5">${c[1]}</td></tr>`);
+        its.forEach(i => matRows.push(`<tr><td class="n">${++n}.</td><td class="nm">${esc(i.name)}</td><td></td><td></td><td></td><td></td></tr>`));
+      });
+      const reagRows = reag.map((i, k) => `<tr><td class="n">${k + 1}.</td><td class="nm">${esc(i.name)}</td><td></td><td class="c">${i.perBox || ''}</td><td></td><td></td><td></td><td></td><td class="c">${i.use ?? ''}</td></tr>`).join('');
+      pages.push(`<section class="sheet">
+        <div class="head"><div><h1>TREBOVANJE</h1><h2>${esc(d.name)}</h2></div><div class="who">${esc(s.name)}<br>Datum: ____________</div></div>
+        ${matRows.length ? `<table class="mat"><thead><tr><th class="n"></th><th>Potrošni materijal</th><th>Ima</th><th>Potpis</th><th>Poručiti</th><th>Potpis</th></tr></thead>
+          <tbody>${matRows.join('')}<tr class="foot"><td></td><td></td><td></td><td></td><td></td><td>Datum:</td></tr></tbody></table>` : ''}
+        ${reag.length ? `<table class="reag"><thead><tr><th class="n"></th><th>Reagens</th><th>Broj u<br>aparatu</th><th>Broj<br>testova</th><th>Broj<br>kaseta</th><th>Broj<br>kaseta</th><th>Potreban<br>broj</th><th>Potreban<br>broj</th><th>Potrošnja</th></tr></thead>
+          <tbody>${reagRows}<tr class="foot"><td></td><td></td><td></td><td></td><td></td><td>Potpis:</td><td>Potpis:</td><td>Datum:</td><td>Datum:</td></tr></tbody></table>` : ''}
+      </section>`);
+    });
+  });
+  return `<!DOCTYPE html><html lang="sr"><head><meta charset="UTF-8"><title>Trebovanje</title><style>
+    @page { size: A4; margin: 10mm 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Times New Roman', Times, serif; color: #000; margin: 0; font-size: 11pt; }
+    .sheet { page-break-after: always; }
+    .sheet:last-child { page-break-after: auto; }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+    h1 { font-size: 15pt; margin: 0; letter-spacing: .04em; }
+    h2 { font-size: 13pt; margin: 2px 0 0; }
+    .who { text-align: right; font-size: 10pt; line-height: 1.6; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    thead { display: table-header-group; }
+    th, td { border: 1px solid #000; padding: 3px 5px; height: 7.2mm; vertical-align: middle; }
+    th { font-size: 9.5pt; font-weight: bold; text-align: center; line-height: 1.1; }
+    tr { page-break-inside: avoid; }
+    td.n, th.n { width: 9mm; text-align: center; }
+    td.nm { font-weight: bold; }
+    td.c { text-align: center; }
+    .mat th:nth-child(n+3) { width: 22mm; }
+    .reag th:nth-child(n+3) { width: 15mm; }
+    tr.grp td { background: #e6e6e6; font-weight: bold; font-size: 9pt; text-transform: uppercase; letter-spacing: .04em; height: 6mm; }
+    tr.foot td { height: 9mm; font-size: 9pt; vertical-align: top; }
+  </style></head><body>${pages.join('') || '<p>Nema artikala.</p>'}</body></html>`;
 }
 // Print through a hidden iframe — no popup window to be blocked.
 function printHtml(html) {
@@ -1739,6 +1810,12 @@ function openItemModal(devId, id) {
         <div class="grow"><label class="fl">Testova u pakovanju</label>
           <input class="input" id="im-pb" type="number" min="1" inputmode="numeric" value="${esc(i.perBox || '')}" placeholder="npr. 100 — opciono"></div>
       </div>
+      <div class="row" style="gap:10px">
+        <div class="grow"><label class="fl">Cena po jedinici (RSD, bez PDV)</label>
+          <input class="input" id="im-price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.price ?? '')}" placeholder="opciono"></div>
+        <div class="grow"><label class="fl">Potrošnja (testova)</label>
+          <input class="input" id="im-use" type="number" min="0" inputmode="numeric" value="${esc(i.use ?? '')}" placeholder="opciono — za listu za popis"></div>
+      </div>
       <label class="fl">Grupa</label>
       <select class="input" id="im-cat"><option value="">Automatski${id ? ' (' + CATS.find(c => c[0] === itemCat({ name: i.name }))[1] + ')' : ''}</option>${CATS.map(c => `<option value="${c[0]}" ${i.cat === c[0] ? 'selected' : ''}>${c[1]}</option>`).join('')}</select>
       <div class="small muted" style="margin-top:4px">„Testova u pakovanju” služi za popis: na aparatu se broje testovi, a aplikacija ih preračuna u pakovanja.</div>
@@ -1796,6 +1873,8 @@ function saveItem(devId, id, again) {
     unit: document.getElementById('im-unit').value,
     min: document.getElementById('im-min').value === '' ? null : Math.max(0, parseInt(document.getElementById('im-min').value, 10) || 0),
     perBox: Math.max(0, parseInt(document.getElementById('im-pb').value, 10) || 0) || null,
+    price: Math.max(0, parseFloat(String(document.getElementById('im-price').value).replace(',', '.')) || 0) || null,
+    use: document.getElementById('im-use').value === '' ? null : Math.max(0, parseInt(document.getElementById('im-use').value, 10) || 0),
     cat: document.getElementById('im-cat').value || null } });
   if (again) {
     toast(`„${name}” dodat.`, 'ok');
@@ -1803,6 +1882,8 @@ function saveItem(devId, id, again) {
     document.getElementById('im-qty').value = 1;
     document.getElementById('im-min').value = '';
     document.getElementById('im-pb').value = '';
+    document.getElementById('im-price').value = '';
+    document.getElementById('im-use').value = '';
     document.getElementById('im-cat').value = '';
     document.getElementById('im-name').focus();
   } else closeModal();
@@ -1872,11 +1953,13 @@ function renderCart() {
   col.style.display = state.view === 'katalog' ? '' : 'none';
   const body = groups.length ? groups.map(g => {
     const n = g.devices.reduce((s, d) => s + d.items.length, 0);
+    const val = linesValue(g.devices.flatMap(d => d.items.map(x => ({ price: itemPrice(x.it), qty: x.qty }))));
     return `<div class="cart-sup" style="border-left:4px solid ${supColor(g.sup.id)}">
       <div class="cart-sup-head">
         <div class="grow"><b>${esc(g.sup.name)}</b><span class="cs-n">${n} ${n === 1 ? 'stavka' : n < 5 ? 'stavke' : 'stavki'}</span></div>
         <button class="btn btn-sm btn-primary cs-send" onclick="openSendModal('${g.supId}')">${IC.mail} Pošalji</button>
       </div>
+      ${val.priced ? `<div class="cs-val" title="Vrednost po cenovniku, bez PDV">${valueText(val)} <small>bez PDV</small></div>` : ''}
       ${g.devices.map(d => `<div class="cart-dev">${esc(d.dev.name)}</div>` + d.items.map(x => `
         <div class="cart-item" data-item="${x.id}">
           <div class="nm" title="${esc(x.it.name)}${x.it.code ? ' · šifra ' + esc(x.it.code) : ''}">${esc(x.it.name)}</div>
@@ -1892,7 +1975,7 @@ function renderCart() {
   }).join('') : `<div class="empty" style="padding:30px 10px"><p><b>Lista je prazna.</b><br>Kliknite na artikal u katalogu da ga dodate.${Object.keys(data.orders).length ? '<br>Ili u „Istoriji” ponovite neku raniju narudžbinu.' : ''}</p></div>`;
   document.getElementById('cart').innerHTML = `
     <div class="cart-head">
-      <div class="grow"><h2>Lista trebovanja</h2>${total ? `<div class="cart-sum">${cartEntries().length} stavki · ${total} kom</div>` : ''}</div>
+      <div class="grow"><h2>Lista trebovanja</h2>${total ? `<div class="cart-sum">${cartEntries().length} stavki · ${total} kom${(() => { const v = linesValue(cartEntries().map(e => ({ price: itemPrice(data.items[e.id]), qty: e.qty }))); return v.priced ? ' · ≈ ' + fmtRsd(v.sum) + ' bez PDV' : ''; })()}</div>` : ''}</div>
       ${groups.length ? `<button class="icon-btn" onclick="copyAll()" title="Kopiraj celu listu">${IC.copy}</button>` : ''}
       <button class="icon-btn mobile-close" onclick="toggleCart(false)" title="Zatvori" style="${state.cartOpen ? '' : 'display:none'}">✕</button>
     </div>
@@ -2022,7 +2105,7 @@ function cartItemsFor(supId) {
   const g = groupedCart().find(x => x.supId === supId);
   if (!g) return [];
   const out = [];
-  g.devices.forEach(d => d.items.forEach(x => out.push({ id: x.id, device: d.dev.name, name: x.it.name, code: x.it.code || '', unit: x.it.unit || 'kom', qty: x.qty })));
+  g.devices.forEach(d => d.items.forEach(x => out.push({ id: x.id, device: d.dev.name, name: x.it.name, code: x.it.code || '', unit: x.it.unit || 'kom', qty: x.qty, price: itemPrice(x.it) || null })));
   return out;
 }
 function defaultSubject(supId, no) {
@@ -2182,7 +2265,7 @@ function recordOrder(f, via) {
   const s = data.suppliers[sendCtx.supId];
   const id = newId();
   const items = {};
-  sendCtx.items.forEach((x, k) => { items[x.id] = { name: x.name, code: x.code, unit: x.unit, qty: x.qty, device: x.device, n: k }; });
+  sendCtx.items.forEach((x, k) => { items[x.id] = { name: x.name, code: x.code, unit: x.unit, qty: x.qty, device: x.device, n: k, price: x.price || null }; });
   const up = { ['orders/' + id]: { supplierId: sendCtx.supId, supplierName: s.name, email: f.to || '', subject: f.subject, note: f.note || '',
     sentAt: Date.now(), via, status: 'sent', items, no: sendCtx.no.label, seq: sendCtx.no.seq, year: sendCtx.no.year } };
   const before = snapshot();
@@ -2249,7 +2332,7 @@ function reportHtml() {
   const shownArts = state.repAll ? arts : arts.slice(0, 25);
   // per supplier
   const bySup = {};
-  orders.forEach(o => { const b = bySup[o.supplierId] || (bySup[o.supplierId] = { orders: 0, lines: 0 }); b.orders++; b.lines += orderItems(o).length; });
+  orders.forEach(o => { const b = bySup[o.supplierId] || (bySup[o.supplierId] = { orders: 0, lines: 0, val: 0 }); b.orders++; b.lines += orderItems(o).length; b.val += linesValue(orderItems(o)).sum; });
   const supRows = Object.entries(bySup).sort((a, b) => b[1].orders - a[1].orders);
   const supMax = Math.max(1, ...supRows.map(r => r[1].orders));
   const nMonths = months.length || 1;
@@ -2263,6 +2346,7 @@ function reportHtml() {
       <div class="card stat"><b>${(orders.length / nMonths).toLocaleString('sr', { maximumFractionDigits: 1 })}</b><span>narudžbina mesečno</span></div>
       <div class="card stat"><b>${arts.length}</b><span>različitih artikala</span></div>
     </div>
+    ${(() => { const v = linesValue(orders.flatMap(o => orderItems(o))); return v.priced ? `<p class="small muted" style="margin:-6px 0 12px">Vrednost narudžbina u periodu (po cenama u trenutku slanja): <b style="color:var(--text)">≈ ${fmtRsd(v.sum)}</b> bez PDV${v.priced < v.total ? ` — ${v.total - v.priced} stavki bez cene nije uračunato` : ''}.</p>` : ''; })()}
     <section class="card rep-card">
       <div class="rep-title"><h3>Narudžbine po mesecima</h3><span class="small muted">pređite mišem preko stuba za detalje</span></div>
       <div class="bars">${months.map(m => `<div class="bar-col" tabindex="0">
@@ -2278,7 +2362,7 @@ function reportHtml() {
         ${supRows.map(([id, r]) => `<div class="hbar">
           <div class="hb-name"><span class="sdot" style="background:${supColor(id)}"></span>${esc(supName(id))}</div>
           <div class="hb-track"><div class="hb-fill" style="width:${Math.max(3, Math.round(r.orders / supMax * 100))}%;background:${supColor(id)}"></div></div>
-          <div class="hb-val"><b>${r.orders}</b> nar. · ${r.lines} st.</div>
+          <div class="hb-val"><b>${r.orders}</b> nar. · ${r.lines} st.${r.val ? `<br>≈ ${fmtRsd(r.val)}` : ''}</div>
         </div>`).join('')}
       </section>
       <section class="card rep-card">
@@ -2295,8 +2379,9 @@ function exportReportCsv() {
   const orders = reportOrders();
   const q = v => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const st = { sent: 'čeka isporuku', partial: 'delimično stiglo', received: 'stiglo' };
-  const rows = [['Broj', 'Datum', 'Dobavljač', 'Aparat', 'Artikal', 'Šifra', 'Količina', 'J.m.', 'Stiglo', 'Status']];
-  orders.forEach(o => orderItems(o).forEach(x => rows.push([o.no || '', fmtDate(o.sentAt, false), o.supplierName, x.device || '', x.name, x.code || '', x.qty, x.unit || 'kom', x.got ?? '', st[o.status] || o.status])));
+  const rows = [['Broj', 'Datum', 'Dobavljač', 'Aparat', 'Artikal', 'Šifra', 'Količina', 'J.m.', 'Cena (bez PDV)', 'Vrednost (bez PDV)', 'Stiglo', 'Status']];
+  const num = v => v ? String(Math.round(v * 100) / 100).replace('.', ',') : '';
+  orders.forEach(o => orderItems(o).forEach(x => rows.push([o.no || '', fmtDate(o.sentAt, false), o.supplierName, x.device || '', x.name, x.code || '', x.qty, x.unit || 'kom', num(x.price), num(x.price * x.qty), x.got ?? '', st[o.status] || o.status])));
   const csv = '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -2450,6 +2535,7 @@ function openOrder(id) {
     ${o.note ? `<p style="margin:10px 0 0"><b>Napomena:</b> ${esc(o.note)}</p>` : ''}
     ${open ? `<p class="small" style="margin:12px 0 0"><b>Prijem robe:</b> čekirajte šta je stiglo (ili upišite koliko). Ono što fali ostaje „na putu” .</p>` : ''}
     <table class="items"><thead><tr><th>Artikal</th><th style="text-align:right">${open ? 'Stiglo' : 'Količina'}</th></tr></thead><tbody>${rows}</tbody></table>
+    ${(() => { const v = linesValue(its); return v.priced ? `<div class="small" style="text-align:right;margin-top:8px">Vrednost: <b>${valueText(v)}</b> <span class="muted">bez PDV</span></div>` : ''; })()}
     <div class="modal-foot">
       <button class="btn btn-danger" style="margin-right:auto" onclick="deleteOrder('${id}')" title="Obriši iz istorije">${IC.trash}</button>
       <button class="btn" onclick="copyOrder('${id}')" title="Kopiraj tekst">${IC.copy}</button>
@@ -2648,6 +2734,7 @@ function parseOldApp(text) {
 function importOldApp(file) {
   if (!file) return;
   file.text().then(text => {
+    if (/"nabavka"\s*:\s*"cene"/.test(text)) return importPrices(JSON.parse(text.trim().replace(/^\uFEFF/, '')));
     const old = parseOldApp(text);
     const before = snapshot();
     const up = {};
@@ -2713,6 +2800,43 @@ function importOldApp(file) {
     render();
     undoable(`Uvezeno: ${nS} dobavljača, ${nD} aparata, ${nI} artikala` + (nC ? `, ${nC} u listu` : '') + (dup ? ` (${dup} duplikata preskočeno)` : '') + '.', before);
   }).catch(err => toast('Ne mogu da pročitam fajl: ' + (err.message || err), 'error'));
+}
+
+/* ---------- prepared price file: { nabavka: 'cene', stavke: [{ dobavljac, aparat, naziv, sifra, cena, testova, potrosnja }] }
+   Matches by supplier + device + item name. Price is always updated; code, tests per pack and
+   consumption only fill empty fields. An item that doesn't exist yet is added to that device. */
+function importPrices(file) {
+  const before = snapshot();
+  const up = {};
+  let nUpd = 0, nNew = 0;
+  const miss = [];
+  const order = {};
+  (file.stavke || []).forEach(x => {
+    const s = suppliers().find(s => norm(s.name) === norm(x.dobavljac));
+    const d = s && devicesOf(s.id).find(d => norm(d.name) === norm(x.aparat));
+    if (!d) { miss.push(`${x.dobavljac} › ${x.aparat} › ${x.naziv}`); return; }
+    const it = itemsOf(d.id).find(i => norm(i.name) === norm(cleanName(x.naziv)));
+    const price = Number(x.cena) > 0 ? Math.round(Number(x.cena) * 100) / 100 : null;
+    if (!it) {
+      if (!price) return;
+      order[d.id] = order[d.id] || nextOrder(itemsOf(d.id));
+      up['items/' + newId()] = { deviceId: d.id, name: cleanName(x.naziv), code: x.sifra || '', qty: 1, unit: 'kom', perBox: x.testova || null, price, use: x.potrosnja ?? null, order: order[d.id]++ };
+      nNew++;
+      return;
+    }
+    const p = 'items/' + it.id + '/';
+    let ch = false;
+    if (price && price !== it.price) { up[p + 'price'] = price; ch = true; }
+    if (x.sifra && !it.code) { up[p + 'code'] = String(x.sifra); ch = true; }
+    if (x.testova && !it.perBox) { up[p + 'perBox'] = Number(x.testova); ch = true; }
+    if (x.potrosnja != null && it.use == null) { up[p + 'use'] = Number(x.potrosnja); ch = true; }
+    if (ch) nUpd++;
+  });
+  if (!Object.keys(up).length) return toast('Cene su već unete — nema promena.' + (miss.length ? ` (${miss.length} nije pronađeno)` : ''), 'ok');
+  save(up);
+  render();
+  undoable(`Cene: ažurirano ${nUpd} artikala` + (nNew ? `, dodato ${nNew} novih` : '') + (miss.length ? `; ${miss.length} nije pronađeno` : '') + '.', before);
+  if (miss.length) console.warn('Nije pronađeno:', miss);
 }
 function seedFromOldApp() {
   const up = {};
