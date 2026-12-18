@@ -398,6 +398,7 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 .preview { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; font-size: 13px; max-height: 240px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .send-opts { display: grid; gap: 8px; margin-top: 14px; }
 .send-opt { display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); padding: 12px 14px; }
+.send-opt.main { border-color: var(--primary); }
 .send-opt:hover { border-color: var(--primary); background: var(--primary-light); }
 .send-opt .i { font-size: 24px; }
 .send-opt b { display: block; }
@@ -1650,7 +1651,8 @@ function openSendModal(supId) {
     <label class="fl">Tekst mejla (${items.length} ${items.length === 1 ? 'stavka' : 'stavki'})</label>
     <div class="preview" id="sd-preview"></div>
     <div class="send-opts">
-      <button class="send-opt" onclick="sendMailto()"><span class="i">📧</span><div><b>Otvori u mom mejlu</b><span>Otvara Outlook/Gmail sa popunjenim mejlom — proverite i pošaljite sa svoje adrese.</span></div></button>
+      <button class="send-opt main" onclick="sendGmail()"><span class="i"><svg width="26" height="20" viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M3 36h8V17L0 9v24c0 1.7 1.3 3 3 3z"/><path fill="#34A853" d="M37 36h8c1.7 0 3-1.3 3-3V9l-11 8z"/><path fill="#FBBC04" d="M37 3v14l11-8V5c0-3.7-4.2-5.8-7.2-3.6z"/><path fill="#EA4335" d="M11 17V3l13 9.8L37 3v14L24 26.8z"/><path fill="#C5221F" d="M0 5v4l11 8V3L7.2 1.4C4.2-.8 0 1.3 0 5z"/></svg></span><div><b>Pošalji preko Gmaila</b><span>Otvara Gmail u browseru (nalog na koji ste prijavljeni na ovom računaru) sa popunjenim mejlom — samo kliknete „Pošalji”.${data.settings && data.settings.gmail ? ` Nalog: <b style="display:inline">${esc(data.settings.gmail)}</b>` : ''}</span></div></button>
+      <button class="send-opt" onclick="sendMailto()"><span class="i">📧</span><div><b>Otvori u programu za mejl</b><span>Outlook, Thunderbird ili Pošta na računaru (podrazumevani program).</span></div></button>
       <button class="send-opt" onclick="sendCopy()"><span class="i">📋</span><div><b>Samo kopiraj tekst</b><span>Za Viber, WhatsApp ili poruku — nalepite gde treba.</span></div></button>
     </div>`, 'wide');
   updatePreview();
@@ -1679,6 +1681,19 @@ function sendMailto() {
   window.location.href = url;
   askSent(f, 'mejl');
 }
+function sendGmail() {
+  const f = sendFields(false);
+  if (!f) return;
+  rememberEmail(f.to);
+  const acc = (data.settings && data.settings.gmail) || '';
+  const url = 'https://mail.google.com/mail/' + (acc ? `?authuser=${encodeURIComponent(acc)}&` : '?') +
+    `view=cm&fs=1&to=${encodeURIComponent(f.to)}&su=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(f.text)}`;
+  // Very long lists can get cut off in a link, so the text is also put on the clipboard.
+  copyText(f.text);
+  const w = window.open(url, '_blank');
+  if (!w) toast('Browser je blokirao novi prozor — dozvolite iskačuće prozore za ovu stranicu.', 'error');
+  askSent(f, 'gmail');
+}
 async function sendCopy() {
   const f = sendFields(false);
   if (!f) return;
@@ -1689,8 +1704,9 @@ async function sendCopy() {
 }
 function askSent(f, via) {
   document.getElementById('modal-body').innerHTML = `<div class="done-box">
-      <div class="big">${via === 'mejl' ? '📧' : '📋'}</div>
-      <h3>${via === 'mejl' ? 'Mejl je otvoren' : 'Tekst je kopiran'}</h3>
+      <div class="big">${via === 'kopirano' ? '📋' : '📧'}</div>
+      <h3>${via === 'gmail' ? 'Gmail je otvoren u novoj kartici' : via === 'mejl' ? 'Mejl je otvoren' : 'Tekst je kopiran'}</h3>
+      ${via === 'gmail' ? `<p class="small muted">Proverite mejl i kliknite „Pošalji” u Gmailu. Tekst je i kopiran — ako je nešto odsečeno, nalepite ga (Ctrl+V).</p>` : ''}
       <p class="muted">Kad pošaljete narudžbinu, sačuvajte je — stavke se skidaju sa liste i ulaze u istoriju.</p>
       <div class="row-wrap" style="justify-content:center;margin-top:14px">
         <button class="btn" onclick="openSendModal('${sendCtx.supId}')">← Nazad</button>
@@ -1787,7 +1803,7 @@ function openOrder(id) {
     const short = o.status === 'received' && x.got != null && got < q;
     return h + `<tr class="${short ? 'rc-row short' : ''}"><td>${name}</td><td class="q">${short ? `stiglo ${got} / ` : ''}${q} ${esc(x.unit || 'kom')}</td></tr>`;
   }).join('');
-  const viaL = { gmail: '📤 poslato iz aplikacije', mejl: '📧 iz svog mejla', kopirano: '📋 kopirano' }[o.via] || o.via || '';
+  const viaL = { gmail: '📧 iz Gmaila', mejl: '📧 iz svog mejla', kopirano: '📋 kopirano' }[o.via] || o.via || '';
   const missing = its.filter(x => (Number(x.got) || 0) < Number(x.qty)).length;
   const badge = o.status === 'received' ? '✅ Stiglo ' + fmtDate(o.receivedAt, false) + (o.restReordered ? ' · ostatak ponovo naručen' : '')
     : o.status === 'partial' ? `🟡 Delimično stiglo — fali ${missing}` : '📤 Čeka isporuku';
@@ -1900,6 +1916,9 @@ function openSettings() {
     <label class="fl">Potpis (ime, laboratorija, telefon)</label>
     <textarea class="input" id="st-sig" rows="3" placeholder="npr. Biohemijska laboratorija\nDom zdravlja …\ntel. 0xx/xxx-xxx">${esc(st.signature || '')}</textarea>
     <div class="small muted" style="margin-top:4px">Potpis ide na kraj svakog mejla.</div>
+    <label class="fl">Gmail nalog za slanje (opciono)</label>
+    <input class="input" id="st-gmail" type="email" value="${esc(st.gmail || '')}" placeholder="npr. laboratorija@gmail.com">
+    <div class="small muted" style="margin-top:4px">Ako ste u browseru prijavljeni na više Gmail naloga, upišite sa kog se šalje. Inače ostavite prazno.</div>
     <div class="modal-foot"><button class="btn btn-primary" onclick="saveSettings()">Sačuvaj</button></div>
     <hr style="border:0;border-top:1px solid var(--border);margin:18px 0 6px">
     <label class="fl">Rezervna kopija</label>
@@ -1912,7 +1931,8 @@ function openSettings() {
       Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>`);
 }
 function saveSettings() {
-  save({ settings: { intro: document.getElementById('st-intro').value.trim() || DEFAULT_INTRO, signature: document.getElementById('st-sig').value.trim() } });
+  save({ settings: { intro: document.getElementById('st-intro').value.trim() || DEFAULT_INTRO, signature: document.getElementById('st-sig').value.trim(),
+    gmail: cleanEmails(document.getElementById('st-gmail').value) || '' } });
   closeModal();
   toast('Podešavanja sačuvana.', 'ok');
 }
