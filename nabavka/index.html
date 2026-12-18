@@ -454,6 +454,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
         <div class="sub">Trebovanje potrošnog materijala</div>
       </div>
     </div>
+    <button id="install-btn" class="btn btn-sm btn-primary hidden" onclick="installApp()" title="Napravi posebnu ikonicu za Nabavku">⬇️ Instaliraj Nabavku</button>
     <button id="status-pill" class="status-pill" onclick="openSettings()" title="Podaci su sačuvani u ovom browseru — kliknite za rezervnu kopiju">💾 Na ovom računaru</button>
     <nav class="tabs">
       <button class="tab" data-view="katalog" onclick="setView('katalog')">🗂️ Katalog</button>
@@ -688,6 +689,10 @@ function backupAge() {
   return at ? Math.floor((Date.now() - at) / 86400000) : null;
 }
 function bannerHtml() {
+  if (IN_OTHER_APP && !state.hideAppHint) return `<div class="banner"><b>🪟 Nabavka je otvorena unutar OdmorPro prozora</b> — zato ima istu ikonicu.
+    Za posebnu ikonicu: otvorite <b>Chrome</b> (ili Edge) kao običan browser, nalepite adresu i kliknite <b>⬇️ Instaliraj Nabavku</b> gore desno.
+    <button class="btn btn-sm" style="margin-left:6px" onclick="copyAppLink()">📋 Kopiraj adresu</button>
+    <button class="btn btn-sm btn-ghost" onclick="state.hideAppHint=true;render()">✕</button></div>`;
   if (!Object.keys(data.items).length) return '';
   const age = backupAge();
   if (age !== null && age < BACKUP_REMIND_DAYS) return '';
@@ -2084,6 +2089,33 @@ window.addEventListener('resize', () => { if (window.innerWidth > 900 && state.c
 /* ---------- start ---------- */
 // Own service worker under /nabavka/ — makes Nabavka installable as its own
 // app (own icon and window), separate from OdmorPro.
+/* ---------- own installable app ---------- */
+let installEvt = null;
+const APP_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+try { if (new URLSearchParams(location.search).has('app')) sessionStorage.setItem('nab-app', '1'); } catch (e) { /* ignore */ }
+// Standalone window that was not started from Nabavka's own icon = the OdmorPro app window.
+const IN_OTHER_APP = (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) &&
+  (() => { try { return !sessionStorage.getItem('nab-app'); } catch (e) { return false; } })();
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvt = e;
+  document.getElementById('install-btn').classList.remove('hidden');
+});
+window.addEventListener('appinstalled', () => {
+  installEvt = null;
+  document.getElementById('install-btn').classList.add('hidden');
+  toast('✔ Nabavka je instalirana — ikonica je na radnoj površini i u Start meniju.', 'ok');
+});
+async function installApp() {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice.catch(() => null);
+  installEvt = null;
+  document.getElementById('install-btn').classList.add('hidden');
+}
+async function copyAppLink() {
+  toast(await copyText(APP_URL) ? 'Adresa je kopirana — nalepite je u Chrome (Ctrl+V, Enter).' : APP_URL, 'ok');
+}
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(err => console.warn('SW:', err)));
 }

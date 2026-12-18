@@ -3,7 +3,7 @@
   "name": "Nabavka – trebovanje materijala",
   "short_name": "Nabavka",
   "description": "Trebovanje potrošnog materijala od dobavljača",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "background_color": "#EDF2F8",
