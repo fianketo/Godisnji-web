@@ -126,6 +126,11 @@ vraća i na drugom računaru.
   u prozoru za štampu se bira „Sačuvaj kao PDF”.
 - **Izveštaj:** narudžbine po mesecima, po dobavljaču i najčešće naručivani
   artikli; „Izvoz u Excel (CSV)” daje sve stavke iz izabranog perioda.
+- **Telefon + računar:** prijava OdmorPro administratorskim nalogom (⚙ Podešavanja →
+  Telefon i računar) — podaci se čuvaju u istoj Firebase bazi pod `/nabavka`
+  (pravilo u `database.rules.json`: samo admin) i usklađuju uživo. Popis se može
+  raditi na telefonu (po aparatima), upisani brojevi se odmah vide na računaru.
+  Bez prijave aplikacija radi lokalno kao ranije.
 - **Kontakti** svih dobavljača na jednom ekranu, **boja po dobavljaču**,
   prikaz artikala kao **Pločice ili Lista** i **traženje duplikata**
   (skoro isti nazivi u istom aparatu) sa spajanjem.

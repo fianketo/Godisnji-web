@@ -234,6 +234,9 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .popis-bar { position: sticky; bottom: 12px; z-index: 15; margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
   padding: 12px 14px; background: var(--surface2); border: 1px solid var(--accent2); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
 .popis-bar .grow b { color: var(--accent2); font-size: 18px; }
+.popis-devs { margin: 0 0 10px; }
+.popis-devs .pc { font-size: 11px; font-weight: 700; opacity: .8; margin-left: 4px; }
+body.popis-mode .fab { display: none !important; }
 .popis-on { background: var(--accent2) !important; border-color: var(--accent2) !important; color: #fff !important; }
 /* reminders */
 .due-card { padding: 12px 14px; margin-bottom: 14px; border-color: rgba(217,119,6,.35); }
@@ -303,6 +306,7 @@ button.warn-chip { border: 0; cursor: pointer; font: inherit; font-size: 12.5px;
 @media (max-width: 700px) { .ct-row { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--border); } .ct-name { grid-column: 1 / -1; } }
 .dup { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
 .dup-opts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.draft-hint { background: var(--primary-light); border-color: var(--primary); }
 .dup-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--warning-light); border: 1px solid var(--warning); color: var(--text); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 13.5px; }
 .lrows { display: grid; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface2); }
 .lrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 5px 8px 5px 12px; border-top: 1px solid var(--border); cursor: pointer; min-height: 36px; }
@@ -571,6 +575,18 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
   .search-wrap .kbd { display: none; }
   .pi { width: 52px; }
   .popis th.hide-m, .popis td.hide-m { display: none; }
+  .popis thead { display: none; }
+  .hide-m { display: none !important; }
+  .popis-help { display: none; }
+  .popis-bar { gap: 8px; padding: 8px 10px; }
+  .popis-bar .grow { font-size: 13px; flex-basis: 100%; }
+  .popis-bar .btn { flex: 1; }
+  .popis tr.prow { display: grid; grid-template-columns: 1fr 1fr 1fr 64px; gap: 6px 8px; padding: 10px 2px; border-top: 1px solid var(--border); align-items: end; }
+  .popis tr.prow td { border: 0; padding: 0; }
+  .popis tr.prow td.pname { grid-column: 1 / -1; font-weight: 600; font-size: 15px; }
+  .popis tr.prow td.c::before { content: attr(data-l); display: block; font-size: 10.5px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .popis tr.prow .pi { width: 100%; height: 42px; font-size: 17px; }
+  .popis tr.dev td { display: block; }
   .toast-wrap { bottom: 86px; }
   .brand .sub { display: none; }
 }
@@ -616,6 +632,10 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
 <div id="modal-root"></div>
 <div class="toast-wrap" id="toasts"></div>
 
+<!-- Firebase (same project as OdmorPro) — the app still works locally if these fail to load -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script>
 /* ================================================================
    NABAVKA — trebovanje potrošnog materijala od dobavljača.
@@ -662,9 +682,9 @@ function setViewMode(m) { viewMode = m; lsSet('nabavka-viewmode', m); render(); 
 let pulseId = null;
 let DUE = {};           // itemId -> { every, since, qty } for items that are usually re-ordered about now
 let dragIds = null;
-let state = { repRange: '12m', repSup: 'all', repAll: false, sel: {}, view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
+let state = { popisDev: null, repRange: '12m', repSup: 'all', repAll: false, sel: {}, view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
 
-function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {} }; }
+function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {}, popis: {} }; }
 function normalize(d) {
   const out = emptyData();
   if (d && typeof d === 'object') Object.keys(out).forEach(k => { if (d[k] && typeof d[k] === 'object') out[k] = d[k]; });
@@ -729,6 +749,7 @@ function undoable(msg, before) {
   toast(msg, '', { label: '↩ Poništi', fn: () => {
     data = normalize(JSON.parse(before));
     lsSet(LS_LOCAL, data);
+    cloudSetAll();
     render();
     toast('Vraćeno.', 'ok');
   } });
@@ -813,6 +834,7 @@ function save(updates, silent) {
   Object.entries(updates).forEach(([p, v]) => setPath(data, p, v));
   data = normalize(data);
   if (!lsSet(LS_LOCAL, data)) toast('Čuvanje nije uspelo — browser ne dozvoljava lokalno čuvanje.', 'error');
+  cloudPush(updates);
   scheduleAutoBackup();
   if (!silent) render();
 }
@@ -825,12 +847,8 @@ function render() {
   const searchFocused = document.activeElement && document.activeElement.id === 'search';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
   document.getElementById('banner').innerHTML = bannerHtml();
-  const pill = document.getElementById('status-pill');
-  if (pill) {
-    const on = typeof AB !== 'undefined' && AB.dir && AB.perm === 'granted';
-    pill.textContent = on ? 'Kopija: automatski' : 'Na ovom računaru';
-    pill.classList.toggle('ok', !!on);
-  }
+  updatePill();
+  document.body.classList.toggle('popis-mode', !!state.popis && state.view === 'katalog');
   const main = document.getElementById('main');
   main.className = state.view === 'katalog' ? 'cat' : '';
   document.querySelector('.layout').classList.toggle('solo', state.view === 'izvestaj');
@@ -859,7 +877,10 @@ function bannerHtml() {
     Za posebnu ikonicu: otvorite <b>Chrome</b> (ili Edge) kao običan browser, nalepite adresu i kliknite <b>Instaliraj Nabavku</b> gore desno.
     <button class="btn btn-sm" style="margin-left:6px" onclick="copyAppLink()">Kopiraj adresu</button>
     <button class="btn btn-sm btn-ghost" onclick="state.hideAppHint=true;render()">✕</button></div>`;
+  const cb = cloudBannerHtml();
+  if (cb) return cb;
   if (!Object.keys(data.items).length) return '';
+  if (cloudOn() && !(AB.dir && AB.perm !== 'granted')) return '';   // data is in the database — no nagging
   if (AB.dir && AB.perm !== 'granted') return `<div class="banner"><b>Automatska kopija je pauzirana.</b> Browser traži da ponovo dozvolite upis u folder „${esc(AB.dir.name)}”.
     <button class="btn btn-sm btn-primary" style="margin-left:6px" onclick="resumeAutoBackup()">Nastavi automatsku kopiju</button></div>`;
   if (AB.dir && AB.perm === 'granted') return '';
@@ -886,8 +907,12 @@ function catalogHtml() {
       
       <h3>Katalog je prazan</h3>
       <p>Dodajte dobavljače (npr. ADOC, VICOR…), u njima aparate, a u aparate artikle koje naručujete.</p>
+      ${CLOUD.state === 'out' ? `<div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg)">
+        <b>Podaci su već na drugom uređaju?</b><p class="small muted" style="margin:4px 0 8px">Prijavite se OdmorPro nalogom i katalog se sam pojavi.</p>
+        <button class="btn btn-primary" onclick="openLogin()">Prijavi se</button></div>` : ''}
+      ${CLOUD.state === 'checking' ? '<p class="small muted">Učitavam podatke iz baze…</p>' : ''}
       <div class="row-wrap" style="justify-content:center;margin-top:14px">
-        <button class="btn btn-primary" onclick="openSupplierModal()">➕ Dodaj dobavljača</button>
+        <button class="btn ${CLOUD.state === 'out' ? '' : 'btn-primary'}" onclick="openSupplierModal()">➕ Dodaj dobavljača</button>
         <label class="btn">Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="importOldApp(this.files[0])"></label>
       </div>
       <p class="small muted" style="margin-top:10px">„Uvezi” čita fajl izvučen iz stare aplikacije (npr. <b>Podaci_trebovanje.txt</b>) i prenosi sve dobavljače, aparate, artikle i trenutnu listu.</p>
@@ -954,9 +979,11 @@ function supplierHtml(s, supId) {
       devs.map(d => deviceHtml(d, true)).join('');
   } else body = deviceHtml(data.devices[sel] ? { id: sel, ...data.devices[sel] } : devs[0], false);
   const nd = state.edit ? findDupes().length : 0;
-  const hint = state.edit
+  const nDraft = state.edit ? 0 : popisDraftCount(supId);
+  const draftNote = nDraft ? `<div class="dup-hint draft-hint">Popis u toku — upisano <b>${nDraft}</b> ${nDraft === 1 ? 'artikal' : 'artikala'}${cloudOn() ? ' (vidi se sa svih uređaja)' : ''}. <button class="btn btn-sm btn-primary" onclick="startPopis('${supId}')">Nastavi popis</button></div>` : '';
+  const hint = draftNote + (state.edit
     ? (nd ? `<div class="dup-hint">Pronađeno ${nd} ${nd === 1 ? 'moguć duplikat' : 'mogućih duplikata'} (skoro isti nazivi). <button class="btn btn-sm" onclick="openDupes()">Pregledaj</button></div>` : '') + `<div class="edit-help"><span><b>Naziv</b> menjaš direktno u polju (Enter)</span><span><b>Grupu</b> biraš iz menija ispod naziva</span><span>⠿ <b>Prevuci</b> pločicu u drugu grupu ili na tab aparata</span><span>☑ <b>Štikliraj više</b> za premeštanje/brisanje odjednom</span><span>⋯ šifra, količina, minimum</span><span>briše (može ↩ Poništi)</span></div>`
-    : (!cartEntries().length && nItems ? `<p class="hint">Klik na pločicu stavlja artikal u listu — svaki sledeći klik dodaje još 1; − smanjuje.</p>` : '');
+    : (!cartEntries().length && nItems ? `<p class="hint">Klik na pločicu stavlja artikal u listu — svaki sledeći klik dodaje još 1; − smanjuje.</p>` : ''));
   return `<section class="sup-panel" style="border-top:4px solid ${supColor(supId)}"><div class="sup-head">
       <div class="grow">
         <h2>${esc(s.name)} <span class="small muted" style="font-family:Inter;font-weight:500">· ${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></h2>
@@ -1327,35 +1354,46 @@ function linesValue(lines) {   // [{price, qty}] → { sum, priced, total }
 function valueText(v) { return v.priced ? `≈ ${fmtRsd(v.sum)}${v.priced < v.total ? ` <span class="muted">(${v.priced}/${v.total} sa cenom)</span>` : ''}` : ''; }
 function fmtNum(x) { return String(Math.round(Number(x) * 10) / 10).replace('.', ','); }
 function packLabel(i) { return i.perBox ? `${i.perBox} test/${i.unit || 'kom'}` : (i.unit || 'kom'); }
-function popisHtml(s, supId, devs) {
+function popisHtml(s, supId, allDevs) {
+  const sel = allDevs.some(d => d.id === state.popisDev) ? state.popisDev : (allDevs.length > 1 && window.innerWidth <= 700 ? allDevs[0].id : 'all');
+  const devs = sel === 'all' ? allDevs : allDevs.filter(d => d.id === sel);
+  const cnt = d => itemsOf(d.id).filter(i => data.popis[i.id]).length;
+  const chips = allDevs.length > 1 ? `<div class="hist-filter popis-devs">${allDevs.map(d => `<button class="fchip ${sel === d.id ? 'active' : ''}" onclick="popisPickDev('${d.id}')">${esc(d.name)}${cnt(d) ? ` <span class="pc">${cnt(d)}/${itemsOf(d.id).length}</span>` : ''}</button>`).join('')}<button class="fchip ${sel === 'all' ? 'active' : ''}" onclick="popisPickDev('all')">Svi aparati</button></div>` : '';
   const rows = devs.map(d => {
     const items = itemsOf(d.id);
     if (!items.length) return '';
     return `<tr class="dev"><td colspan="7">${esc(d.name)}</td></tr>` + items.map(i => {
       const pend = PENDING[i.id];
       const unit = esc(i.unit || 'kom');
+      const dr = (data.popis && data.popis[i.id]) || {};
       const sub = [
         i.stockAt ? `prošli popis: ${fmtNum(i.stock)} ${unit} (${fmtDate(i.stockAt, false)})` : '',
         pend ? `na putu ${pend.qty}` : ''
       ].filter(Boolean).join(' · ');
-      return `<tr>
-        <td>${esc(i.name)} <span class="small muted">${esc(packLabel(i))}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</td>
-        <td class="c"><input class="pi min" type="number" min="0" inputmode="numeric" id="pm-${i.id}" value="${i.min ?? ''}" placeholder="—" oninput="popisCalc('${i.id}')" title="Minimum na stanju (${unit})"></td>
-        <td class="c hide-m"><input class="pi min" type="number" min="1" inputmode="numeric" id="pb-${i.id}" value="${i.perBox || ''}" placeholder="—" oninput="popisCalc('${i.id}')" title="Koliko testova ima u jednom pakovanju (${unit}) — prazno ako se ne broji na testove"></td>
-        <td class="c"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="pa-${i.id}" data-id="${i.id}" placeholder="${i.perBox ? 'test' : unit}" oninput="popisCalc('${i.id}')" onkeydown="popisKey(event)" title="Na aparatu — ${i.perBox ? 'broj preostalih testova' : unit}"></td>
-        <td class="c"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="ps-${i.id}" data-id="${i.id}" placeholder="${unit}" oninput="popisCalc('${i.id}')" onkeydown="popisKey(event)" title="U magacinu (${unit})"></td>
+      return `<tr class="prow">
+        <td class="pname">${esc(i.name)} <span class="small muted">${esc(packLabel(i))}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</td>
+        <td class="c" data-l="Min"><input class="pi min" type="number" min="0" inputmode="numeric" id="pm-${i.id}" value="${i.min ?? ''}" placeholder="—" oninput="popisCalc('${i.id}')" onchange="popisField('${i.id}','min',this.value)" title="Minimum na stanju (${unit})"></td>
+        <td class="c hide-m"><input class="pi min" type="number" min="1" inputmode="numeric" id="pb-${i.id}" value="${i.perBox || ''}" placeholder="—" oninput="popisCalc('${i.id}')" onchange="popisField('${i.id}','perBox',this.value)" title="Koliko testova ima u jednom pakovanju (${unit}) — prazno ako se ne broji na testove"></td>
+        <td class="c" data-l="Aparat"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="pa-${i.id}" data-id="${i.id}" value="${dr.a ?? ''}" placeholder="${i.perBox ? 'test' : unit}" oninput="popisCalc('${i.id}');popisDraft('${i.id}')" onkeydown="popisKey(event)" title="Na aparatu — ${i.perBox ? 'broj preostalih testova' : unit}"></td>
+        <td class="c" data-l="Magacin"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="ps-${i.id}" data-id="${i.id}" value="${dr.m ?? ''}" placeholder="${unit}" oninput="popisCalc('${i.id}');popisDraft('${i.id}')" onkeydown="popisKey(event)" title="U magacinu (${unit})"></td>
         <td class="c hide-m">${pend ? pend.qty : ''}</td>
-        <td class="c"><span class="need" id="pn-${i.id}">—</span><span class="sub" id="ph-${i.id}"></span></td>
+        <td class="c" data-l="Treba"><span class="need" id="pn-${i.id}">—</span><span class="sub" id="ph-${i.id}"></span></td>
       </tr>`;
     }).join('');
   }).join('');
+  setTimeout(() => {
+    const els = [...document.querySelectorAll('.pi.stock[id^="pa-"]')];
+    els.forEach(el => { if (el.value !== '' || document.getElementById('ps-' + el.dataset.id).value !== '') popisCalc(el.dataset.id); });
+    if (els[0]) popisCalc(els[0].dataset.id);
+  }, 0);
   return `<div class="sup-head">
       <div class="grow">
         <h2>Popis — ${esc(s.name)}</h2>
-        <div class="sup-meta"><span>Upišite koliko je ostalo <b>na aparatu</b> (u testovima, ako je zadato „test/pak.”) i <b>u magacinu</b> (u pakovanjima). Aplikacija preračuna stanje u pakovanja i izračuna koliko treba: <b>minimum − stanje − na putu</b>. Enter prelazi na sledeće polje.</span></div>
+        <div class="sup-meta popis-help"><span>Upišite koliko je ostalo <b>na aparatu</b> (u testovima, ako je zadato „test/pak.”) i <b>u magacinu</b> (u pakovanjima). Aplikacija preračuna stanje u pakovanja i izračuna koliko treba: <b>minimum − stanje − na putu</b>. Enter prelazi na sledeće polje.</span></div>
       </div>
-      <div class="row-wrap"><button class="btn btn-sm" onclick="openPrintModal('${supId}')">Lista za popis</button></div>
+      <div class="row-wrap hide-m"><button class="btn btn-sm" onclick="openPrintModal('${supId}')">Lista za popis</button></div>
     </div>
+    ${chips}
     <div class="card" style="padding:4px 10px 8px;overflow-x:auto">
       <table class="popis">
         <thead><tr><th>Artikal</th><th title="Minimum na stanju (u pakovanjima)">Min</th><th class="hide-m" title="Testova u jednom pakovanju">Test/pak.</th><th>Aparat</th><th>Magacin</th><th class="hide-m" title="Naručeno, još nije stiglo">Na putu</th><th>Treba</th></tr></thead>
@@ -1363,14 +1401,55 @@ function popisHtml(s, supId, devs) {
       </table>
     </div>
     <div class="popis-bar">
-      <div class="grow">Za naručivanje: <b id="popis-sum">0</b> <span id="popis-sum-l">artikala</span></div>
-      <button class="btn" onclick="state.popis=null;render()">Odustani</button>
-      <button class="btn btn-accent" onclick="applyPopis('${supId}')">✔ Završi popis i ubaci u listu</button>
+      <div class="grow">Treba naručiti: <b id="popis-sum">0</b> <span id="popis-sum-l">artikala</span></div>
+      <button class="btn" onclick="state.popis=null;render()" title="Zatvori — upisani brojevi ostaju sačuvani dok ne završite popis">Zatvori</button>
+      ${popisDraftCount(supId) ? `<button class="linkish danger" onclick="clearPopisDraft('${supId}')">Obriši upisano</button>` : ''}
+      <button class="btn btn-accent" onclick="applyPopis('${supId}')">✔ Završi popis<span class="hide-m"> i ubaci u listu</span></button>
     </div>`;
+}
+
+function popisField(id, f, v) {
+  const n = v === '' ? null : Math.max(0, Math.round(Number(v)));
+  save({ [`items/${id}/${f}`]: f === 'perBox' ? (n || null) : n }, true);
+}
+function popisPickDev(id) { state.popisDev = id; render(); window.scrollTo({ top: 0 }); }
+// Counts typed during popis are saved as a draft right away (and reach the other device live).
+const popisTimers = {};
+function popisDraft(id) {
+  clearTimeout(popisTimers[id]);
+  popisTimers[id] = setTimeout(() => {
+    const a = popisVal('pa-', id), m = popisVal('ps-', id);
+    save({ ['popis/' + id]: a === null && m === null ? null : { a, m, at: Date.now() } }, true);
+  }, 500);
+}
+function popisDraftCount(supId) {
+  return devicesOf(supId).reduce((n, d) => n + itemsOf(d.id).filter(i => data.popis[i.id]).length, 0);
+}
+function clearPopisDraft(supId) {
+  const before = snapshot();
+  const up = {};
+  devicesOf(supId).forEach(d => itemsOf(d.id).forEach(i => { if (data.popis[i.id]) up['popis/' + i.id] = null; }));
+  state.popis = null;
+  save(up);
+  undoable('Započeti popis je obrisan.', before);
+}
+// Another device changed counts while this one is typing: update the other fields in place.
+function refreshPopisInputs() {
+  document.querySelectorAll('.pi.stock').forEach(el => {
+    if (el === document.activeElement) return;
+    const dr = data.popis[el.dataset.id] || {};
+    const v = el.id.startsWith('pa-') ? dr.a : dr.m;
+    const nv = v == null ? '' : String(v);
+    if (el.value !== nv) { el.value = nv; popisCalc(el.dataset.id); }
+  });
 }
 function popisVal(prefix, id) {
   const el = document.getElementById(prefix + id);
-  return !el || el.value === '' ? null : Math.max(0, Number(el.value));
+  if (el) return el.value === '' ? null : Math.max(0, Number(el.value));
+  // row not on screen (other device chosen) — use the saved draft / item fields
+  const dr = data.popis[id] || {}, it = data.items[id] || {};
+  const v = { 'pa-': dr.a, 'ps-': dr.m, 'pm-': it.min, 'pb-': it.perBox }[prefix];
+  return v == null || v === '' ? null : Math.max(0, Number(v));
 }
 // Stock in packs: store + (tests on the analyzer / tests per pack).
 function popisStock(id) {
@@ -1391,7 +1470,7 @@ function popisCalc(id) {
   el.className = 'need' + (n === null ? '' : n > 0 ? ' go' : ' ok');
   el.textContent = n === null ? '—' : n > 0 ? n : '✓';
   document.getElementById('ph-' + id).textContent = stock === null ? '' : `ima ${fmtNum(stock)}`;
-  const ids = new Set([...document.querySelectorAll('.pi.stock')].map(x => x.dataset.id));
+  const ids = new Set(devicesOf(state.popis).flatMap(d => itemsOf(d.id).map(i => i.id)));
   let sum = 0;
   ids.forEach(x => { if ((popisNeed(x) || 0) > 0) sum++; });
   document.getElementById('popis-sum').textContent = sum;
@@ -1409,7 +1488,6 @@ function applyPopis(supId) {
   const up = {};
   let added = 0, counted = 0;
   devicesOf(supId).forEach(d => itemsOf(d.id).forEach(i => {
-    if (!document.getElementById('pm-' + i.id)) return;
     const min = popisVal('pm-', i.id), pb = popisVal('pb-', i.id);
     const minR = min === null ? null : Math.round(min);
     const pbR = pb ? Math.round(pb) : null;
@@ -1427,6 +1505,7 @@ function applyPopis(supId) {
     }
   }));
   state.popis = null;
+  devicesOf(supId).forEach(d => itemsOf(d.id).forEach(i => { if (data.popis[i.id]) up['popis/' + i.id] = null; }));
   save(up);
   if (window.innerWidth <= 900 && added) toggleCart(true);
   undoable(counted
@@ -2657,7 +2736,9 @@ function repeatOrder(id) {
 function openSettings() {
   const st = data.settings || {};
   openModal('Podešavanja', `
-    <div class="set-h" style="margin-top:0">Rezervna kopija</div>
+    <div class="set-h" style="margin-top:0">Telefon i računar</div>
+    ${cloudSettingsHtml()}
+    <div class="set-h">Rezervna kopija</div>
     <label class="fl">Automatska</label>
     ${autoBackupSettingsHtml()}
     <label class="fl">Ručna kopija</label>
@@ -2666,7 +2747,7 @@ function openSettings() {
       <label class="btn btn-sm">Vrati iz kopije<input type="file" accept="application/json,.json" class="hidden" onchange="importJson(this.files[0])"></label>
       <label class="btn btn-sm">Uvezi iz stare aplikacije<input type="file" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="closeModal();importOldApp(this.files[0])"></label>
     </div>
-    <p class="small muted" style="margin-top:10px">Sve je sačuvano samo u ovom browseru na ovom računaru. ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
+    <p class="small muted" style="margin-top:10px">${cloudOn() ? 'Podaci su u bazi (OdmorPro), a kopija u folder je dodatna zaštita.' : 'Sve je sačuvano samo u ovom browseru na ovom računaru.'} ${backupAge() === null ? 'Kopija još nije pravljena.' : 'Poslednja kopija: pre ' + backupAge() + ' dana.'}
       Kopiju čuvajte npr. na USB-u ili mejlu — sa njom vraćate sve i na drugom računaru.</p>
     <div class="set-h">Tekst mejla</div>
     <label class="fl">Naslov mejla (subject)</label>
@@ -2712,6 +2793,185 @@ function saveSettings() {
     gmail: cleanEmails(document.getElementById('st-gmail').value) || '' } });
   closeModal();
   toast('Podešavanja sačuvana.', 'ok');
+}
+
+
+/* ---------- shared data in OdmorPro's Firebase (phone + computer) ----------
+   Signed in with an OdmorPro admin account, everything lives under /nabavka in the
+   Realtime Database and every device sees changes live. localStorage stays as the
+   offline cache. Not signed in → the app works locally exactly as before. */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBJeQmJIs3M2rIiBV3_Llm1S1nld-JM2DQ',
+  authDomain: 'odmorpro.firebaseapp.com',
+  databaseURL: 'https://odmorpro-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'odmorpro',
+  storageBucket: 'odmorpro.firebasestorage.app',
+  messagingSenderId: '962274205149',
+  appId: '1:962274205149:web:6ae91809721b0484deaa34'
+};
+const LOCAL_LOGIN_DOMAIN = 'odmorpro.local';
+// state: off (no Firebase) | out (not signed in) | checking | noadmin | denied | empty (cloud empty, local has data) | on
+const CLOUD = { state: 'off', user: null, ref: null, online: true, pendingRender: false, err: '' };
+let fbAuth = null, fbDb = null;
+function slugifyName(name) {
+  const dia = { š: 's', đ: 'dj', č: 'c', ć: 'c', ž: 'z' };
+  return name.toLowerCase().replace(/[šđčćž]/g, ch => dia[ch]).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+}
+function toLoginEmail(id) { return id.includes('@') ? id : slugifyName(id) + '@' + LOCAL_LOGIN_DOMAIN; }
+function cloudOn() { return CLOUD.state === 'on'; }
+function initCloud() {
+  if (typeof firebase === 'undefined') return;
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fbAuth = firebase.auth();
+    fbDb = firebase.database();
+  } catch (e) { console.warn('firebase:', e); return; }
+  CLOUD.state = 'out';
+  fbDb.ref('.info/connected').on('value', s => { CLOUD.online = !!s.val(); updatePill(); });
+  fbAuth.onAuthStateChanged(async user => {
+    if (CLOUD.ref) { CLOUD.ref.off(); CLOUD.ref = null; }
+    CLOUD.user = user;
+    if (!user) { CLOUD.state = 'out'; render(); return; }
+    CLOUD.state = 'checking'; render();
+    try {
+      const role = (await fbDb.ref('roles/' + user.uid + '/role').once('value')).val();
+      if (role !== 'admin') { CLOUD.state = 'noadmin'; render(); return; }
+    } catch (e) { CLOUD.state = 'noadmin'; CLOUD.err = e.message; render(); return; }
+    CLOUD.ref = fbDb.ref('nabavka');
+    CLOUD.ref.on('value', snap => onCloudValue(snap.val()), err => {
+      CLOUD.state = 'denied'; CLOUD.err = err.message; console.warn('nabavka:', err); render();
+    });
+  });
+}
+function onCloudValue(val) {
+  const hasCloud = val && val.items && Object.keys(val.items).length;
+  if (!hasCloud) {
+    // Nothing in the database yet: offer to move this computer's data up (never auto-overwrite).
+    CLOUD.state = Object.keys(data.items).length ? 'empty' : 'on';
+    render();
+    return;
+  }
+  const was = CLOUD.state;
+  CLOUD.state = 'on';
+  const next = normalize(val);
+  const same = was === 'on' && JSON.stringify(sortKeys(next)) === JSON.stringify(sortKeys(data));
+  data = next;
+  lsSet(LS_LOCAL, data);
+  scheduleAutoBackup();
+  if (!same || was !== 'on') remoteRender();
+}
+function sortKeys(o) {
+  if (!o || typeof o !== 'object') return o;
+  const out = {};
+  Object.keys(o).sort().forEach(k => { out[k] = sortKeys(o[k]); });
+  return out;
+}
+// Don't redraw under the user's fingers — wait until they leave the field.
+function remoteRender() {
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'file') {
+    CLOUD.pendingRender = true;
+    if (state.popis) refreshPopisInputs();
+    return;
+  }
+  CLOUD.pendingRender = false;
+  render();
+}
+document.addEventListener('focusout', () => setTimeout(() => {
+  if (!CLOUD.pendingRender) return;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  CLOUD.pendingRender = false;
+  render();
+}, 150));
+function cleanVal(v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)); }
+function cloudPush(updates) {
+  if (!cloudOn()) return;
+  // Firebase refuses an update where one path is inside another — send the ancestor with its final value.
+  const keys = Object.keys(updates);
+  const out = {};
+  keys.forEach(k => {
+    if (keys.some(o => o !== k && k.startsWith(o + '/'))) return;
+    const top = keys.length > 1 && keys.some(o => o !== k && o.startsWith(k + '/'));
+    out[k] = cleanVal(top ? getPathVal(data, k) : updates[k]);
+  });
+  CLOUD.ref.update(out).catch(err => toast('Baza nije prihvatila izmenu: ' + err.message, 'error'));
+}
+function getPathVal(obj, path) { return path.split('/').reduce((o, p) => (o && typeof o === 'object' ? o[p] : undefined), obj) ?? null; }
+function cloudSetAll() {
+  if (!cloudOn()) return;
+  CLOUD.ref.set(cleanVal(data)).catch(err => toast('Baza nije prihvatila izmenu: ' + err.message, 'error'));
+}
+async function uploadToCloud() {
+  if (!CLOUD.ref) return;
+  try {
+    await CLOUD.ref.set(cleanVal(data));
+    CLOUD.state = 'on';
+    render();
+    toast('Podaci su prebačeni u bazu — sada ih vidi i telefon.', 'ok');
+  } catch (e) { toast('Prebacivanje nije uspelo: ' + e.message, 'error'); }
+}
+function openLogin() {
+  openModal('Prijava — OdmorPro nalog', `
+    <p class="small muted" style="margin:0 0 6px">Prijavite se istim nalogom kao u OdmorPro (administrator). Posle toga telefon i računar dele iste podatke.</p>
+    <label class="fl">Mejl ili korisničko ime</label>
+    <input class="input" id="lg-id" autocomplete="username" autocapitalize="none" placeholder="npr. ime.prezime">
+    <label class="fl">Lozinka</label>
+    <input class="input" id="lg-pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="small" id="lg-err" style="color:var(--danger);margin-top:6px"></div>
+    <div class="modal-foot"><button class="btn btn-primary" id="lg-btn" onclick="doLogin()">Prijavi se</button></div>`);
+  setTimeout(() => document.getElementById('lg-id').focus(), 50);
+}
+async function doLogin() {
+  const id = document.getElementById('lg-id').value.trim(), pw = document.getElementById('lg-pw').value;
+  const err = document.getElementById('lg-err'), btn = document.getElementById('lg-btn');
+  if (!id || !pw) { err.textContent = 'Upišite nalog i lozinku.'; return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    await fbAuth.signInWithEmailAndPassword(toLoginEmail(id), pw);
+    closeModal();
+    toast('Prijavljeni ste.', 'ok');
+  } catch (e) {
+    err.textContent = /password|credential|user-not-found|invalid/i.test(e.code || e.message) ? 'Pogrešan nalog ili lozinka.' : 'Prijava nije uspela: ' + (e.message || e);
+    btn.disabled = false;
+  }
+}
+async function doLogout() {
+  if (!confirm('Odjaviti se? Podaci ostaju na ovom uređaju, ali se više ne usklađuju sa telefonom/računarom.')) return;
+  await fbAuth.signOut();
+  closeModal();
+  toast('Odjavljeni ste.', '');
+}
+function cloudBannerHtml() {
+  if (CLOUD.state === 'empty') return `<div class="banner"><b>Prijavljeni ste, ali u bazi još nema podataka.</b> Prebacite katalog, listu i istoriju sa ovog računara — posle toga ih vidi i telefon.
+    <button class="btn btn-sm btn-primary" style="margin-left:6px" onclick="uploadToCloud()">Prebaci podatke u bazu</button></div>`;
+  if (CLOUD.state === 'denied') return `<div class="banner"><b>Baza još ne dozvoljava Nabavku.</b> U Firebase konzoli treba objaviti nova pravila (Realtime Database → Rules). Dok se to ne uradi, sve radi samo na ovom uređaju.</div>`;
+  if (CLOUD.state === 'noadmin') return `<div class="banner"><b>Ovaj nalog nije administrator</b> u OdmorPro, pa nema pristup Nabavci. <button class="btn btn-sm" style="margin-left:6px" onclick="doLogout()">Odjavi se</button></div>`;
+  return '';
+}
+function updatePill() {
+  const pill = document.getElementById('status-pill');
+  if (!pill) return;
+  let t = 'Na ovom računaru', cls = '';
+  if (cloudOn()) { t = CLOUD.online ? 'Povezano' : 'Bez interneta — sačuvaće se'; cls = CLOUD.online ? '' : 'local'; }
+  else if (typeof AB !== 'undefined' && AB.dir && AB.perm === 'granted') t = 'Kopija: automatski';
+  pill.textContent = t;
+  pill.className = 'status-pill ' + cls;
+  pill.title = cloudOn() ? 'Podaci su u bazi — isti na telefonu i računaru' : 'Podaci su sačuvani u ovom browseru — kliknite za podešavanja';
+}
+function cloudSettingsHtml() {
+  if (CLOUD.state === 'off') return `<p class="small muted" style="margin:4px 0 0">Veza sa bazom trenutno nije dostupna (nema interneta ili je blokirana).</p>`;
+  if (CLOUD.state === 'out') return `<div class="ab-box"><p class="small" style="margin:0 0 8px">Prijavite se OdmorPro nalogom (administrator) — na računaru i na telefonu. Tada je sve isto na oba: popis sa telefona se odmah vidi na računaru.</p>
+      <button class="btn btn-primary btn-sm" onclick="closeModal();openLogin()">Prijavi se</button></div>`;
+  const who = esc(CLOUD.user ? (CLOUD.user.email || '').replace('@' + LOCAL_LOGIN_DOMAIN, '') : '');
+  const st = { on: 'Povezano — isti podaci na svim uređajima', checking: 'Proveravam nalog…', noadmin: 'Nalog nije administrator', denied: 'Baza još ne dozvoljava Nabavku (pravila nisu objavljena)', empty: 'Baza je prazna — prebacite podatke' }[CLOUD.state] || CLOUD.state;
+  return `<div class="ab-box ${cloudOn() ? 'on' : ''}"><div><b>${st}</b></div>
+      <div class="small muted" style="margin-top:2px">Nalog: ${who}</div>
+      <div class="row-wrap" style="margin-top:8px">
+        ${CLOUD.state === 'empty' ? `<button class="btn btn-sm btn-primary" onclick="uploadToCloud().then(openSettings)">Prebaci podatke u bazu</button>` : ''}
+        <button class="linkish danger" onclick="doLogout()">Odjavi se</button>
+      </div></div>`;
 }
 
 /* ---------- automatic backup into a folder the user picks (Chrome / Edge) ----------
@@ -3069,6 +3329,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 measureTop();
 render();
 initAutoBackup();
+initCloud();
 </script>
 </body>
 </html>
