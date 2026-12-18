@@ -398,6 +398,13 @@ mark { background: rgba(250,204,21,.4); color: inherit; border-radius: 3px; padd
 .preview { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; font-size: 13px; max-height: 240px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .send-opts { display: grid; gap: 8px; margin-top: 14px; }
 .send-opt { display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); padding: 12px 14px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface2); }
+.seg button { border: 0; background: transparent; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--text2); }
+.seg button.on { background: var(--primary); color: var(--on-primary); }
+.preview.mail { white-space: normal; font-family: Arial, Helvetica, sans-serif; background: #fff; color: #0F172A; max-height: 320px; }
+.paste-box { display: grid; gap: 6px; justify-items: center; background: var(--primary-light); border: 2px dashed var(--primary); border-radius: 12px; padding: 12px 14px; margin: 10px 0 4px; }
+.paste-box b { font-size: 16px; color: var(--primary-dark, var(--primary)); }
+.paste-box span { font-size: 13px; color: var(--text2); }
 .send-opt.main { border-color: var(--primary); }
 .send-opt:hover { border-color: var(--primary); background: var(--primary-light); }
 .send-opt .i { font-size: 24px; }
@@ -1608,24 +1615,92 @@ function renderCart() {
 function toggleCart(open) { state.cartOpen = open; renderCart(); }
 
 /* ---------- order text & sending ---------- */
+const CLOSING = 'Molimo Vas da potvrdite prijem narudžbine i javite okvirni rok isporuke.';
 function orderText(supId, items, note) {
   // items: [{ device, name, code, unit, qty }] in display order
   const st = data.settings || {};
-  const lines = [(st.intro || DEFAULT_INTRO).trim(), ''];
+  const sup = data.suppliers[supId];
+  const line = '────────────────────────────';
+  const lines = [(st.intro || DEFAULT_INTRO).trim(), '', `TREBOVANJE${sup ? ' — ' + sup.name : ''} — ${fmtDate(Date.now(), false)}`, line];
   let dev = null, n = 0;
   items.forEach(x => {
     if (x.device !== dev) {
       if (dev !== null) lines.push('');
       dev = x.device; n = 0;
-      lines.push(String(dev).toUpperCase());
+      lines.push('▸ ' + String(dev).toUpperCase());
     }
     n++;
-    lines.push(`${n}. ${x.name}${x.code ? ` (šifra: ${x.code})` : ''} — ${x.qty} ${x.unit || 'kom'}`);
+    lines.push(`   ${n}. ${x.name}${x.code ? ` (šifra: ${x.code})` : ''} — ${x.qty} ${x.unit || 'kom'}`);
   });
+  lines.push(line, `Ukupno stavki: ${items.length}`);
   if (note) lines.push('', 'Napomena: ' + note);
-  lines.push('', 'Hvala unapred!');
+  lines.push('', CLOSING, '', 'Hvala unapred i srdačan pozdrav,');
   if (st.signature) lines.push('', st.signature.trim());
   return lines.join('\n');
+}
+// Same order as a formatted (HTML) mail: inline styles and tables only, so it survives pasting into Gmail/Outlook.
+function orderHtml(supId, items, note) {
+  const st = data.settings || {};
+  const sup = data.suppliers[supId];
+  const F = 'font-family:Arial,Helvetica,sans-serif;';
+  const br = t => esc(t).replace(/\n/g, '<br>');
+  const hasCode = items.some(x => x.code);
+  const cols = hasCode ? 4 : 3;
+  const td = 'padding:8px 10px;border-bottom:1px solid #E2E8F0;' + F;
+  const th = 'padding:9px 10px;background:#1E3A5F;color:#FFFFFF;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;' + F;
+  let rows = '', dev = null, n = 0;
+  items.forEach(x => {
+    if (x.device !== dev) {
+      dev = x.device; n = 0;
+      rows += `<tr><td colspan="${cols}" style="${F}padding:7px 10px;background:#EEF2F7;color:#1E3A5F;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid #CBD5E1;">${esc(dev)}</td></tr>`;
+    }
+    n++;
+    rows += `<tr>
+      <td style="${td}width:34px;color:#64748B;font-size:13px;">${n}.</td>
+      <td style="${td}color:#0F172A;font-size:14px;">${esc(x.name)}</td>
+      ${hasCode ? `<td style="${td}color:#475569;font-size:13px;white-space:nowrap;">${esc(x.code || '—')}</td>` : ''}
+      <td style="${td}text-align:right;white-space:nowrap;color:#0F172A;font-size:14px;"><b>${x.qty}</b> ${esc(x.unit || 'kom')}</td></tr>`;
+  });
+  const sig = (st.signature || '').trim().split('\n').filter(Boolean);
+  return `<div style="${F}font-size:14px;line-height:1.5;color:#0F172A;max-width:680px;">
+  <p style="margin:0 0 16px;">${br((st.intro || DEFAULT_INTRO).trim())}</p>
+  <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 12px;"><tr>
+    <td style="${F}border-left:4px solid #EA580C;padding:2px 0 2px 12px;">
+      <div style="font-size:18px;font-weight:bold;color:#0F172A;">Trebovanje materijala</div>
+      <div style="font-size:13px;color:#64748B;">${sup ? 'Dobavljač: <b style="color:#334155;">' + esc(sup.name) + '</b> &nbsp;·&nbsp; ' : ''}Datum: ${fmtDate(Date.now(), false)} &nbsp;·&nbsp; Stavki: ${items.length}</div>
+    </td></tr></table>
+  <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;border:1px solid #CBD5E1;max-width:680px;">
+    <tr><th style="${th}text-align:left;width:34px;">R.br.</th><th style="${th}text-align:left;">Naziv artikla</th>${hasCode ? `<th style="${th}text-align:left;">Šifra</th>` : ''}<th style="${th}text-align:right;">Količina</th></tr>
+    ${rows}
+  </table>
+  ${note ? `<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:14px 0 0;max-width:680px;"><tr><td style="${F}background:#FFF7ED;border-left:4px solid #F59E0B;padding:10px 12px;font-size:14px;color:#7C2D12;"><b>Napomena:</b> ${br(note)}</td></tr></table>` : ''}
+  <p style="margin:18px 0 0;">${CLOSING}</p>
+  <p style="margin:14px 0 0;">Hvala unapred i srdačan pozdrav,</p>
+  ${sig.length ? `<p style="margin:14px 0 0;padding-top:10px;border-top:1px solid #E2E8F0;font-size:13px;color:#475569;"><b style="color:#0F172A;font-size:14px;">${esc(sig[0])}</b>${sig.slice(1).map(l => '<br>' + esc(l)).join('')}</p>` : ''}
+</div>`;
+}
+function mailStyle() { return (data.settings && data.settings.mailStyle) || 'html'; }
+function setMailStyle(v) { save({ 'settings/mailStyle': v }, true); openSendModal(sendCtx.supId, true); }
+// Puts the formatted mail on the clipboard (with a plain-text fallback for Viber etc.)
+async function copyRich(html, text) {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type: 'text/html' }),
+      'text/plain': new Blob([text], { type: 'text/plain' })
+    })]);
+    return true;
+  } catch (e) {
+    const div = document.createElement('div');
+    div.contentEditable = 'true';
+    div.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff';
+    div.innerHTML = html;
+    document.body.appendChild(div);
+    const r = document.createRange(); r.selectNodeContents(div);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* ignore */ }
+    sel.removeAllRanges(); div.remove();
+    return ok || copyText(text);
+  }
 }
 function cartItemsFor(supId) {
   const g = groupedCart().find(x => x.supId === supId);
@@ -1641,11 +1716,13 @@ async function copyAll() {
 }
 
 let sendCtx = null;
-function openSendModal(supId) {
+function openSendModal(supId, keep) {
   const s = data.suppliers[supId];
   const items = cartItemsFor(supId);
   if (!items.length) return;
+  const prev = keep ? { to: document.getElementById('sd-to').value, subj: document.getElementById('sd-subj').value, note: document.getElementById('sd-note').value } : null;
   sendCtx = { supId, items };
+  const html = mailStyle() === 'html';
   openModal(`✉️ Narudžbina — ${esc(s.name)}`, `
     <label class="fl">Za (mejl dobavljača)</label>
     <input class="input" id="sd-to" type="email" value="${esc(s.email || '')}" placeholder="narudzbe@dobavljac.rs">
@@ -1653,48 +1730,61 @@ function openSendModal(supId) {
     <input class="input" id="sd-subj" value="${esc(defaultSubject(s.name))}">
     <label class="fl">Napomena (opciono)</label>
     <textarea class="input" id="sd-note" rows="2" placeholder="npr. Hitno, isporuka do petka" oninput="updatePreview()"></textarea>
-    <label class="fl">Tekst mejla (${items.length} ${items.length === 1 ? 'stavka' : 'stavki'})</label>
-    <div class="preview" id="sd-preview"></div>
+    <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+      <label class="fl grow">Izgled mejla (${items.length} ${items.length === 1 ? 'stavka' : 'stavki'})</label>
+      <div class="seg">
+        <button class="${html ? 'on' : ''}" onclick="setMailStyle('html')">📄 Profesionalni (tabela)</button>
+        <button class="${html ? '' : 'on'}" onclick="setMailStyle('text')">✏️ Običan tekst</button>
+      </div>
+    </div>
+    <div class="preview ${html ? 'mail' : ''}" id="sd-preview"></div>
+    ${html ? `<div class="small muted" style="margin-top:4px">Tabela se u Gmail/Outlook ubacuje nalepljivanjem: posle klika aplikacija je kopira, a vi u mejlu pritisnete <b>Ctrl+V</b>.</div>` : ''}
     <div class="send-opts">
       <button class="send-opt main" onclick="sendGmail()"><span class="i"><svg width="26" height="20" viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M3 36h8V17L0 9v24c0 1.7 1.3 3 3 3z"/><path fill="#34A853" d="M37 36h8c1.7 0 3-1.3 3-3V9l-11 8z"/><path fill="#FBBC04" d="M37 3v14l11-8V5c0-3.7-4.2-5.8-7.2-3.6z"/><path fill="#EA4335" d="M11 17V3l13 9.8L37 3v14L24 26.8z"/><path fill="#C5221F" d="M0 5v4l11 8V3L7.2 1.4C4.2-.8 0 1.3 0 5z"/></svg></span><div><b>Pošalji preko Gmaila</b><span>Otvara Gmail u browseru (nalog na koji ste prijavljeni na ovom računaru) sa popunjenim mejlom — samo kliknete „Pošalji”.${data.settings && data.settings.gmail ? ` Nalog: <b style="display:inline">${esc(data.settings.gmail)}</b>` : ''}</span></div></button>
       <button class="send-opt" onclick="sendMailto()"><span class="i">📧</span><div><b>Otvori u programu za mejl</b><span>Outlook, Thunderbird ili Pošta na računaru (podrazumevani program).</span></div></button>
       <button class="send-opt" onclick="sendCopy()"><span class="i">📋</span><div><b>Samo kopiraj tekst</b><span>Za Viber, WhatsApp ili poruku — nalepite gde treba.</span></div></button>
     </div>`, 'wide');
+  if (prev) { document.getElementById('sd-to').value = prev.to; document.getElementById('sd-subj').value = prev.subj; document.getElementById('sd-note').value = prev.note; }
   updatePreview();
 }
 function updatePreview() {
   if (!sendCtx) return;
   const note = (document.getElementById('sd-note') || {}).value || '';
-  document.getElementById('sd-preview').textContent = orderText(sendCtx.supId, sendCtx.items, note.trim());
+  const el = document.getElementById('sd-preview');
+  if (mailStyle() === 'html') el.innerHTML = orderHtml(sendCtx.supId, sendCtx.items, note.trim());
+  else el.textContent = orderText(sendCtx.supId, sendCtx.items, note.trim());
 }
 function sendFields(needEmail) {
   const to = cleanEmails(document.getElementById('sd-to').value);
   if (needEmail && !to) { toast('Upišite mejl dobavljača.', 'error'); document.getElementById('sd-to').focus(); return null; }
   if (to && !validEmails(to)) { toast('Mejl adresa nije ispravna.', 'error'); return null; }
   const note = document.getElementById('sd-note').value.trim();
-  return { to, subject: document.getElementById('sd-subj').value.trim() || defaultSubject(data.suppliers[sendCtx.supId].name), note, text: orderText(sendCtx.supId, sendCtx.items, note) };
+  return { to, subject: document.getElementById('sd-subj').value.trim() || defaultSubject(data.suppliers[sendCtx.supId].name), note, text: orderText(sendCtx.supId, sendCtx.items, note),
+    html: mailStyle() === 'html' ? orderHtml(sendCtx.supId, sendCtx.items, note) : '' };
 }
 function rememberEmail(to) {
   const s = data.suppliers[sendCtx.supId];
   if (to && !s.email) save({ [`suppliers/${sendCtx.supId}/email`]: to }, true);
 }
-function sendMailto() {
+async function sendMailto() {
   const f = sendFields(false);
   if (!f) return;
   rememberEmail(f.to);
-  const url = `mailto:${encodeURIComponent(f.to).replace(/%2C/g, ',').replace(/%40/g, '@')}?subject=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(f.text)}`;
+  if (f.html) f.copied = await copyRich(f.html, f.text);
+  const url = `mailto:${encodeURIComponent(f.to).replace(/%2C/g, ',').replace(/%40/g, '@')}?subject=${encodeURIComponent(f.subject)}` + (f.html ? '' : `&body=${encodeURIComponent(f.text)}`);
   window.location.href = url;
   askSent(f, 'mejl');
 }
-function sendGmail() {
+async function sendGmail() {
   const f = sendFields(false);
   if (!f) return;
   rememberEmail(f.to);
   const acc = (data.settings && data.settings.gmail) || '';
+  // Formatted mail can't go through a link — it is put on the clipboard and pasted (Ctrl+V) into the empty body.
+  // Plain text goes in the link, and also on the clipboard in case a very long list gets cut off.
+  if (f.html) f.copied = await copyRich(f.html, f.text); else copyText(f.text);
   const url = 'https://mail.google.com/mail/' + (acc ? `?authuser=${encodeURIComponent(acc)}&` : '?') +
-    `view=cm&fs=1&to=${encodeURIComponent(f.to)}&su=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(f.text)}`;
-  // Very long lists can get cut off in a link, so the text is also put on the clipboard.
-  copyText(f.text);
+    `view=cm&fs=1&to=${encodeURIComponent(f.to)}&su=${encodeURIComponent(f.subject)}` + (f.html ? '' : `&body=${encodeURIComponent(f.text)}`);
   const w = window.open(url, '_blank');
   if (!w) toast('Browser je blokirao novi prozor — dozvolite iskačuće prozore za ovu stranicu.', 'error');
   askSent(f, 'gmail');
@@ -1703,15 +1793,17 @@ async function sendCopy() {
   const f = sendFields(false);
   if (!f) return;
   rememberEmail(f.to);
-  const ok = await copyText(f.text);
-  toast(ok ? 'Tekst je kopiran 📋' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
+  const ok = f.html ? await copyRich(f.html, f.text) : await copyText(f.text);
+  toast(ok ? (f.html ? 'Mejl je kopiran sa tabelom 📋' : 'Tekst je kopiran 📋') : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
   askSent(f, 'kopirano');
 }
 function askSent(f, via) {
   document.getElementById('modal-body').innerHTML = `<div class="done-box">
       <div class="big">${via === 'kopirano' ? '📋' : '📧'}</div>
       <h3>${via === 'gmail' ? 'Gmail je otvoren u novoj kartici' : via === 'mejl' ? 'Mejl je otvoren' : 'Tekst je kopiran'}</h3>
-      ${via === 'gmail' ? `<p class="small muted">Proverite mejl i kliknite „Pošalji” u Gmailu. Tekst je i kopiran — ako je nešto odsečeno, nalepite ga (Ctrl+V).</p>` : ''}
+      ${f.html && via !== 'kopirano' ? `<div class="paste-box"><b>👉 Kliknite u prazno telo mejla i pritisnite Ctrl+V</b><span>Ubaciće se uređena tabela sa narudžbinom. Primalac i naslov su već popunjeni — proverite i kliknite „Pošalji”.</span>
+        <button class="btn btn-sm" onclick="copyRich(${esc(JSON.stringify(f.html))}, ${esc(JSON.stringify(f.text))}).then(ok => toast(ok ? 'Ponovo kopirano 📋' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error'))">📋 Kopiraj ponovo</button></div>`
+        : via === 'gmail' ? `<p class="small muted">Proverite mejl i kliknite „Pošalji” u Gmailu. Tekst je i kopiran — ako je nešto odsečeno, nalepite ga (Ctrl+V).</p>` : ''}
       <p class="muted">Kad pošaljete narudžbinu, sačuvajte je — stavke se skidaju sa liste i ulaze u istoriju.</p>
       <div class="row-wrap" style="justify-content:center;margin-top:14px">
         <button class="btn" onclick="openSendModal('${sendCtx.supId}')">← Nazad</button>
