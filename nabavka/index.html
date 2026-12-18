@@ -276,6 +276,66 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .tile.editing { border-style: dashed; border-color: var(--accent2); }
 .tile.add { border-style: dashed; color: var(--primary); background: transparent; align-items: center; font-weight: 600; font-size: 14px; }
 .dev.collapsed .dev-body { display: none; }
+.h-no { font-size: 11.5px; font-weight: 700; color: var(--text3); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; margin-left: 6px; font-family: Inter, sans-serif; letter-spacing: .02em; vertical-align: 2px; }
+.sdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; flex: none; vertical-align: 0; }
+.side-sup { border-left-color: var(--sc, transparent) !important; }
+.side-sup.active { box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+.side-h { display: flex; align-items: center; }
+.side-link { margin-left: auto; border: 0; background: transparent; color: var(--primary); font-size: 11px; font-weight: 700; text-transform: none; letter-spacing: 0; padding: 0; }
+.side-link:hover { text-decoration: underline; }
+button.warn-chip { border: 0; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches label { cursor: pointer; }
+.swatches input { position: absolute; opacity: 0; pointer-events: none; }
+.swatches span { display: block; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--surface2); box-shadow: 0 0 0 1px var(--border); }
+.swatches input:checked + span { box-shadow: 0 0 0 2px var(--text); }
+.ct-list { display: grid; gap: 6px; }
+.ct-row { display: grid; grid-template-columns: 150px 1.4fr 1fr 1fr; gap: 6px; align-items: center; }
+.ct-row .input { padding: 7px 9px; font-size: 13.5px; }
+.ct-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; min-width: 0; }
+@media (max-width: 700px) { .ct-row { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--border); } .ct-name { grid-column: 1 / -1; } }
+.dup { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.dup-opts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.dup-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--warning-light); border: 1px solid var(--warning); color: var(--text); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 13.5px; }
+.lrows { display: grid; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface2); }
+.lrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 5px 8px 5px 12px; border-top: 1px solid var(--border); cursor: pointer; min-height: 36px; }
+.lrow:first-child { border-top: 0; }
+.lrow:hover { background: var(--primary-light); }
+.lrow.in { background: var(--primary-light); box-shadow: inset 3px 0 0 var(--primary); }
+.lrow .ln { font-size: 13.5px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow .lm { font-size: 11.5px; color: var(--text3); white-space: nowrap; }
+.lrow .la { display: flex; align-items: center; gap: 6px; justify-content: flex-end; min-width: 120px; cursor: default; }
+.lrow .la .step { background: var(--surface2); border-color: var(--primary); }
+.lrow .la .step button { width: 26px; height: 24px; font-size: 15px; }
+.lrow .la .step b { min-width: 24px; text-align: center; font-size: 13.5px; }
+.lrow .la small { font-size: 11px; color: var(--text3); width: 26px; }
+.ladd { padding: 3px 10px; font-size: 12.5px; }
+@media (max-width: 560px) { .lrow { grid-template-columns: minmax(0, 1fr) auto; } .lrow .lm { display: none; } .lrow .la { min-width: 0; } }
+.rep-head { margin-bottom: 4px; }
+.stats.rep-stats { grid-template-columns: repeat(4, 1fr); }
+.layout.solo { grid-template-columns: minmax(0, 1fr); max-width: 1240px; }
+.rep-card { padding: 14px 16px; margin-bottom: 14px; background: var(--surface2); }
+.rep-title { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.rep-title h3 { font-size: 16px; flex: 1; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 220px; padding: 22px 2px 0; border-bottom: 1px solid var(--border); }
+.bar-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; outline: none; }
+.bar { width: 100%; max-width: 44px; background: var(--primary); border-radius: 4px 4px 0 0; min-height: 0; transition: background .15s; }
+.bar-col:hover .bar, .bar-col:focus .bar { background: var(--primary-dark); }
+.bar-val { font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 3px; }
+.bar-lbl { position: absolute; top: 100%; margin-top: 5px; font-size: 11px; color: var(--text3); text-align: center; line-height: 1.2; }
+.bar-lbl span { font-size: 10px; }
+.bars { margin-bottom: 30px; }
+.bar-tip { display: none; position: absolute; bottom: calc(100% - 10px); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface2); font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; z-index: 5; pointer-events: none; }
+.bar-col:hover .bar-tip, .bar-col:focus .bar-tip { display: block; }
+.rep-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; align-items: start; }
+.hbar { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; }
+.hb-name { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
+.hb-track { height: 12px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.hb-fill { height: 100%; border-radius: 0 4px 4px 0; }
+.hb-val { font-size: 12px; color: var(--text2); white-space: nowrap; }
+.rep-table td { font-size: 13px; }
+@media (max-width: 900px) { .rep-grid { grid-template-columns: minmax(0, 1fr); } .stats.rep-stats { grid-template-columns: repeat(2, 1fr); } .bars { gap: 3px; height: 180px; } .bar-lbl { font-size: 9.5px; } .hbar { grid-template-columns: 100px minmax(0, 1fr) auto; } }
+
 .ic { display: inline-block; vertical-align: -3px; flex: none; }
 .mk { display: inline-block; font-size: 10.5px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 6px; vertical-align: 1px; cursor: help; letter-spacing: .02em; }
 .mk-due { background: var(--warning-light); color: var(--warning); }
@@ -528,6 +588,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
     <nav class="tabs">
       <button class="tab" data-view="katalog" onclick="setView('katalog')">Katalog</button>
       <button class="tab" data-view="istorija" onclick="setView('istorija')">Istorija</button>
+      <button class="tab" data-view="izvestaj" onclick="setView('izvestaj')">Izveštaj</button>
       <button class="tab" data-view="settings" onclick="openSettings()" title="Podešavanja"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </nav>
   </header>
@@ -569,6 +630,13 @@ const IC = {
   copy: SVG('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
   mail: SVG('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/>')
 };
+const SUP_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+function supColor(supId) {
+  const s = data.suppliers[supId];
+  if (s && s.color) return s.color;
+  const i = suppliers().findIndex(x => x.id === supId);
+  return SUP_COLORS[(i < 0 ? 0 : i) % SUP_COLORS.length];
+}
 const DEFAULT_INTRO = 'Poštovani,\n\nmolimo Vas za isporuku sledećeg materijala:';
 const LS_LOCAL = 'nabavka-local';
 const LS_BACKUP_AT = 'nabavka-backup-at';
@@ -578,10 +646,12 @@ let data = emptyData();
 let PENDING = {};       // itemId -> { sentAt, qty } for orders still waiting for delivery
 let collapsed = lsGet('nabavka-collapsed') || {};
 let devSel = lsGet('nabavka-dev') || {};   // supId -> deviceId | 'all'
+let viewMode = lsGet('nabavka-viewmode') || 'tiles';   // 'tiles' | 'list'
+function setViewMode(m) { viewMode = m; lsSet('nabavka-viewmode', m); render(); }
 let pulseId = null;
 let DUE = {};           // itemId -> { every, since, qty } for items that are usually re-ordered about now
 let dragIds = null;
-let state = { sel: {}, view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
+let state = { repRange: '12m', repSup: 'all', repAll: false, sel: {}, view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
 
 function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {} }; }
 function normalize(d) {
@@ -745,7 +815,8 @@ function render() {
   document.getElementById('banner').innerHTML = bannerHtml();
   const main = document.getElementById('main');
   main.className = state.view === 'katalog' ? 'cat' : '';
-  main.innerHTML = state.view === 'istorija' ? historyHtml() : catalogHtml();
+  document.querySelector('.layout').classList.toggle('solo', state.view === 'izvestaj');
+  main.innerHTML = state.view === 'istorija' ? historyHtml() : state.view === 'izvestaj' ? reportHtml() : catalogHtml();
   renderCart();
   if (searchFocused) {
     const el = document.getElementById('search');
@@ -804,7 +875,7 @@ function catalogHtml() {
   const tabs = sups.map(s => {
     const n = cartCountFor(s.id);
     const due = Object.keys(DUE).some(id => { const p = itemPath(id); return p && p.supId === s.id; });
-    return `<button class="sup-tab ${s.id === state.sup ? 'active' : ''}" id="tab-${s.id}" onclick="pickSup('${s.id}')">${esc(s.name)}${due ? `<span class="dot" title="Ima artikala koje je vreme naručiti"></span>` : ''}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</button>`;
+    return `<button class="sup-tab ${s.id === state.sup ? 'active' : ''}" id="tab-${s.id}" onclick="pickSup('${s.id}')"><span class="sdot" style="background:${supColor(s.id)}"></span>${esc(s.name)}${due ? `<span class="dot" title="Ima artikala koje je vreme naručiti"></span>` : ''}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</button>`;
   }).join('') + `<button class="sup-tab add" onclick="openSupplierModal()">＋ Dobavljač</button>`;
   if (state.popis && state.popis !== state.sup) state.popis = null;
   const side = sups.map(s => {
@@ -812,13 +883,13 @@ function catalogHtml() {
     const devs = devicesOf(s.id);
     const nItems = devs.reduce((k, d) => k + itemsOf(d.id).length, 0);
     const due = Object.keys(DUE).some(id => { const p = itemPath(id); return p && p.supId === s.id; });
-    return `<button class="side-sup ${s.id === state.sup ? 'active' : ''}" onclick="pickSup('${s.id}')">
+    return `<button class="side-sup ${s.id === state.sup ? 'active' : ''}" style="--sc:${supColor(s.id)}" onclick="pickSup('${s.id}')">
       <span class="nm">${esc(s.name)}</span>
       <span class="bd">${due ? '<span class="dot" title="Ima artikala koje je vreme naručiti"></span>' : ''}${n ? `<span class="n" title="${n} kom u listi">${n}</span>` : ''}</span>
       <span class="mt">${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></button>`;
   }).join('') + `<button class="side-sup add" onclick="openSupplierModal()">＋ Dobavljač</button>`;
   return `<div class="cat-bar">${search}<div class="sup-tabs" id="sup-tabs">${tabs}</div></div>
-    <div class="cat-grid"><nav class="sup-side"><div class="side-h">Dobavljači</div>${side}</nav>
+    <div class="cat-grid"><nav class="sup-side"><div class="side-h">Dobavljači <button class="side-link" onclick="openContacts()" title="Mejlovi, kontakti i telefoni svih dobavljača">Kontakti</button></div>${side}</nav>
     <div class="cat-main">${state.popis || state.edit ? '' : dueHtml()}${supplierHtml(data.suppliers[state.sup], state.sup)}</div></div>` + bulkBarHtml();
 }
 function dueHtml() {
@@ -844,7 +915,7 @@ function supplierHtml(s, supId) {
   const devs = devicesOf(supId);
   const last = list('orders').filter(o => o.supplierId === supId).sort((a, b) => b.sentAt - a.sentAt)[0];
   const meta = [
-    s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : `<span class="warn-chip">bez mejla</span>`,
+    s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : `<button class="warn-chip" onclick="openContacts()" title="Upišite mejl dobavljača">bez mejla — upiši</button>`,
     s.contact ? `<span>${esc(s.contact)}</span>` : '',
     s.phone ? `<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : '',
     last ? `<span>Poslednja: ${fmtDate(last.sentAt, false)} <button class="btn btn-sm btn-ghost" style="padding:2px 8px" onclick="repeatOrder('${last.id}')">Ponovi</button></span>` : ''
@@ -860,10 +931,11 @@ function supplierHtml(s, supId) {
     body = (devs.length > 1 && !state.edit ? `<div style="text-align:right;margin:-6px 0 6px"><button class="linkish" onclick="collapseAll('${supId}', ${allCollapsed ? 'false' : 'true'})">${allCollapsed ? '⇣ Raširi sve' : '⇡ Skupi sve'}</button></div>` : '') +
       devs.map(d => deviceHtml(d, true)).join('');
   } else body = deviceHtml(data.devices[sel] ? { id: sel, ...data.devices[sel] } : devs[0], false);
+  const nd = state.edit ? findDupes().length : 0;
   const hint = state.edit
-    ? `<div class="edit-help"><span><b>Naziv</b> menjaš direktno u polju (Enter)</span><span><b>Grupu</b> biraš iz menija ispod naziva</span><span>⠿ <b>Prevuci</b> pločicu u drugu grupu ili na tab aparata</span><span>☑ <b>Štikliraj više</b> za premeštanje/brisanje odjednom</span><span>⋯ šifra, količina, minimum</span><span>briše (može ↩ Poništi)</span></div>`
+    ? (nd ? `<div class="dup-hint">Pronađeno ${nd} ${nd === 1 ? 'moguć duplikat' : 'mogućih duplikata'} (skoro isti nazivi). <button class="btn btn-sm" onclick="openDupes()">Pregledaj</button></div>` : '') + `<div class="edit-help"><span><b>Naziv</b> menjaš direktno u polju (Enter)</span><span><b>Grupu</b> biraš iz menija ispod naziva</span><span>⠿ <b>Prevuci</b> pločicu u drugu grupu ili na tab aparata</span><span>☑ <b>Štikliraj više</b> za premeštanje/brisanje odjednom</span><span>⋯ šifra, količina, minimum</span><span>briše (može ↩ Poništi)</span></div>`
     : (!cartEntries().length && nItems ? `<p class="hint">Klik na pločicu stavlja artikal u listu; količina se posle menja sa − / +.</p>` : '');
-  return `<section class="sup-panel"><div class="sup-head">
+  return `<section class="sup-panel" style="border-top:4px solid ${supColor(supId)}"><div class="sup-head">
       <div class="grow">
         <h2>${esc(s.name)} <span class="small muted" style="font-family:Inter;font-weight:500">· ${devs.length} ${devs.length === 1 ? 'aparat' : 'aparata'} · ${nItems} art.</span></h2>
         <div class="sup-meta">${meta}</div>
@@ -871,6 +943,7 @@ function supplierHtml(s, supId) {
       <div class="row-wrap">
         ${!state.edit && nItems ? `<button class="btn btn-sm" onclick="openPrintModal('${supId}')" title="Odštampaj praznu listu za ručni popis (aparat + magacin)">${IC.print}</button>
         <button class="btn btn-sm" onclick="startPopis('${supId}')" title="Upišite šta je ostalo na stanju — aplikacija izračuna šta treba naručiti">Popis</button>` : ''}
+        ${!state.edit && nItems ? `<div class="seg" title="Kako se prikazuju artikli"><button class="${viewMode === 'tiles' ? 'on' : ''}" onclick="setViewMode('tiles')">Pločice</button><button class="${viewMode === 'list' ? 'on' : ''}" onclick="setViewMode('list')">Lista</button></div>` : ''}
         <button class="btn btn-sm ${state.edit ? 'edit-on' : ''}" onclick="toggleEdit()">${state.edit ? '✔ Gotovo uređivanje' : 'Uredi katalog'}</button>
         <button class="btn btn-sm" onclick="openSupplierModal('${supId}')">Dobavljač</button>
       </div>
@@ -935,6 +1008,8 @@ function deviceHtml(d, inAll) {
         <div class="tile qa"><input id="qa-${d.id}-${g.k}" placeholder="＋ novi artikal, pa Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAdd('${d.id}','${g.k}',this)}"></div></div></div>`;
   }).join('') + `<p class="small muted" style="margin:10px 0 0">Za više artikala odjednom (sa šiframa): <button class="linkish" onclick="openItemModal('${d.id}')">dodaj listu</button></p>`;
   else if (!items.length) inner = `<div class="tiles">${addTile}</div><p class="small muted" style="margin:8px 0 0">Ovaj aparat još nema artikala.</p>`;
+  else if (viewMode === 'list') inner = groups.map(g => `<div class="grp grp-${g.k}"><div class="cat-h">${g.label} <span class="k">${g.items.length}</span></div>
+      <div class="lrows">${g.items.map(rowHtml).join('')}</div></div>`).join('') + `<div style="margin-top:10px"><button class="btn btn-sm" onclick="openItemModal('${d.id}')">＋ Artikal</button></div>`;
   else inner = groups.map((g, gi) => `<div class="grp grp-${g.k}"><div class="cat-h">${g.label} <span class="k">${g.items.length}</span></div>
       <div class="tiles">${g.items.map(tileHtml).join('')}${gi === groups.length - 1 ? addTile : ''}</div></div>`).join('');
   const isCol = inAll && !!collapsed[d.id] && !state.edit;
@@ -968,6 +1043,20 @@ function etileHtml(i) {
       <button class="et-btn" title="Više: šifra, količina, jedinica, minimum, testova/pak.${meta ? ' — ' + meta : ''}" onclick="openItemModal('${i.deviceId}','${i.id}')">⋯</button>
       <button class="et-btn del" title="Obriši (može ↩ Poništi)" onclick="deleteItems(['${i.id}'])">${IC.trash}</button>
     </div>
+  </div>`;
+}
+function rowHtml(i) {
+  const q = cartQty(i.id);
+  const def = Number(i.qty) || 1;
+  const unit = esc(i.unit || 'kom');
+  const due = DUE[i.id] ? `<span class="mk mk-due" title="${esc(dueTitle(DUE[i.id]))}">naručiti</span> ` : '';
+  const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : ''].filter(Boolean).join(' · ');
+  return `<div class="lrow ${q ? 'in' : ''}" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">
+    <div class="ln">${due}${esc(i.name)}</div>
+    <div class="lm">${meta}</div>
+    <div class="la" onclick="event.stopPropagation()">${q
+      ? `<span class="step"><button onclick="stepQty('${i.id}',-1)" aria-label="Manje">−</button><b>${q}</b><button onclick="stepQty('${i.id}',1)" aria-label="Više">+</button></span><small>${unit}</small>`
+      : `<button class="btn btn-sm ladd" onclick="addToCart('${i.id}')">+ ${def > 1 ? def + ' ' : ''}Dodaj</button>`}</div>
   </div>`;
 }
 function tileHtml(i) {
@@ -1410,6 +1499,8 @@ function openSupplierModal(id) {
     <label class="fl">Mejl za narudžbine</label>
     <input class="input" id="sm-email" type="email" value="${esc(s.email || '')}" placeholder="narudzbe@dobavljac.rs">
     <div class="small muted" style="margin-top:4px">Može i više adresa, odvojenih zarezom.</div>
+    <label class="fl">Boja dobavljača</label>
+    <div class="swatches">${SUP_COLORS.map(c => `<label><input type="radio" name="sm-color" value="${c}" ${(id ? supColor(id) : SUP_COLORS[suppliers().length % SUP_COLORS.length]) === c ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('')}</div>
     <div class="row" style="gap:10px">
       <div class="grow"><label class="fl">Kontakt osoba</label><input class="input" id="sm-contact" value="${esc(s.contact || '')}"></div>
       <div class="grow"><label class="fl">Telefon</label><input class="input" id="sm-phone" type="tel" value="${esc(s.phone || '')}"></div>
@@ -1433,10 +1524,112 @@ function saveSupplier(id) {
   if (dupe) return toast(`Dobavljač „${dupe.name}” već postoji.`, 'error');
   const sid = id || newId();
   const prev = id ? data.suppliers[id] : { order: nextOrder(suppliers()) };
-  save({ ['suppliers/' + sid]: { ...prev, name, email, contact: document.getElementById('sm-contact').value.trim(), phone: document.getElementById('sm-phone').value.trim() } });
+  const col = document.querySelector('input[name="sm-color"]:checked');
+  save({ ['suppliers/' + sid]: { ...prev, name, email, contact: document.getElementById('sm-contact').value.trim(), phone: document.getElementById('sm-phone').value.trim(), color: col ? col.value : (prev.color || null) } });
   state.sup = sid;
   closeModal();
   toast(id ? 'Sačuvano.' : `Dobavljač „${name}” je dodat.`, 'ok');
+}
+
+
+/* ---------- possible duplicate items (same device) ---------- */
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 2) return 9;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function dupKey(name) { return norm(name).replace(/[^a-z0-9]/g, ''); }
+function findDupes() {
+  const ign = (data.settings && data.settings.dupIgnore) || {};
+  const out = [];
+  list('devices').forEach(d => {
+    const its = itemsOf(d.id);
+    for (let x = 0; x < its.length; x++) for (let y = x + 1; y < its.length; y++) {
+      const a = its[x], b = its[y];
+      const pk = [a.id, b.id].sort().join('|');
+      if (ign[pk]) continue;
+      let hit = dupKey(a.name) === dupKey(b.name);
+      if (!hit) {
+        // same words except one longer word with a small typo (Osteokaclin / Osteokalcin) — not IgG/IgM, FT3/FT4, Multi 1/2
+        const ta = norm(a.name).split(/[^a-z0-9]+/).filter(Boolean), tb = norm(b.name).split(/[^a-z0-9]+/).filter(Boolean);
+        if (ta.length === tb.length) {
+          const diff = ta.map((t, k) => [t, tb[k]]).filter(([p, q]) => p !== q);
+          hit = diff.length === 1 && diff[0][0].length >= 5 && diff[0][1].length >= 5 && !/\d/.test(diff[0][0] + diff[0][1]) && diff[0][0].slice(0, 2) === diff[0][1].slice(0, 2) && lev(diff[0][0], diff[0][1]) <= 2;
+        }
+      }
+      if (hit) out.push({ a, b, dev: d, sup: data.suppliers[d.supplierId], pk });
+    }
+  });
+  return out;
+}
+function openDupes() {
+  const ds = findDupes();
+  openModal('Mogući duplikati', ds.length ? `
+    <p class="small muted" style="margin:0 0 10px">Artikli istog aparata sa skoro istim nazivom. Izaberite koji naziv ostaje — drugi se spaja u njega (lista, minimum, šifra i istorija se prenose).</p>
+    ${ds.map(p => `<div class="dup">
+      <div class="small muted">${esc(p.sup ? p.sup.name : '')} › ${esc(p.dev.name)}</div>
+      <div class="dup-opts">
+        <button class="btn btn-sm" onclick="mergeItems('${p.a.id}','${p.b.id}')">Zadrži „${esc(p.a.name)}”</button>
+        <button class="btn btn-sm" onclick="mergeItems('${p.b.id}','${p.a.id}')">Zadrži „${esc(p.b.name)}”</button>
+        <button class="linkish" onclick="ignoreDupe('${p.pk}')">Nisu isti</button>
+      </div></div>`).join('')}`
+    : `<div class="empty" style="padding:20px"><b>Nema mogućih duplikata.</b><p class="small muted">Katalog je čist.</p></div>`, 'wide');
+}
+function mergeItems(keepId, dropId) {
+  const k = data.items[keepId], d = data.items[dropId];
+  if (!k || !d) return;
+  const before = snapshot();
+  const merged = { ...d, ...k };
+  ['code', 'min', 'perBox', 'stock', 'cat'].forEach(f => { if (k[f] == null || k[f] === '') merged[f] = d[f] ?? null; });
+  const up = { ['items/' + keepId]: merged, ['items/' + dropId]: null, ['cart/' + dropId]: null };
+  const q = cartQty(keepId) + cartQty(dropId);
+  if (q) up['cart/' + keepId] = { qty: q, at: Date.now() };
+  // history: point old order lines to the kept item, so reminders and "na putu" stay right
+  list('orders').forEach(o => {
+    if (o.items && o.items[dropId] && !o.items[keepId]) { up[`orders/${o.id}/items/${keepId}`] = o.items[dropId]; up[`orders/${o.id}/items/${dropId}`] = null; }
+  });
+  save(up);
+  undoable(`Spojeno u „${k.name}”.`, before);
+  openDupes();
+}
+function ignoreDupe(pk) {
+  save({ ['settings/dupIgnore/' + pk]: 1 }, true);
+  openDupes();
+}
+/* ---------- supplier contacts in one place ---------- */
+function openContacts() {
+  const sups = suppliers();
+  openModal('Dobavljači — kontakti', `
+    <p class="small muted" style="margin:0 0 8px">Upišite mejl za narudžbine (može više adresa odvojenih zarezom), kontakt osobu i telefon.</p>
+    <div class="ct-list">${sups.map(s => `<div class="ct-row" data-id="${s.id}">
+      <div class="ct-name"><span class="sdot" style="background:${supColor(s.id)}"></span>${esc(s.name)}</div>
+      <input class="input" data-f="email" type="email" value="${esc(s.email || '')}" placeholder="mejl za narudžbine">
+      <input class="input" data-f="contact" value="${esc(s.contact || '')}" placeholder="kontakt osoba">
+      <input class="input" data-f="phone" type="tel" value="${esc(s.phone || '')}" placeholder="telefon">
+    </div>`).join('')}</div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal()">Otkaži</button><button class="btn btn-primary" onclick="saveContacts()">Sačuvaj sve</button></div>`, 'x');
+}
+function saveContacts() {
+  const up = {};
+  for (const row of document.querySelectorAll('.ct-row')) {
+    const id = row.dataset.id;
+    const get = f => row.querySelector(`[data-f="${f}"]`).value.trim();
+    const email = cleanEmails(get('email'));
+    if (!validEmails(email)) { row.querySelector('[data-f="email"]').focus(); return toast(`Mejl za „${data.suppliers[id].name}” nije ispravan.`, 'error'); }
+    up['suppliers/' + id + '/email'] = email;
+    up['suppliers/' + id + '/contact'] = get('contact');
+    up['suppliers/' + id + '/phone'] = get('phone');
+  }
+  const before = snapshot();
+  save(up);
+  closeModal();
+  undoable('Kontakti dobavljača su sačuvani.', before);
 }
 function deleteSupplier(id) {
   const s = data.suppliers[id];
@@ -1660,7 +1853,7 @@ function renderCart() {
   col.style.display = state.view === 'katalog' ? '' : 'none';
   const body = groups.length ? groups.map(g => {
     const n = g.devices.reduce((s, d) => s + d.items.length, 0);
-    return `<div class="cart-sup">
+    return `<div class="cart-sup" style="border-left:4px solid ${supColor(g.sup.id)}">
       <div class="cart-sup-head">
         <div class="grow"><b>${esc(g.sup.name)}</b><span class="cs-n">${n} ${n === 1 ? 'stavka' : n < 5 ? 'stavke' : 'stavki'}</span></div>
         <button class="btn btn-sm btn-primary cs-send" onclick="openSendModal('${g.supId}')">${IC.mail} Pošalji</button>
@@ -1694,22 +1887,23 @@ function toggleCart(open) { state.cartOpen = open; renderCart(); }
 
 /* ---------- order text & sending ---------- */
 const DEFAULT_CLOSING = 'Molimo Vas da potvrdite prijem narudžbine i javite okvirni rok isporuke.\n\nHvala unapred i srdačan pozdrav,';
-const DEFAULT_SUBJECT = 'Trebovanje — {dobavljac} — {datum}';
+const OLD_SUBJECT = 'Trebovanje — {dobavljac} — {datum}';
+const DEFAULT_SUBJECT = 'Trebovanje br. {broj} — {dobavljac} — {datum}';
 const DEFAULT_TITLE = 'Trebovanje materijala';
 // {dobavljac}, {kontakt}, {datum} can be used anywhere in the mail text.
-function fillVars(t, supId) {
+function fillVars(t, supId, no) {
   const s = data.suppliers[supId] || {};
-  return String(t || '').replace(/\{dobavljac\}|\{dobavljač\}/gi, s.name || '').replace(/\{kontakt\}/gi, s.contact || '')
+  return String(t || '').replace(/\{broj\}/gi, no || '').replace(/\{dobavljac\}|\{dobavljač\}/gi, s.name || '').replace(/\{kontakt\}/gi, s.contact || '')
     .replace(/\{datum\}/gi, fmtDate(Date.now(), false)).replace(/[ \t]+([,.!?:;])/g, '$1').replace(/[ \t]{2,}/g, ' ');
 }
 // over = text typed for this one mail (send window); otherwise the saved texts from Settings
-function mailParts(supId, over) {
+function mailParts(supId, over, no) {
   const st = data.settings || {};
   over = over || {};
   return {
-    intro: fillVars((over.intro ?? (st.intro || DEFAULT_INTRO)).trim(), supId),
-    closing: fillVars((over.closing ?? (st.closing || DEFAULT_CLOSING)).trim(), supId),
-    title: fillVars(st.title || DEFAULT_TITLE, supId),
+    intro: fillVars((over.intro ?? (st.intro || DEFAULT_INTRO)).trim(), supId, no),
+    closing: fillVars((over.closing ?? (st.closing || DEFAULT_CLOSING)).trim(), supId, no),
+    title: fillVars(st.title || DEFAULT_TITLE, supId, no),
     sig: (st.signature || '').trim()
   };
 }
@@ -1717,14 +1911,14 @@ function curOver() {
   const i = document.getElementById('sd-intro'), c = document.getElementById('sd-closing');
   return i && c ? { intro: i.value, closing: c.value } : {};
 }
-function orderText(supId, items, note, over) {
+function orderText(supId, items, note, over, no) {
   // items: [{ device, name, code, unit, qty }] in display order
-  const m = mailParts(supId, over);
+  const m = mailParts(supId, over, no);
   const sup = data.suppliers[supId];
   const line = '────────────────────────────';
   const lines = [];
   if (m.intro) lines.push(m.intro, '');
-  lines.push(`${m.title.toUpperCase()}${sup ? ' — ' + sup.name : ''} — ${fmtDate(Date.now(), false)}`, line);
+  lines.push(`${m.title.toUpperCase()}${no ? ' br. ' + no : ''}${sup ? ' — ' + sup.name : ''} — ${fmtDate(Date.now(), false)}`, line);
   let dev = null, n = 0;
   items.forEach(x => {
     if (x.device !== dev) {
@@ -1742,8 +1936,8 @@ function orderText(supId, items, note, over) {
   return lines.join('\n');
 }
 // Same order as a formatted (HTML) mail: inline styles and tables only, so it survives pasting into Gmail/Outlook.
-function orderHtml(supId, items, note, over) {
-  const m = mailParts(supId, over);
+function orderHtml(supId, items, note, over, no) {
+  const m = mailParts(supId, over, no);
   const sup = data.suppliers[supId];
   const F = 'font-family:Arial,Helvetica,sans-serif;';
   const br = t => esc(t).replace(/\n/g, '<br>');
@@ -1771,7 +1965,7 @@ function orderHtml(supId, items, note, over) {
   <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 12px;"><tr>
     <td style="${F}border-left:4px solid #EA580C;padding:2px 0 2px 12px;">
       <div style="font-size:18px;font-weight:bold;color:#0F172A;">${esc(m.title)}</div>
-      <div style="font-size:13px;color:#64748B;">${sup ? 'Dobavljač: <b style="color:#334155;">' + esc(sup.name) + '</b> &nbsp;·&nbsp; ' : ''}Datum: ${fmtDate(Date.now(), false)} &nbsp;·&nbsp; Stavki: ${items.length}</div>
+      <div style="font-size:13px;color:#64748B;">${no ? 'Broj: <b style="color:#334155;">' + esc(no) + '</b> &nbsp;·&nbsp; ' : ''}${sup ? 'Dobavljač: <b style="color:#334155;">' + esc(sup.name) + '</b> &nbsp;·&nbsp; ' : ''}Datum: ${fmtDate(Date.now(), false)} &nbsp;·&nbsp; Stavki: ${items.length}</div>
     </td></tr></table>
   <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;border:1px solid #CBD5E1;max-width:680px;">
     <tr><th style="${th}text-align:left;width:34px;">R.br.</th><th style="${th}text-align:left;">Naziv artikla</th>${hasCode ? `<th style="${th}text-align:left;">Šifra</th>` : ''}<th style="${th}text-align:right;">Količina</th></tr>
@@ -1812,7 +2006,18 @@ function cartItemsFor(supId) {
   g.devices.forEach(d => d.items.forEach(x => out.push({ id: x.id, device: d.dev.name, name: x.it.name, code: x.it.code || '', unit: x.it.unit || 'kom', qty: x.qty })));
   return out;
 }
-function defaultSubject(supId) { return fillVars((data.settings && data.settings.subject) || DEFAULT_SUBJECT, supId); }
+function defaultSubject(supId, no) {
+  let t = (data.settings && data.settings.subject) || DEFAULT_SUBJECT;
+  if (t === OLD_SUBJECT) t = DEFAULT_SUBJECT;
+  return fillVars(t, supId, no).replace(/br\.\s+—/, '—');
+}
+// Next order number in the current year, e.g. TR-2026-014
+function nextOrderNo() {
+  const year = new Date().getFullYear();
+  const seq = list('orders').filter(o => o.year === year).reduce((m, o) => Math.max(m, o.seq || 0), 0) + 1;
+  const prefix = ((data.settings && data.settings.prefix) || 'TR').trim() || 'TR';
+  return { year, seq, label: `${prefix}-${year}-${String(seq).padStart(3, '0')}` };
+}
 async function copyAll() {
   const text = groupedCart().map(g => `== ${g.sup.name} ==\n` + orderText(g.supId, cartItemsFor(g.supId), '')).join('\n\n\n');
   toast(await copyText(text) ? 'Lista je kopirana ' : 'Kopiranje nije uspelo.', 'ok');
@@ -1826,13 +2031,13 @@ function openSendModal(supId, keep) {
   const prev = keep ? { to: document.getElementById('sd-to').value, subj: document.getElementById('sd-subj').value, note: document.getElementById('sd-note').value, ...curOver(),
     open: document.getElementById('sd-custom').open } : null;
   const stt = data.settings || {};
-  sendCtx = { supId, items };
+  sendCtx = { supId, items, no: (keep && sendCtx && sendCtx.no) || nextOrderNo() };
   const html = mailStyle() === 'html';
   openModal(`Narudžbina — ${esc(s.name)}`, `
     <label class="fl">Za (mejl dobavljača)</label>
     <input class="input" id="sd-to" type="email" value="${esc(s.email || '')}" placeholder="narudzbe@dobavljac.rs">
     <label class="fl">Naslov</label>
-    <input class="input" id="sd-subj" value="${esc(defaultSubject(supId))}">
+    <input class="input" id="sd-subj" value="${esc(defaultSubject(supId, sendCtx.no.label))}">
     <label class="fl">Napomena (opciono)</label>
     <textarea class="input" id="sd-note" rows="2" placeholder="npr. Hitno, isporuka do petka" oninput="updatePreview()"></textarea>
     <details class="custom-text" id="sd-custom">
@@ -1841,7 +2046,7 @@ function openSendModal(supId, keep) {
       <textarea class="input" id="sd-intro" rows="3" oninput="updatePreview()">${esc(stt.intro || DEFAULT_INTRO)}</textarea>
       <label class="fl">Završetak (posle tabele)</label>
       <textarea class="input" id="sd-closing" rows="3" oninput="updatePreview()">${esc(stt.closing || DEFAULT_CLOSING)}</textarea>
-      <div class="small muted" style="margin-top:4px">Možete koristiti <b>{dobavljac}</b>, <b>{kontakt}</b> i <b>{datum}</b> — zamene se same. Prazan red = novi pasus.</div>
+      <div class="small muted" style="margin-top:4px">Možete koristiti <b>{broj}</b>, <b>{dobavljac}</b>, <b>{kontakt}</b> i <b>{datum}</b> — zamene se same. Prazan red = novi pasus.</div>
       <label class="row small" style="margin-top:8px;gap:6px;cursor:pointer"><input type="checkbox" id="sd-remember"> Zapamti ovaj tekst za sve buduće mejlove</label>
     </details>
     <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
@@ -1852,6 +2057,8 @@ function openSendModal(supId, keep) {
       </div>
     </div>
     <div class="preview ${html ? 'mail' : ''}" id="sd-preview"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><span class="small muted grow">Broj narudžbine: <b>${esc(sendCtx.no.label)}</b></span>
+      <button class="btn btn-sm" onclick="printSendPO()" title="Odštampajte ili sačuvajte kao PDF (u prozoru za štampu izaberite „Sačuvaj kao PDF”)">${IC.print} Narudžbenica (PDF)</button></div>
     ${html ? `<div class="small muted" style="margin-top:4px">Tabela se u Gmail/Outlook ubacuje nalepljivanjem: posle klika aplikacija je kopira, a vi u mejlu pritisnete <b>Ctrl+V</b>.</div>` : ''}
     <div class="send-opts">
       <button class="send-opt main" onclick="sendGmail()"><span class="i"><svg width="26" height="20" viewBox="0 0 48 36" aria-hidden="true"><path fill="#4285F4" d="M3 36h8V17L0 9v24c0 1.7 1.3 3 3 3z"/><path fill="#34A853" d="M37 36h8c1.7 0 3-1.3 3-3V9l-11 8z"/><path fill="#FBBC04" d="M37 3v14l11-8V5c0-3.7-4.2-5.8-7.2-3.6z"/><path fill="#EA4335" d="M11 17V3l13 9.8L37 3v14L24 26.8z"/><path fill="#C5221F" d="M0 5v4l11 8V3L7.2 1.4C4.2-.8 0 1.3 0 5z"/></svg></span><div><b>Pošalji preko Gmaila</b><span>Otvara Gmail u browseru (nalog na koji ste prijavljeni na ovom računaru) sa popunjenim mejlom — samo kliknete „Pošalji”.${data.settings && data.settings.gmail ? ` Nalog: <b style="display:inline">${esc(data.settings.gmail)}</b>` : ''}</span></div></button>
@@ -1868,8 +2075,8 @@ function updatePreview() {
   if (!sendCtx) return;
   const note = (document.getElementById('sd-note') || {}).value || '';
   const el = document.getElementById('sd-preview');
-  if (mailStyle() === 'html') el.innerHTML = orderHtml(sendCtx.supId, sendCtx.items, note.trim(), curOver());
-  else el.textContent = orderText(sendCtx.supId, sendCtx.items, note.trim(), curOver());
+  if (mailStyle() === 'html') el.innerHTML = orderHtml(sendCtx.supId, sendCtx.items, note.trim(), curOver(), sendCtx.no.label);
+  else el.textContent = orderText(sendCtx.supId, sendCtx.items, note.trim(), curOver(), sendCtx.no.label);
 }
 function sendFields(needEmail) {
   const rem = document.getElementById('sd-remember');
@@ -1883,8 +2090,8 @@ function sendFields(needEmail) {
   if (needEmail && !to) { toast('Upišite mejl dobavljača.', 'error'); document.getElementById('sd-to').focus(); return null; }
   if (to && !validEmails(to)) { toast('Mejl adresa nije ispravna.', 'error'); return null; }
   const note = document.getElementById('sd-note').value.trim();
-  return { to, subject: document.getElementById('sd-subj').value.trim() || defaultSubject(sendCtx.supId), note, text: orderText(sendCtx.supId, sendCtx.items, note, curOver()),
-    html: mailStyle() === 'html' ? orderHtml(sendCtx.supId, sendCtx.items, note, curOver()) : '' };
+  return { to, subject: document.getElementById('sd-subj').value.trim() || defaultSubject(sendCtx.supId, sendCtx.no.label), note, text: orderText(sendCtx.supId, sendCtx.items, note, curOver(), sendCtx.no.label),
+    html: mailStyle() === 'html' ? orderHtml(sendCtx.supId, sendCtx.items, note, curOver(), sendCtx.no.label) : '' };
 }
 function rememberEmail(to) {
   const s = data.suppliers[sendCtx.supId];
@@ -1958,7 +2165,7 @@ function recordOrder(f, via) {
   const items = {};
   sendCtx.items.forEach((x, k) => { items[x.id] = { name: x.name, code: x.code, unit: x.unit, qty: x.qty, device: x.device, n: k }; });
   const up = { ['orders/' + id]: { supplierId: sendCtx.supId, supplierName: s.name, email: f.to || '', subject: f.subject, note: f.note || '',
-    sentAt: Date.now(), via, status: 'sent', items } };
+    sentAt: Date.now(), via, status: 'sent', items, no: sendCtx.no.label, seq: sendCtx.no.seq, year: sendCtx.no.year } };
   const before = snapshot();
   // Only take off what was sent — something added meanwhile stays.
   sendCtx.items.forEach(x => { if (cartQty(x.id) === x.qty) up['cart/' + x.id] = null; else up['cart/' + x.id + '/qty'] = Math.max(0, cartQty(x.id) - x.qty) || null; });
@@ -1970,6 +2177,178 @@ function recordOrder(f, via) {
   undoable(`✔ Narudžbina za ${s.name} je u istoriji.`, before);
 }
 
+
+
+/* ---------- izveštaj (report) ---------- */
+function reportOrders() {
+  const now = new Date();
+  let from = 0;
+  if (state.repRange === '12m') from = new Date(now.getFullYear(), now.getMonth() - 11, 1).getTime();
+  if (state.repRange === 'year') from = new Date(now.getFullYear(), 0, 1).getTime();
+  return list('orders').filter(o => o.sentAt >= from && (state.repSup === 'all' || o.supplierId === state.repSup)).sort((a, b) => a.sentAt - b.sentAt);
+}
+function reportMonths(orders) {
+  const now = new Date();
+  let start;
+  if (state.repRange === '12m') start = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+  else if (state.repRange === 'year') start = new Date(now.getFullYear(), 0, 1);
+  else { const f = orders.length ? new Date(orders[0].sentAt) : now; start = new Date(f.getFullYear(), f.getMonth(), 1); }
+  const end = state.repRange === 'year' ? new Date(now.getFullYear(), 11, 1) : new Date(now.getFullYear(), now.getMonth(), 1);
+  const out = [];
+  for (let d = new Date(start); d <= end; d.setMonth(d.getMonth() + 1)) out.push({ y: d.getFullYear(), m: d.getMonth(), orders: 0, lines: 0 });
+  orders.forEach(o => {
+    const d = new Date(o.sentAt);
+    const b = out.find(x => x.y === d.getFullYear() && x.m === d.getMonth());
+    if (b) { b.orders++; b.lines += orderItems(o).length; }
+  });
+  return out;
+}
+function reportHtml() {
+  const all = list('orders');
+  if (!all.length) return `<div class="card empty"><h3>Još nema podataka za izveštaj</h3><p>Izveštaj se pravi iz poslatih narudžbina — čim pošaljete prvu, ovde se vidi potrošnja po mesecima, dobavljačima i artiklima.</p></div>`;
+  const orders = reportOrders();
+  const months = reportMonths(orders);
+  const max = Math.max(1, ...months.map(m => m.orders));
+  const nLines = orders.reduce((n, o) => n + orderItems(o).length, 0);
+  const supIds = [...new Set(all.map(o => o.supplierId))];
+  const supName = id => (data.suppliers[id] && data.suppliers[id].name) || (all.find(o => o.supplierId === id) || {}).supplierName || '?';
+  const MS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
+  const ranges = [['12m', 'Poslednjih 12 meseci'], ['year', 'Ova godina'], ['all', 'Sve']]
+    .map(([k, l]) => `<button class="fchip ${state.repRange === k ? 'active' : ''}" onclick="state.repRange='${k}';render()">${l}</button>`).join('');
+  const sups = [['all', 'Svi dobavljači'], ...supIds.map(id => [id, supName(id)])]
+    .map(([k, l]) => `<button class="fchip ${state.repSup === k ? 'active' : ''}" onclick="state.repSup='${k}';render()">${esc(l)}</button>`).join('');
+  // per article
+  const art = {};
+  orders.forEach(o => orderItems(o).forEach(x => {
+    const key = o.supplierId + '|' + (x.device || '') + '|' + norm(x.name);
+    const a = art[key] || (art[key] = { name: x.name, sup: o.supplierName, supId: o.supplierId, dev: x.device || '', times: 0, qty: {} });
+    a.times++;
+    const u = x.unit || 'kom';
+    a.qty[u] = (a.qty[u] || 0) + (Number(x.qty) || 0);
+  }));
+  const arts = Object.values(art).sort((a, b) => b.times - a.times || a.name.localeCompare(b.name, 'sr'));
+  const shownArts = state.repAll ? arts : arts.slice(0, 25);
+  // per supplier
+  const bySup = {};
+  orders.forEach(o => { const b = bySup[o.supplierId] || (bySup[o.supplierId] = { orders: 0, lines: 0 }); b.orders++; b.lines += orderItems(o).length; });
+  const supRows = Object.entries(bySup).sort((a, b) => b[1].orders - a[1].orders);
+  const supMax = Math.max(1, ...supRows.map(r => r[1].orders));
+  const nMonths = months.length || 1;
+  return `<div class="rep-head">
+      <div class="hist-filter">${ranges}</div>
+      <div class="hist-filter">${sups}</div>
+    </div>
+    <div class="stats rep-stats">
+      <div class="card stat"><b>${orders.length}</b><span>narudžbina</span></div>
+      <div class="card stat"><b>${nLines}</b><span>stavki ukupno</span></div>
+      <div class="card stat"><b>${(orders.length / nMonths).toLocaleString('sr', { maximumFractionDigits: 1 })}</b><span>narudžbina mesečno</span></div>
+      <div class="card stat"><b>${arts.length}</b><span>različitih artikala</span></div>
+    </div>
+    <section class="card rep-card">
+      <div class="rep-title"><h3>Narudžbine po mesecima</h3><span class="small muted">pređite mišem preko stuba za detalje</span></div>
+      <div class="bars">${months.map(m => `<div class="bar-col" tabindex="0">
+          <div class="bar-tip"><b>${MS[m.m]} ${m.y}.</b><br>${m.orders} ${m.orders === 1 ? 'narudžbina' : 'narudžbina'} · ${m.lines} stavki</div>
+          <div class="bar-val">${m.orders || ''}</div>
+          <div class="bar" style="height:${Math.round(m.orders / max * 100)}%"></div>
+          <div class="bar-lbl">${MS[m.m]}${m.m === 0 || months.length <= 12 && m === months[0] ? `<br><span>${m.y}</span>` : ''}</div>
+        </div>`).join('')}</div>
+    </section>
+    <div class="rep-grid">
+      <section class="card rep-card">
+        <div class="rep-title"><h3>Po dobavljaču</h3></div>
+        ${supRows.map(([id, r]) => `<div class="hbar">
+          <div class="hb-name"><span class="sdot" style="background:${supColor(id)}"></span>${esc(supName(id))}</div>
+          <div class="hb-track"><div class="hb-fill" style="width:${Math.max(3, Math.round(r.orders / supMax * 100))}%;background:${supColor(id)}"></div></div>
+          <div class="hb-val"><b>${r.orders}</b> nar. · ${r.lines} st.</div>
+        </div>`).join('')}
+      </section>
+      <section class="card rep-card">
+        <div class="rep-title"><h3>Najčešće naručivano</h3>
+          <button class="btn btn-sm" onclick="exportReportCsv()" title="Sve stavke iz izabranog perioda — otvara se u Excelu">Izvoz u Excel (CSV)</button></div>
+        <table class="items rep-table"><thead><tr><th>Artikal</th><th>Dobavljač · aparat</th><th style="text-align:right">Puta</th><th style="text-align:right">Ukupno</th></tr></thead><tbody>
+        ${shownArts.map(a => `<tr><td>${esc(a.name)}</td><td class="small muted">${esc(a.sup)}${a.dev ? ' · ' + esc(a.dev) : ''}</td><td class="q">${a.times}×</td><td class="q">${Object.entries(a.qty).map(([u, q]) => `${q} ${esc(u)}`).join(', ')}</td></tr>`).join('')}
+        </tbody></table>
+        ${arts.length > shownArts.length ? `<button class="linkish" style="margin-top:8px" onclick="state.repAll=true;render()">Prikaži svih ${arts.length}</button>` : ''}
+      </section>
+    </div>`;
+}
+function exportReportCsv() {
+  const orders = reportOrders();
+  const q = v => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const st = { sent: 'čeka isporuku', partial: 'delimično stiglo', received: 'stiglo' };
+  const rows = [['Broj', 'Datum', 'Dobavljač', 'Aparat', 'Artikal', 'Šifra', 'Količina', 'J.m.', 'Stiglo', 'Status']];
+  orders.forEach(o => orderItems(o).forEach(x => rows.push([o.no || '', fmtDate(o.sentAt, false), o.supplierName, x.device || '', x.name, x.code || '', x.qty, x.unit || 'kom', x.got ?? '', st[o.status] || o.status])));
+  const csv = '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `nabavka-izvestaj-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(`Preuzeto: ${rows.length - 1} stavki (otvara se u Excelu).`, 'ok');
+}
+/* ---------- narudžbenica (print / PDF) ---------- */
+function poHtml(p) {
+  // p: { no, date, supId, supplierName, email, items: [{device,name,code,unit,qty}], note }
+  const st = data.settings || {};
+  const sup = data.suppliers[p.supId] || {};
+  const org = ((st.org || st.signature || '').trim()).split('\n').filter(Boolean);
+  const hasCode = p.items.some(x => x.code);
+  let dev = null, n = 0;
+  const rows = p.items.map(x => {
+    let h = '';
+    if (x.device !== dev) { dev = x.device; h += `<tr class="dv"><td colspan="${hasCode ? 5 : 4}">${esc(dev)}</td></tr>`; }
+    n++;
+    return h + `<tr><td class="c">${n}.</td><td>${esc(x.name)}</td>${hasCode ? `<td>${esc(x.code || '')}</td>` : ''}<td class="r"><b>${x.qty}</b></td><td>${esc(x.unit || 'kom')}</td></tr>`;
+  }).join('');
+  const supLines = [p.supplierName || sup.name, sup.contact ? 'Kontakt: ' + sup.contact : '', (p.email || sup.email) ? (p.email || sup.email) : '', sup.phone ? 'Tel. ' + sup.phone : ''].filter(Boolean);
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Narudžbenica ${esc(p.no || '')}</title><style>
+    @page { size: A4; margin: 16mm 16mm 18mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 10.5pt; margin: 0; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid #1E3A5F; padding-bottom: 10px; }
+    .org b { font-size: 13pt; display: block; } .org div { color: #444; font-size: 9.5pt; }
+    .ttl { text-align: right; } .ttl h1 { margin: 0; font-size: 20pt; letter-spacing: 2px; color: #1E3A5F; } .ttl div { font-size: 10.5pt; margin-top: 2px; }
+    .boxes { display: flex; gap: 14px; margin: 16px 0 14px; }
+    .box { flex: 1; border: 1px solid #bbb; border-radius: 4px; padding: 8px 10px; }
+    .box .h { font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; color: #666; margin-bottom: 3px; }
+    .box b { font-size: 11.5pt; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #1E3A5F; color: #fff; text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .5px; padding: 6px 7px; }
+    td { border-bottom: 1px solid #ccc; padding: 5px 7px; vertical-align: top; }
+    td.c { width: 34px; color: #555; } td.r, th.r { text-align: right; }
+    tr.dv td { background: #E8EDF4; font-weight: bold; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .6px; color: #1E3A5F; }
+    .note { margin-top: 12px; border-left: 4px solid #B45309; background: #FFF7ED; padding: 7px 10px; }
+    .sum { margin-top: 8px; font-size: 9.5pt; color: #444; }
+    .sign { display: flex; justify-content: space-between; margin-top: 46px; gap: 30px; }
+    .sign div { flex: 1; text-align: center; font-size: 9pt; color: #444; }
+    .sign div::before { content: ''; display: block; border-top: 1px solid #333; margin-bottom: 4px; }
+    .mp { flex: 0 0 60px !important; } .mp::before { display: none !important; }
+  </style></head><body>
+    <div class="top">
+      <div class="org">${org.length ? `<b>${esc(org[0])}</b>${org.slice(1).map(l => `<div>${esc(l)}</div>`).join('')}` : '<b>&nbsp;</b>'}</div>
+      <div class="ttl"><h1>NARUDŽBENICA</h1>${p.no ? `<div>br. <b>${esc(p.no)}</b></div>` : ''}<div>Datum: ${fmtDate(p.date, false)}</div></div>
+    </div>
+    <div class="boxes">
+      <div class="box"><div class="h">Dobavljač</div>${supLines.map((l, i) => i ? `<div>${esc(l)}</div>` : `<b>${esc(l)}</b>`).join('')}</div>
+      <div class="box"><div class="h">Naručilac</div>${org.length ? org.map((l, i) => i ? `<div>${esc(l)}</div>` : `<b>${esc(l)}</b>`).join('') : '<div style="color:#999">(upišite u Podešavanjima)</div>'}</div>
+    </div>
+    <table><thead><tr><th>R.br.</th><th>Naziv artikla</th>${hasCode ? '<th>Šifra</th>' : ''}<th class="r">Količina</th><th>J.m.</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="sum">Ukupno stavki: <b>${p.items.length}</b></div>
+    ${p.note ? `<div class="note"><b>Napomena:</b> ${esc(p.note)}</div>` : ''}
+    <div class="sign"><div>Narudžbenicu sastavio</div><div class="mp">M.P.</div><div>Odobrio (potpis)</div></div>
+  </body></html>`;
+}
+function printSendPO() {
+  if (!sendCtx) return;
+  const s = data.suppliers[sendCtx.supId];
+  printHtml(poHtml({ no: sendCtx.no.label, date: Date.now(), supId: sendCtx.supId, supplierName: s.name,
+    email: cleanEmails(document.getElementById('sd-to').value), items: sendCtx.items, note: document.getElementById('sd-note').value.trim() }));
+}
+function printOrderPO(id) {
+  const o = data.orders[id];
+  if (!o) return;
+  printHtml(poHtml({ no: o.no || '', date: o.sentAt, supId: o.supplierId, supplierName: o.supplierName, email: o.email, items: orderItems(o), note: o.note }));
+}
 /* ---------- history ---------- */
 function orderItems(o) { return Object.entries(o.items || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.n ?? 0) - (b.n ?? 0)); }
 function historyHtml() {
@@ -2000,10 +2379,10 @@ function historyHtml() {
       const head = mk !== lastMonth ? `<div class="month">${mk}</div>` : '';
       lastMonth = mk;
       const age = daysSince(o.sentAt);
-      return head + `<div class="h-row" onclick="openOrder('${o.id}')">
+      return head + `<div class="h-row" style="box-shadow:inset 4px 0 0 ${supColor(o.supplierId)}" onclick="openOrder('${o.id}')">
         <div class="h-date"><b>${d.getDate()}.${d.getMonth() + 1}.</b>${d.getFullYear()}</div>
         <div class="h-main">
-          <div class="t">${esc(o.supplierName)}</div>
+          <div class="t">${esc(o.supplierName)}${o.no ? ` <span class="h-no">${esc(o.no)}</span>` : ''}</div>
           <div class="d">${its.length} st. · ${esc(its.map(x => x.name).join(', '))}</div>
         </div>
         <div class="h-side">
@@ -2044,7 +2423,7 @@ function openOrder(id) {
   const missing = its.filter(x => (Number(x.got) || 0) < Number(x.qty)).length;
   const badge = o.status === 'received' ? 'Stiglo ' + fmtDate(o.receivedAt, false) + (o.restReordered ? ' · ostatak ponovo naručen' : '')
     : o.status === 'partial' ? `Delimično stiglo — fali ${missing}` : 'Čeka isporuku';
-  openModal(`${esc(o.supplierName)}`, `
+  openModal(`${esc(o.supplierName)}${o.no ? ` <span class="h-no">${esc(o.no)}</span>` : ''}`, `
     <div class="small muted">
       ${fmtDate(o.sentAt)}${o.sentBy ? ' · ' + esc(o.sentBy) : ''} · ${viaL}${o.email ? `<br>${esc(o.email)}` : ''}
     </div>
@@ -2055,6 +2434,7 @@ function openOrder(id) {
     <div class="modal-foot">
       <button class="btn btn-danger" style="margin-right:auto" onclick="deleteOrder('${id}')" title="Obriši iz istorije">${IC.trash}</button>
       <button class="btn" onclick="copyOrder('${id}')" title="Kopiraj tekst">${IC.copy}</button>
+      <button class="btn" onclick="printOrderPO('${id}')" title="Narudžbenica za štampu ili PDF">${IC.print} Narudžbenica</button>
       <button class="btn" onclick="repeatOrder('${id}')">Ponovi</button>
       ${o.status === 'received'
         ? `<button class="btn" onclick="setOrderStatus('${id}','sent')">↩ Nije stiglo</button>`
@@ -2116,7 +2496,7 @@ function setOrderStatus(id, status) {
 }
 async function copyOrder(id) {
   const o = data.orders[id];
-  const ok = await copyText(orderText(o.supplierId, orderItems(o), o.note));
+  const ok = await copyText(orderText(o.supplierId, orderItems(o), o.note, null, o.no));
   toast(ok ? 'Kopirano ' : 'Kopiranje nije uspelo.', ok ? 'ok' : 'error');
 }
 function deleteOrder(id) {
@@ -2157,11 +2537,20 @@ function openSettings() {
     <input class="input" id="st-title" value="${esc(st.title || DEFAULT_TITLE)}">
     <label class="fl">Završetak (posle tabele)</label>
     <textarea class="input" id="st-closing" rows="3">${esc(st.closing || DEFAULT_CLOSING)}</textarea>
-    <div class="small muted" style="margin-top:4px">U tekstu možete koristiti <b>{dobavljac}</b>, <b>{kontakt}</b> (kontakt osoba dobavljača) i <b>{datum}</b> — aplikacija ih zameni. Npr. „Poštovani {kontakt},”. Prazan red = novi pasus.
+    <div class="small muted" style="margin-top:4px">U tekstu možete koristiti <b>{broj}</b> (broj narudžbine), <b>{dobavljac}</b>, <b>{kontakt}</b> (kontakt osoba dobavljača) i <b>{datum}</b> — aplikacija ih zameni. Npr. „Poštovani {kontakt},”. Prazan red = novi pasus.
       <button class="linkish" onclick="resetMailText()">Vrati podrazumevani tekst</button></div>
     <label class="fl">Potpis (ime, laboratorija, telefon)</label>
     <textarea class="input" id="st-sig" rows="3" placeholder="npr. Biohemijska laboratorija\nDom zdravlja …\ntel. 0xx/xxx-xxx">${esc(st.signature || '')}</textarea>
     <div class="small muted" style="margin-top:4px">Potpis ide na kraj svakog mejla. Ako Gmail već dodaje vaš potpis, ostavite prazno.</div>
+    <div class="set-h">Katalog</div>
+    <div class="row-wrap"><button class="btn btn-sm" onclick="openContacts()">Kontakti dobavljača</button><button class="btn btn-sm" onclick="openDupes()">Pronađi duplikate</button></div>
+    <div class="set-h">Narudžbenica</div>
+    <label class="fl">Podaci naručioca (naziv ustanove, adresa, PIB, telefon)</label>
+    <textarea class="input" id="st-org" rows="3" placeholder="npr. Zdravstvena ustanova BIOTEST\nKoste Abraševića 31, 21000 Novi Sad\ntel. 021/505-913">${esc(st.org || '')}</textarea>
+    <div class="row" style="gap:10px">
+      <div style="width:140px"><label class="fl">Oznaka broja</label><input class="input" id="st-prefix" value="${esc(st.prefix || 'TR')}" maxlength="8"></div>
+      <div class="grow small muted" style="padding-top:28px">Sledeći broj: <b>${esc(nextOrderNo().label)}</b> — brojevi kreću od 1 svake godine.</div>
+    </div>
     <div class="set-h">Slanje</div>
     <label class="fl">Gmail nalog za slanje (opciono)</label>
     <input class="input" id="st-gmail" type="email" value="${esc(st.gmail || '')}" placeholder="npr. laboratorija@gmail.com">
@@ -2187,7 +2576,7 @@ function resetMailText() {
 function saveSettings() {
   const v = id => document.getElementById(id).value.trim();
   save({ settings: { ...data.settings, intro: v('st-intro'), closing: v('st-closing'), subject: v('st-subject') || DEFAULT_SUBJECT, title: v('st-title') || DEFAULT_TITLE,
-    signature: v('st-sig'),
+    signature: v('st-sig'), org: v('st-org'), prefix: v('st-prefix').replace(/\s+/g, '') || 'TR',
     gmail: cleanEmails(document.getElementById('st-gmail').value) || '' } });
   closeModal();
   toast('Podešavanja sačuvana.', 'ok');
@@ -2317,7 +2706,7 @@ function seedFromOldApp() {
 /* ---------- modal ---------- */
 function openModal(title, body, wide) {
   document.getElementById('modal-root').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
-    <div class="modal" style="${wide ? 'max-width:600px' : ''}" role="dialog" aria-modal="true">
+    <div class="modal" style="${wide === 'x' ? 'max-width:860px' : wide ? 'max-width:600px' : ''}" role="dialog" aria-modal="true">
       <div class="modal-head"><h2>${title}</h2><button class="icon-btn" onclick="closeModal()" aria-label="Zatvori">✕</button></div>
       <div class="modal-body" id="modal-body">${body}</div>
     </div></div>`;

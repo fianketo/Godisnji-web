@@ -118,6 +118,17 @@ vraća i na drugom računaru.
   izabrati u ⚙️ Podešavanjima), program za mejl (Outlook…) ili kopira tekst.
 - **Istorija:** svaka poslata narudžbina, status „čeka isporuku / stiglo”,
   „🔁 Ponovi” vraća iste stavke u listu.
+- **Broj narudžbine** (npr. `TR-2026-014`, oznaka se menja u Podešavanjima;
+  brojevi kreću od 1 svake godine) — u naslovu mejla (`{broj}`), u istoriji i
+  na narudžbenici.
+- **Narudžbenica (PDF):** A4 dokument sa podacima naručioca i dobavljača,
+  tabelom i mestom za potpis/M.P. — iz prozora za slanje ili iz istorije;
+  u prozoru za štampu se bira „Sačuvaj kao PDF”.
+- **Izveštaj:** narudžbine po mesecima, po dobavljaču i najčešće naručivani
+  artikli; „Izvoz u Excel (CSV)” daje sve stavke iz izabranog perioda.
+- **Kontakti** svih dobavljača na jednom ekranu, **boja po dobavljaču**,
+  prikaz artikala kao **Pločice ili Lista** i **traženje duplikata**
+  (skoro isti nazivi u istom aparatu) sa spajanjem.
 - **📋 Popis:** artikal ima *minimum na stanju*; u popisu se upiše koliko je
   ostalo, a aplikacija u listu stavi *minimum − stanje − ono što je na putu*.
 - **🖨️ Lista za popis:** štampana lista po dobavljaču (ili za sve) sa praznim
