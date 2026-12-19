@@ -1026,10 +1026,12 @@ function supplierHtml(s, supId) {
   const devs = devicesOf(supId);
   const last = list('orders').filter(o => o.supplierId === supId).sort((a, b) => b.sentAt - a.sentAt)[0];
   const lastPopis = list('popisi').filter(x => x.supId === supId).sort((a, b) => b.at - a.at)[0];
+  const oldCount = lastPopis ? null : oldCountOf(supId);
   const meta = [
     s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : `<button class="warn-chip" onclick="openContacts()" title="Upišite mejl dobavljača">bez mejla — upiši</button>`,
     s.contact ? `<span>${esc(s.contact)}</span>` : '',
     s.phone ? `<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : '',
+    !lastPopis && oldCount ? `<span>Popis: ${fmtDate(oldCount.at, false)} <button class="linkish danger small" onclick="undoOldCount('${supId}')" title="Obriši stanje upisano tim popisom">poništi</button></span>` : '',
     lastPopis ? `<span>Popis: <button class="linkish" onclick="openPopisResult('${lastPopis.id}')" title="Pogledaj poslednji završeni popis">${fmtDate(lastPopis.at, false)}</button> <button class="linkish danger small" onclick="undoPopis('${lastPopis.id}')" title="Vrati stanje kakvo je bilo pre ovog popisa">poništi</button></span>` : '',
     last ? `<span>Poslednja: ${fmtDate(last.sentAt, false)} <button class="btn btn-sm btn-ghost" style="padding:2px 8px" onclick="repeatOrder('${last.id}')">Ponovi</button></span>` : ''
   ].filter(Boolean).join('');
@@ -1046,7 +1048,7 @@ function supplierHtml(s, supId) {
   } else body = deviceHtml(data.devices[sel] ? { id: sel, ...data.devices[sel] } : devs[0], false);
   const nd = state.edit ? findDupes().length : 0;
   const nDraft = state.edit ? 0 : popisDraftCount(supId);
-  const draftNote = nDraft ? `<div class="dup-hint draft-hint">Popis u toku — upisano <b>${nDraft}</b> ${nDraft === 1 ? 'artikal' : 'artikala'}${cloudOn() ? ' (vidi se sa svih uređaja)' : ''}. <button class="btn btn-sm btn-primary" onclick="startPopis('${supId}')">Nastavi popis</button></div>` : '';
+  const draftNote = nDraft ? `<div class="dup-hint draft-hint">Popis u toku — upisano <b>${nDraft}</b> ${nDraft === 1 ? 'artikal' : 'artikala'}${cloudOn() ? ' (vidi se sa svih uređaja)' : ''}. <button class="btn btn-sm btn-primary" onclick="startPopis('${supId}')">Nastavi popis</button> <button class="btn btn-sm" onclick="clearPopisDraft('${supId}')" title="Obriši sve upisano u ovaj nezavršeni popis">Poništi popis</button></div>` : '';
   const allIt = devs.flatMap(d => itemsOf(d.id));
   const nDone = allIt.filter(i => COUNTED[i.id] === 'done').length, nDr = allIt.filter(i => COUNTED[i.id] === 'draft').length;
   const legend = !state.edit && (nDone || nDr) ? `<div class="cnt-legend small muted">${nDone ? `<span><i class="sw done"></i>popisano (${nDone})</span>` : ''}${nDr ? `<span><i class="sw draft"></i>popis u toku (${nDr})</span>` : ''}</div>` : '';
@@ -1472,7 +1474,7 @@ function popisHtml(s, supId, allDevs) {
     <div class="popis-bar">
       <div class="grow">Treba naručiti: <b id="popis-sum">0</b> <span id="popis-sum-l">artikala</span></div>
       <button class="btn" onclick="state.popis=null;render()" title="Zatvori — upisani brojevi ostaju sačuvani dok ne završite popis">Zatvori</button>
-      ${popisDraftCount(supId) ? `<button class="linkish danger" onclick="clearPopisDraft('${supId}')">Obriši upisano</button>` : ''}
+      ${popisDraftCount(supId) ? `<button class="linkish danger" onclick="if(confirm('Poništiti ovaj popis? Sve upisano se briše.'))clearPopisDraft('${supId}')">Poništi popis</button>` : ''}
       <button class="btn btn-accent" onclick="applyPopis('${supId}')">✔ Završi popis<span class="hide-m"> i ubaci u listu</span></button>
       <div class="popis-saved small muted" style="flex-basis:100%">Upisano se čuva samo od sebe — možete prekinuti i nastaviti kasnije.</div>
     </div>`;
@@ -1941,6 +1943,22 @@ function popisResultRows(rec) {
   const byDev = {};
   ls.forEach(l => { (byDev[l.dev] = byDev[l.dev] || []).push(l); });
   return { ls, byDev };
+}
+// Counts finished before counts were kept as records: only the stock on the items is known.
+function oldCountOf(supId) {
+  const its = devicesOf(supId).flatMap(d => itemsOf(d.id)).filter(i => i.stockAt);
+  if (!its.length) return null;
+  const at = Math.max(...its.map(i => i.stockAt));
+  return { at, items: its.filter(i => at - i.stockAt < 10 * 60000) };
+}
+function undoOldCount(supId) {
+  const oc = oldCountOf(supId);
+  if (!oc) return;
+  if (!confirm(`Poništiti popis od ${fmtDate(oc.at)} (${oc.items.length} art.)?\n\nObrisaće se stanje upisano tim popisom. Lista trebovanja ostaje kakva jeste — proverite je sami.`)) return;
+  const before = snapshot(), up = {};
+  oc.items.forEach(i => ['stock', 'stockDev', 'stockStore', 'stockAt'].forEach(f => { up[`items/${i.id}/${f}`] = null; }));
+  save(up);
+  undoable('Popis je poništen (stanje obrisano).', before);
 }
 function isLatestPopis(id) {
   const rec = data.popisi && data.popisi[id];
