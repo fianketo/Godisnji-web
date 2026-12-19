@@ -233,6 +233,42 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .pr-table tr.pr-go td { background: rgba(244,114,48,.08); }
 .pr-table .ok { color: var(--success); }
 .t-has { color: var(--success); font-weight: 700; }
+.u-head { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 12px; }
+.u-head h2 { font-size: 20px; margin-bottom: 2px; }
+.u-set { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.u-set .pi { width: 64px; padding: 6px; font-size: 14px; }
+.u-card { padding: 4px 12px 8px; overflow-x: auto; }
+.u-table td { vertical-align: top; }
+.u-table td.c, .u-table th.c { text-align: center; }
+.u-table td.u-chk { width: 26px; padding-top: 10px; }
+.u-table .sub { display: block; font-size: 11px; color: var(--text3); }
+.u-table tr.u-go td { background: color-mix(in srgb, var(--accent2) 6%, transparent); }
+.u-table .pi { width: 64px; padding: 5px; font-size: 14px; }
+.u-table .u-qty { font-weight: 700; }
+.u-table td.u-q { white-space: nowrap; }
+.u-as { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 3px; align-items: center; }
+.u-a { font-size: 11.5px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 1px 8px; color: var(--text2); }
+.u-a b { color: var(--text); }
+.u-bar { position: sticky; bottom: 12px; z-index: 15; margin: 12px 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 2px solid var(--accent2); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow); }
+.u-bar .grow { flex: 1 1 220px; min-width: 0; }
+.u-more { padding: 10px 14px; margin-top: 10px; }
+.u-more summary { cursor: pointer; font-weight: 600; }
+.u-list { display: grid; gap: 4px; margin-top: 8px; max-height: 420px; overflow-y: auto; }
+.u-li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.u-sel { max-width: 240px; padding: 4px 6px; font-size: 13px; }
+.um-list { display: grid; gap: 2px; max-height: 50vh; overflow-y: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; }
+@media (max-width: 700px) {
+  .u-table thead { display: none; }
+  .u-table tr:not(.dev) { display: grid; grid-template-columns: 26px 1fr 1fr 1fr; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .u-table tr:not(.dev) td { border: 0; padding: 0; }
+  .u-table tr:not(.dev) td:nth-child(2) { grid-column: 2 / -1; }
+  .u-table tr:not(.dev) td:nth-child(3) { grid-column-start: 2; }
+  .u-table tr:not(.dev) td.c::before { content: attr(data-l); display: block; font-size: 10.5px; color: var(--text3); text-transform: uppercase; }
+  .u-table tr:not(.dev) td.u-q { grid-column: 2 / -1; text-align: left; }
+  .u-bar { position: static; padding: 10px; }
+  .u-bar .btn { flex: 1 1 auto; }
+  .u-set { width: 100%; }
+}
 .cnt-legend { display: flex; gap: 14px; margin: -2px 0 8px; }
 .cnt-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .cnt-legend .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -612,7 +648,8 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
 @media (max-width: 560px) {
   .topbar { flex-wrap: wrap; gap: 8px; }
   .tabs { order: 3; width: 100%; margin-left: 0; }
-  .tab { flex: 1; }
+  .tab { flex: 1 1 auto; padding: 7px 6px; min-width: 0; font-size: 13.5px; }
+  .tab[data-view=settings] { flex: 0 0 auto; padding: 7px 10px; }
   .stats { grid-template-columns: repeat(3, 1fr); }
   .sup-head h2 { font-size: 20px; }
 }
@@ -634,6 +671,7 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
     <nav class="tabs">
       <button class="tab" data-view="katalog" onclick="setView('katalog')">Katalog</button>
       <button class="tab" data-view="istorija" onclick="setView('istorija')">Istorija</button>
+      <button class="tab" data-view="potrosnja" onclick="setView('potrosnja')" title="Projekcija potrošnje iz PDF izveštaja laboratorije">Potrošnja</button>
       <button class="tab" data-view="izvestaj" onclick="setView('izvestaj')">Izveštaj</button>
       <button class="tab" data-view="settings" onclick="openSettings()" title="Podešavanja"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </nav>
@@ -704,7 +742,7 @@ let DUE = {};           // itemId -> { every, since, qty } for items that are us
 let dragIds = null;
 let state = { popisDev: null, repRange: '12m', repSup: 'all', repAll: false, sel: {}, view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
 
-function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {}, popis: {}, popisi: {} }; }
+function emptyData() { return { suppliers: {}, devices: {}, items: {}, cart: {}, orders: {}, settings: {}, popis: {}, popisi: {}, usage: {} }; }
 function normalize(d) {
   const out = emptyData();
   if (d && typeof d === 'object') Object.keys(out).forEach(k => { if (d[k] && typeof d[k] === 'object') out[k] = d[k]; });
@@ -872,8 +910,9 @@ function render() {
   document.body.classList.toggle('popis-mode', !!state.popis && state.view === 'katalog');
   const main = document.getElementById('main');
   main.className = state.view === 'katalog' ? 'cat' : '';
-  document.querySelector('.layout').classList.toggle('solo', state.view === 'izvestaj');
-  main.innerHTML = state.view === 'istorija' ? historyHtml() : state.view === 'izvestaj' ? reportHtml() : catalogHtml();
+  document.querySelector('.layout').classList.toggle('solo', state.view === 'izvestaj' || state.view === 'potrosnja');
+  main.innerHTML = state.view === 'istorija' ? historyHtml() : state.view === 'izvestaj' ? reportHtml() : state.view === 'potrosnja' ? usageHtml() : catalogHtml();
+  if (state.view === 'potrosnja') updUsageSum();
   renderCart();
   if (searchFocused) {
     const el = document.getElementById('search');
@@ -1547,6 +1586,286 @@ function applyPopis(supId) {
   undoable(counted
     ? `Popis sačuvan (${counted} art.) — u listu ${added === 1 ? 'ubačen 1 artikal' : `ubačeno ${added} artikala`}.`
     : 'Minimumi i pakovanja su sačuvani.', before);
+}
+
+/* ---------- monthly projection from the lab's "bilans po analizama" PDF ---------- */
+const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = PDFJS_URL + 'pdf.min.js';
+    sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_URL + 'pdf.worker.min.js'; res(window.pdfjsLib); };
+    sc.onerror = () => rej(new Error('Ne mogu da učitam čitač PDF-a (proverite internet).'));
+    document.head.appendChild(sc);
+  });
+}
+async function pdfLines(file) {
+  const lib = await loadPdfJs();
+  const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const out = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const tc = await (await pdf.getPage(n)).getTextContent();
+    const rows = [];
+    tc.items.forEach(it => {
+      if (!it.str || !it.str.trim()) return;
+      const y = it.transform[5], x = it.transform[4];
+      let r = rows.find(r => Math.abs(r.y - y) < 3);
+      if (!r) rows.push(r = { y, parts: [] });
+      r.parts.push({ x, s: it.str });
+    });
+    rows.sort((a, b) => b.y - a.y).forEach(r => out.push(r.parts.sort((a, b) => a.x - b.x).map(p => p.s).join(' ').replace(/\s+/g, ' ').trim()));
+  }
+  return out;
+}
+function parseDateSr(s) { const m = /(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/.exec(s || ''); return m ? new Date(+m[3], m[2] - 1, +m[1]).getTime() : null; }
+function parseUsageLines(lines) {
+  const rows = [];
+  let from = null, to = null, title = '';
+  lines.forEach(l => {
+    const pm = /(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})\.?\s*do\s*(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})/i.exec(l);
+    if (pm && from === null) { from = parseDateSr(pm[1]); to = parseDateSr(pm[2]); return; }
+    if (!title && /bilans|potro[sš]nja|analiz/i.test(l) && !/\d/.test(l)) title = l;
+    if (/^(naziv|broj analiza|suma)\b/i.test(l)) return;
+    const m = /^(.*?[^\d\s].*?)\s+(\d[\d.]*)\s+(-?[\d.]*\d(?:,\d+)?)$/.exec(l);
+    if (!m) return;
+    const n = Number(m[2].replace(/\./g, ''));
+    if (!(n >= 0)) return;
+    rows.push({ name: m[1].trim(), n });
+  });
+  // the same name can appear twice (two methods) — give each its own id
+  const seen = {};
+  rows.forEach(r => { seen[r.name] = (seen[r.name] || 0) + 1; r.id = seen[r.name] > 1 ? r.name + ' #' + seen[r.name] : r.name; });
+  const days = from && to ? Math.round((to - from) / 864e5) + 1 : 30;
+  return { rows, from, to, days, title };
+}
+async function importUsagePdf(file) {
+  if (!file) return;
+  try {
+    toast('Čitam PDF…', '');
+    const rep = parseUsageLines(await pdfLines(file));
+    if (rep.rows.length < 3) throw new Error('U PDF-u nisam našao tabelu „Naziv — Broj analiza”.');
+    const id = newId();
+    save({ ['usage/' + id]: { at: Date.now(), file: file.name, from: rep.from, to: rep.to, days: rep.days, title: rep.title, rows: rep.rows } });
+    state.usageId = id;
+    setView('potrosnja');
+    toast(`Uvezeno ${rep.rows.length} analiza${rep.from ? ` (${fmtDate(rep.from, false)} – ${fmtDate(rep.to, false)})` : ''} ✔`, 'ok');
+  } catch (e) { console.error(e); toast('PDF nije uvezen: ' + e.message, 'error'); }
+}
+function usageReports() { return list('usage').sort((a, b) => (b.to || b.at) - (a.to || a.at) || b.at - a.at); }
+function curUsage() { const all = usageReports(); return all.find(r => r.id === state.usageId) || all[0] || null; }
+function usageRows(rep) { return Object.values(rep.rows || {}).filter(r => r && r.name); }
+
+// name matching: analysis names from the lab report ↔ reagent names in the catalog
+const U_ALIAS = {
+  albumini: 'albumin', mikroalbuminiurin: 'albuminurin', asto: 'aso', bilirubindirektan: 'direktnibilirubin',
+  kalcijum: 'calcium', kalcijumurin: 'calcium', kalcijum24hurin: 'calcium', holinesteraza: 'cholinesteraza',
+  holesterol: 'cholesterol', hdlholesterol: 'hdl', kreatinin: 'creatinine', kreatininurin: 'creatinine', kreatinin24hurin: 'creatinine',
+  fosfor: 'phosphor', magnezijum: 'mg', tgat: 'antitg', tireoglobulinhtg: 'tg', kalcitonin: 'calcitonin',
+  antimilerovhormon: 'amh', protrombinskovreme: 'thromborels', aptt: 'dadeactinfsactivatedpttreagent', fibrinogen: 'multifibrenu',
+  herpessimplextipiigg: 'antihsv1igg', herpessimplextipiigm: 'antihsv1igm', herpessimplextipiiigg: 'antihsv2igg', herpessimplextipiiigm: 'antihsv2igm',
+  epsteinbarrigg: 'antiebvigg', epsteinbarrigm: 'antiebvigm', varicellazosterigg: 'antivzvigg', varicellazosterigm: 'antivzvigm',
+  transglutaminskaiga: 'antitissuetransglutaminaseiga', transglutaminskaigg: 'antitissuetransglutaminaseigg',
+  kalprotektin: 'calprotectin', nutritivnipanel: 'alleisascreennutritivnipanel', inhalatornipanel: 'alleisascreeninhalatornipanel', intolerancijanahranu54: 'fooddetective', anticcphs: 'anticcp', freetestosteron: 'freetestosterone', amilazaurin: 'amilaza'
+};
+const U_DROP = /\b(at|ukupni|ukupna|ukupan|totalni|total|komplement|gondii)\b/g;
+function uBase(s) {
+  return norm(s).replace(/β/g, 'beta').replace(/\(\s*\d+\s*testova\s*\)/g, ' ').replace(/[–—]/g, '-');
+}
+function uSquash(s) { return s.replace(U_DROP, ' ').replace(/[^a-z0-9]+/g, ''); }
+function uKeys(name, isItem) {
+  const b = uBase(name);
+  const keys = new Set();
+  const noPar = b.replace(/\([^)]*\)/g, ' ');
+  const full = noPar.replace(/[^a-z0-9]+/g, '');
+  const sq = uSquash(noPar);
+  if (!isItem && (U_ALIAS[full] || U_ALIAS[sq])) return [U_ALIAS[full] || U_ALIAS[sq]];
+  if (sq) keys.add(sq);
+  (b.match(/\(([^)]*)\)/g) || []).forEach(p => { const k = uSquash(p.slice(1, -1)); if (k.length >= 2) keys.add(k); });
+  if (!isItem && sq) keys.add('anti' + sq);
+  return [...keys];
+}
+function usageItems() {
+  return list('items').filter(i => data.devices[i.deviceId] && itemCat(i) === 'reag');
+}
+// analysisId -> [itemIds] that it matches automatically
+function usageAuto(rep) {
+  const idx = {};
+  usageItems().forEach(i => uKeys(i.name, true).forEach(k => { (idx[k] = idx[k] || new Set()).add(i.id); }));
+  const out = {};
+  usageRows(rep).forEach(r => {
+    const s = new Set();
+    uKeys(r.name, false).forEach(k => (idx[k] || []).forEach(id => s.add(id)));
+    if (s.size) out[r.id] = [...s];
+  });
+  return out;
+}
+function usageMapFor(rep) {
+  const manual = (data.settings && data.settings.usageMap) || {};
+  const auto = usageAuto(rep);
+  const byItem = {}, maybe = {};
+  Object.entries(auto).forEach(([aid, ids]) => {
+    if (ids.length === 1) (byItem[ids[0]] = byItem[ids[0]] || []).push(aid);
+    else ids.forEach(id => (maybe[id] = maybe[id] || []).push(aid));
+  });
+  Object.entries(manual).forEach(([id, arr]) => { byItem[id] = Object.values(arr || {}); delete maybe[id]; });
+  return { byItem, maybe, manual };
+}
+function usageCalc(rep) {
+  const s = data.settings || {};
+  const days = Number(s.usageDays) || 30, reserve = s.usageReserve == null ? 15 : Number(s.usageReserve);
+  const subtract = s.usageNoStock ? false : true;
+  const rows = {}; usageRows(rep).forEach(r => { rows[r.id] = r; });
+  const { byItem, maybe } = usageMapFor(rep);
+  const lines = [];
+  usageItems().forEach(i => {
+    const aids = (byItem[i.id] || []).filter(a => rows[a]);
+    const cnt = aids.reduce((n, a) => n + rows[a].n, 0);
+    const monthly = cnt * days / (rep.days || 30);
+    const need = Math.ceil(monthly * (1 + reserve / 100));
+    const pb = Number(i.perBox) || 0;
+    const have = subtract && i.stockAt ? (pb ? Number(i.stock) * pb : Number(i.stock)) : 0;
+    const pend = PENDING[i.id] ? PENDING[i.id].qty * (pb || 1) : 0;
+    const packs = aids.length ? (pb ? Math.max(0, Math.ceil((need - have - pend) / pb - 1e-9)) : null) : null;
+    lines.push({ i, aids, cnt, monthly, need, have, pend, pb, packs, maybe: (maybe[i.id] || []).filter(a => rows[a]) });
+  });
+  return { lines, rows, days, reserve, subtract };
+}
+function usageHtml() {
+  const rep = curUsage();
+  const pick = `<label class="btn btn-primary">${rep ? 'Uvezi novi PDF' : 'Izaberi PDF fajl'}<input type="file" accept="application/pdf,.pdf" class="hidden" onchange="importUsagePdf(this.files[0]);this.value=''"></label>`;
+  if (!rep) return `<div class="card empty u-drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();importUsagePdf(event.dataTransfer.files[0])">
+      <h3>Projekcija potrošnje za mesec dana</h3>
+      <p>Uvezite PDF izveštaj iz laboratorijskog programa — <b>„Bilans po analizama”</b> (Naziv · Broj analiza) za neki period, npr. prošli mesec.
+      Aplikacija poveže analize sa reagensima iz kataloga, preračuna na mesec dana, doda rezervu, oduzme ono što ima sa popisa i predloži koliko pakovanja treba naručiti.</p>
+      <div style="margin-top:12px">${pick}</div><p class="small muted" style="margin-top:8px">Možete i prevući PDF ovde.</p></div>`;
+  const c = usageCalc(rep);
+  const sel = state.usageSup || 'all';
+  const sups = suppliers().filter(s => c.lines.some(l => l.aids.length && data.devices[l.i.deviceId].supplierId === s.id));
+  const chips = [['all', 'Svi dobavljači'], ...sups.map(s => [s.id, s.name])].map(([k, l]) => `<button class="fchip ${sel === k ? 'active' : ''}" onclick="state.usageSup='${k}';render()">${esc(l)}</button>`).join('');
+  const shown = c.lines.filter(l => sel === 'all' || data.devices[l.i.deviceId].supplierId === sel);
+  const linked = shown.filter(l => l.aids.length), unlinked = shown.filter(l => !l.aids.length);
+  const chk = state.usageChk || (state.usageChk = {});
+  const v = x => Math.round(x).toLocaleString('sr-RS');
+  const aChip = a => `<span class="u-a">${esc(a.replace(/ #\d+$/, ''))} <b>${v(c.rows[a].n)}</b></span>`;
+  const groups = {};
+  linked.forEach(l => { const d = data.devices[l.i.deviceId]; const k = d.supplierId + '|' + l.i.deviceId; (groups[k] = groups[k] || []).push(l); });
+  const body = Object.entries(groups).sort((a, b) => {
+    const da = data.devices[a[1][0].i.deviceId], db = data.devices[b[1][0].i.deviceId];
+    return ((data.suppliers[da.supplierId] || {}).order || 0) - ((data.suppliers[db.supplierId] || {}).order || 0) || (da.order || 0) - (db.order || 0);
+  }).map(([k, arr]) => {
+    const d = data.devices[arr[0].i.deviceId];
+    return `<tr class="dev"><td colspan="7"><span class="sdot" style="background:${supColor(d.supplierId)}"></span>${esc((data.suppliers[d.supplierId] || {}).name || '')} · ${esc(d.name)}</td></tr>` + arr.sort((a, b) => byName(a.i, b.i)).map(l => {
+      const on = chk[l.i.id] != null ? chk[l.i.id] : l.packs > 0;
+      const qty = state.usageQty && state.usageQty[l.i.id] != null ? state.usageQty[l.i.id] : l.packs;
+      return `<tr class="${l.packs > 0 ? 'u-go' : ''}">
+        <td class="u-chk"><input type="checkbox" ${on ? 'checked' : ''} ${l.packs === null ? 'disabled' : ''} onchange="state.usageChk['${l.i.id}']=this.checked;updUsageSum()"></td>
+        <td><b>${esc(l.i.name)}</b><div class="u-as">${l.aids.map(aChip).join('')} <button class="linkish" onclick="openUsageMap('${l.i.id}')" title="Koje analize troše ovaj reagens">izmeni</button></div></td>
+        <td class="c" data-l="Za ${c.days} dana">${v(l.need)}<div class="sub">${v(l.monthly)} + ${c.reserve}%</div></td>
+        <td class="c" data-l="Ima">${l.i.stockAt && c.subtract ? v(l.have) : '<span class="muted">—</span>'}${l.i.stockAt && c.subtract ? `<div class="sub">${fmtDate(l.i.stockAt, false)}</div>` : ''}${l.pend ? `<div class="sub">+ ${v(l.pend)} na putu</div>` : ''}</td>
+        <td class="c" data-l="Test/pak">${l.pb ? l.pb : `<input class="pi min" type="number" min="1" inputmode="numeric" placeholder="?" title="Koliko testova ima u pakovanju" onchange="popisField('${l.i.id}','perBox',this.value);render()">`}</td>
+        <td class="c u-q" data-l="Naručiti">${l.packs === null ? '<span class="muted small">upiši test/pak</span>' : `<input class="pi u-qty" type="number" min="0" inputmode="numeric" value="${qty}" oninput="(state.usageQty=state.usageQty||{})['${l.i.id}']=this.value===''?0:Math.max(0,Math.round(this.value));state.usageChk['${l.i.id}']=+this.value>0;this.closest('tr').querySelector('.u-chk input').checked=+this.value>0;updUsageSum()"> <small>${esc(l.i.unit || 'kom')}</small>`}</td>
+      </tr>`;
+    }).join('');
+  }).join('');
+  const usedA = new Set(c.lines.flatMap(l => l.aids));
+  const freeA = usageRows(rep).filter(r => !usedA.has(r.id)).sort((a, b) => b.n - a.n);
+  const opts = usageItems().sort((a, b) => byName(a, b)).map(i => `<option value="${i.id}">${esc(i.name)} — ${esc(data.devices[i.deviceId].name)}</option>`).join('');
+  const reports = usageReports();
+  return `<div class="u-head card">
+      <div class="grow">
+        <h2>Projekcija potrošnje</h2>
+        <div class="small muted">${esc(rep.file || 'PDF')} · ${rep.from ? `${fmtDate(rep.from, false)} – ${fmtDate(rep.to, false)} (${rep.days} dana)` : `${rep.days} dana`} · ${usageRows(rep).length} analiza · uvezeno ${fmtDate(rep.at, false)}</div>
+        ${reports.length > 1 ? `<div class="hist-filter" style="margin-top:6px">${reports.slice(0, 6).map(r => `<button class="fchip ${r.id === rep.id ? 'active' : ''}" onclick="state.usageId='${r.id}';render()">${r.from ? fmtDate(r.from, false).slice(3) : fmtDate(r.at, false)}</button>`).join('')}</div>` : ''}
+      </div>
+      <div class="u-set">
+        <label>Za <input class="pi" type="number" min="1" value="${c.days}" onchange="save({'settings/usageDays':Math.max(1,Math.round(this.value))||30});state.usageQty={};state.usageChk={}"> dana</label>
+        <label>Rezerva <input class="pi" type="number" min="0" value="${c.reserve}" title="Za kontrole, kalibracije i ponavljanja" onchange="save({'settings/usageReserve':Math.max(0,Math.round(this.value))});state.usageQty={};state.usageChk={}"> %</label>
+        <label class="row"><input type="checkbox" ${c.subtract ? 'checked' : ''} onchange="save({'settings/usageNoStock':this.checked?null:true});state.usageQty={};state.usageChk={}"> oduzmi stanje sa popisa</label>
+        ${pick}
+      </div>
+    </div>
+    ${sups.length > 1 ? `<div class="hist-filter">${chips}</div>` : ''}
+    ${linked.length ? `<div class="card u-card"><table class="items u-table"><thead><tr><th></th><th>Reagens · analize iz izveštaja</th><th class="c">Treba za ${c.days} dana<br><small>testova</small></th><th class="c">Ima<br><small>testova</small></th><th class="c">Test/pak</th><th class="c">Naručiti</th></tr></thead><tbody>${body}</tbody></table></div>
+    <div class="u-bar"><div class="grow" id="u-sum"></div>
+      <label class="row small"><input type="checkbox" id="u-use" checked> upiši mesečnu potrošnju u katalog (za štampu)</label>
+      <button class="btn" onclick="printUsage()">${IC.print} Štampaj</button>
+      <button class="btn btn-accent" onclick="usageToCart()">Ubaci u listu trebovanja</button></div>`
+    : `<div class="card empty"><h3>Nijedan reagens nije povezan</h3><p>Povežite analize iz izveštaja sa reagensima ispod.</p></div>`}
+    ${unlinked.length ? `<details class="card u-more"><summary>Reagensi bez podataka iz izveštaja (${unlinked.length})</summary>
+      <div class="u-list">${unlinked.sort((a, b) => byName(a.i, b.i)).map(l => `<div class="u-li"><span><b>${esc(l.i.name)}</b> <span class="small muted">${esc(data.devices[l.i.deviceId].name)}</span>${l.maybe.length ? ` <span class="small">— možda: ${l.maybe.map(a => `<button class="linkish" onclick="usageLink('${l.i.id}', ${esc(JSON.stringify(a))})">${esc(a)} (${v(c.rows[a].n)})</button>`).join(', ')}</span>` : ''}</span><button class="linkish" onclick="openUsageMap('${l.i.id}')">poveži</button></div>`).join('')}</div></details>` : ''}
+    ${freeA.length ? `<details class="card u-more"><summary>Analize koje nisu povezane ni sa jednim reagensom (${freeA.length})</summary>
+      <p class="small muted" style="margin:6px 0">Većina su analize koje se ne rade na vašim aparatima (mikrobiologija, spoljne laboratorije…). Ako neka troši reagens iz kataloga, izaberite ga.</p>
+      <div class="u-list">${freeA.map(r => `<div class="u-li"><span>${esc(r.name)} <b>${v(r.n)}</b></span><select class="input u-sel" onchange="if(this.value)usageLink(this.value, ${esc(JSON.stringify(r.id))})"><option value="">Poveži sa…</option>${opts}</select></div>`).join('')}</div></details>` : ''}
+    <p class="small muted" style="margin-top:10px">Računa se: broj analiza iz izveštaja preračunat na ${c.days} dana + ${c.reserve}% rezerve (kontrole, kalibracije, ponavljanja)${c.subtract ? ' − stanje sa poslednjeg popisa − ono što je na putu' : ''}, zaokruženo naviše na cela pakovanja. Brojeve u koloni „Naručiti” možete ručno promeniti.</p>`;
+}
+function updUsageSum() {
+  const el = document.getElementById('u-sum');
+  if (!el) return;
+  const rep = curUsage(); if (!rep) return;
+  const picked = usagePicked(rep);
+  const val = linesValue(picked.map(p => ({ price: itemPrice(p.i), qty: p.qty })));
+  el.innerHTML = `Izabrano: <b>${picked.length}</b> ${picked.length === 1 ? 'reagens' : 'reagenasa'}${val.priced ? ` · ${valueText(val)} bez PDV` : ''}`;
+}
+function usagePicked(rep) {
+  const c = usageCalc(rep), chk = state.usageChk || {}, q = state.usageQty || {};
+  return c.lines.filter(l => l.aids.length && l.packs !== null).map(l => ({ i: l.i, l, qty: q[l.i.id] != null ? q[l.i.id] : l.packs, on: chk[l.i.id] != null ? chk[l.i.id] : l.packs > 0 }))
+    .filter(p => p.on && p.qty > 0 && (state.usageSup === 'all' || !state.usageSup || data.devices[p.i.deviceId].supplierId === state.usageSup));
+}
+function usageToCart() {
+  const rep = curUsage(); if (!rep) return;
+  const picked = usagePicked(rep);
+  const writeUse = document.getElementById('u-use') && document.getElementById('u-use').checked;
+  if (!picked.length && !writeUse) return toast('Ništa nije izabrano.', '');
+  const before = snapshot(), up = {};
+  picked.forEach(p => { up['cart/' + p.i.id] = { qty: p.qty, at: Date.now() }; });
+  if (writeUse) usageCalc(rep).lines.forEach(l => { if (l.aids.length) up[`items/${l.i.id}/use`] = Math.round(l.monthly); });
+  save(up);
+  undoable(`U listu ${picked.length === 1 ? 'ubačen 1 reagens' : `ubačeno ${picked.length} reagenasa`}${writeUse ? ' · potrošnja upisana u katalog' : ''}.`, before);
+  state.usageChk = {}; state.usageQty = {};
+  setView('katalog');
+  if (window.innerWidth <= 900) toggleCart(true);
+}
+function usageLink(itemId, aid) {
+  const rep = curUsage(); if (!rep) return;
+  const cur = usageMapFor(rep).byItem[itemId] || [];
+  if (!cur.includes(aid)) save({ ['settings/usageMap/' + itemId]: [...cur, aid] });
+  toast('Povezano ✔', 'ok');
+}
+function openUsageMap(itemId) {
+  const rep = curUsage(); const i = data.items[itemId]; if (!rep || !i) return;
+  const cur = new Set(usageMapFor(rep).byItem[itemId] || []);
+  const auto = usageAuto(rep);
+  const rows = usageRows(rep).sort((a, b) => (cur.has(b.id) - cur.has(a.id)) || ((auto[b.id] || []).includes(itemId) - (auto[a.id] || []).includes(itemId)) || a.name.localeCompare(b.name, 'sr'));
+  openModal('Analize za: ' + esc(i.name), `
+    <p class="small muted" style="margin:0 0 8px">Štiklirajte analize iz izveštaja koje troše ovaj reagens (${esc(data.devices[i.deviceId].name)}). Zbir njihovog broja je mesečna potrošnja.</p>
+    <input class="input" id="um-q" placeholder="Pretraži analize…" oninput="const q=norm(this.value);document.querySelectorAll('.um-r').forEach(r=>r.style.display=norm(r.dataset.n).includes(q)?'':'none')">
+    <div class="um-list">${rows.map(r => `<label class="row um-r" data-n="${esc(r.name)}"><input type="checkbox" value="${esc(r.id)}" ${cur.has(r.id) ? 'checked' : ''}> ${esc(r.name)} <span class="small muted">· ${r.n}</span></label>`).join('')}</div>
+    <div class="modal-foot">
+      ${(data.settings.usageMap || {})[itemId] ? `<button class="linkish" onclick="save({'settings/usageMap/${itemId}':null});closeModal()">Vrati automatski</button>` : ''}
+      <button class="btn" onclick="closeModal()">Otkaži</button>
+      <button class="btn btn-primary" onclick="saveUsageMap('${itemId}')">Sačuvaj</button>
+    </div>`, true);
+}
+function saveUsageMap(itemId) {
+  const ids = [...document.querySelectorAll('.um-list input:checked')].map(x => x.value);
+  save({ ['settings/usageMap/' + itemId]: ids.length ? ids : ['-'] });
+  closeModal();
+}
+function printUsage() {
+  const rep = curUsage(); if (!rep) return;
+  const c = usageCalc(rep), q = state.usageQty || {};
+  const v = x => Math.round(x).toLocaleString('sr-RS');
+  const ls = c.lines.filter(l => l.aids.length && (state.usageSup === 'all' || !state.usageSup || data.devices[l.i.deviceId].supplierId === state.usageSup));
+  const byDev = {};
+  ls.forEach(l => { const d = data.devices[l.i.deviceId]; const k = ((data.suppliers[d.supplierId] || {}).name || '') + ' · ' + d.name; (byDev[k] = byDev[k] || []).push(l); });
+  const body = Object.entries(byDev).map(([k, arr]) => `<h3>${esc(k)}</h3><table><thead><tr><th>Reagens</th><th>Analiza (period)</th><th>Treba za ${c.days} d.</th><th>Ima</th><th>Test/pak</th><th>Naručiti</th></tr></thead><tbody>
+    ${arr.sort((a, b) => byName(a.i, b.i)).map(l => `<tr><td>${esc(l.i.name)}</td><td>${v(l.cnt)}</td><td>${v(l.need)}</td><td>${l.i.stockAt && c.subtract ? v(l.have) : ''}</td><td>${l.pb || ''}</td><td><b>${l.packs === null ? '' : (q[l.i.id] != null ? q[l.i.id] : l.packs) || ''}</b></td></tr>`).join('')}</tbody></table>`).join('');
+  printHtml(`<!doctype html><html><head><meta charset="utf-8"><title>Projekcija potrošnje</title><style>
+    @page{margin:10mm} body{font:9pt Arial,sans-serif;color:#000} h2{font-size:13pt;margin:0 0 2px} .m{margin:0 0 8px;color:#333}
+    h3{font-size:10pt;margin:10px 0 3px} table{width:100%;border-collapse:collapse} tr{break-inside:avoid}
+    th,td{border:1px solid #777;padding:2px 5px;text-align:center} th:first-child,td:first-child{text-align:left}
+  </style></head><body><h2>Projekcija potrošnje za ${c.days} dana</h2><p class="m">Na osnovu: ${esc(rep.file || '')} ${rep.from ? `(${fmtDate(rep.from, false)} – ${fmtDate(rep.to, false)})` : ''} · rezerva ${c.reserve}%${c.subtract ? ' · oduzeto stanje sa popisa' : ''}</p>${body}</body></html>`);
 }
 
 /* ---------- finished counts: review ---------- */
