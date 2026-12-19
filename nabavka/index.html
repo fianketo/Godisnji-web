@@ -232,7 +232,19 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .pr-table tr.pr-dev td { background: var(--surface2); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .pr-table tr.pr-go td { background: rgba(244,114,48,.08); }
 .pr-table .ok { color: var(--success); }
-.t-has { color: var(--success); font-weight: 600; }
+.t-has { color: var(--success); font-weight: 700; }
+.cnt-legend { display: flex; gap: 14px; margin: -2px 0 8px; }
+.cnt-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.cnt-legend .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.cnt-legend .sw.done { background: color-mix(in srgb, var(--success) 30%, var(--surface2)); border: 1px solid var(--success); }
+.cnt-legend .sw.draft { background: color-mix(in srgb, var(--warning) 30%, var(--surface2)); border: 1px solid var(--warning); }
+.tile.cnt, .lrow.cnt { background: color-mix(in srgb, var(--success) 12%, var(--surface2)); border-color: color-mix(in srgb, var(--success) 55%, transparent); }
+.tile.cnt-draft, .lrow.cnt-draft { background: color-mix(in srgb, var(--warning) 14%, var(--surface2)); border-color: color-mix(in srgb, var(--warning) 60%, transparent); }
+.tile.in.cnt, .tile.in.cnt-draft { background: var(--primary-light); border-color: var(--primary); }
+.tile.in.cnt { box-shadow: inset 4px 0 0 var(--primary), inset -4px 0 0 var(--success); }
+.tile.in.cnt-draft { box-shadow: inset 4px 0 0 var(--primary), inset -4px 0 0 var(--warning); }
+.popis tr.prow.counted td { background: color-mix(in srgb, var(--success) 10%, transparent); }
+.popis tr.prow.counted td.pname { box-shadow: inset 3px 0 0 var(--success); }
 .need { font-weight: 800; font-size: 16px; color: var(--text3); min-width: 40px; display: inline-block; }
 .need.go { color: var(--accent2); }
 .need.ok { color: var(--success); font-size: 14px; }
@@ -588,6 +600,8 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
   .popis-bar .btn { flex: 1; }
   .popis tr.prow { display: grid; grid-template-columns: 1fr 1fr 1fr 64px; gap: 6px 8px; padding: 10px 2px; border-top: 1px solid var(--border); align-items: end; }
   .popis tr.prow td { border: 0; padding: 0; }
+  .popis tr.prow.counted { background: color-mix(in srgb, var(--success) 10%, transparent); box-shadow: inset 3px 0 0 var(--success); border-radius: 6px; padding-left: 8px; }
+  .popis tr.prow.counted td, .popis tr.prow.counted td.pname { background: none; box-shadow: none; }
   .popis tr.prow td.pname { grid-column: 1 / -1; font-weight: 600; font-size: 15px; }
   .popis tr.prow td.c::before { content: attr(data-l); display: block; font-size: 10.5px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
   .popis tr.prow .pi { width: 100%; height: 42px; font-size: 17px; }
@@ -685,6 +699,7 @@ let devSel = lsGet('nabavka-dev') || {};   // supId -> deviceId | 'all'
 let viewMode = lsGet('nabavka-viewmode') || 'tiles';   // 'tiles' | 'list'
 function setViewMode(m) { viewMode = m; lsSet('nabavka-viewmode', m); render(); }
 let pulseId = null;
+let COUNTED = {};       // itemId -> 'draft' (popis in progress) | 'done' (in the supplier's latest popis, last 30 days)
 let DUE = {};           // itemId -> { every, since, qty } for items that are usually re-ordered about now
 let dragIds = null;
 let state = { popisDev: null, repRange: '12m', repSup: 'all', repAll: false, sel: {}, view: 'katalog', sup: null, edit: false, popis: null, search: '', histSup: 'all', histStatus: 'all', cartOpen: false };
@@ -849,6 +864,7 @@ function setView(v) { const ch = state.view !== v; state.view = v; render(); win
 function render() {
   PENDING = pendingMap();
   DUE = dueMap();
+  COUNTED = countedMap();
   const searchFocused = document.activeElement && document.activeElement.id === 'search';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
   document.getElementById('banner').innerHTML = bannerHtml();
@@ -988,7 +1004,10 @@ function supplierHtml(s, supId) {
   const nd = state.edit ? findDupes().length : 0;
   const nDraft = state.edit ? 0 : popisDraftCount(supId);
   const draftNote = nDraft ? `<div class="dup-hint draft-hint">Popis u toku — upisano <b>${nDraft}</b> ${nDraft === 1 ? 'artikal' : 'artikala'}${cloudOn() ? ' (vidi se sa svih uređaja)' : ''}. <button class="btn btn-sm btn-primary" onclick="startPopis('${supId}')">Nastavi popis</button></div>` : '';
-  const hint = draftNote + (state.edit
+  const allIt = devs.flatMap(d => itemsOf(d.id));
+  const nDone = allIt.filter(i => COUNTED[i.id] === 'done').length, nDr = allIt.filter(i => COUNTED[i.id] === 'draft').length;
+  const legend = !state.edit && (nDone || nDr) ? `<div class="cnt-legend small muted">${nDone ? `<span><i class="sw done"></i>popisano (${nDone})</span>` : ''}${nDr ? `<span><i class="sw draft"></i>popis u toku (${nDr})</span>` : ''}</div>` : '';
+  const hint = draftNote + legend + (state.edit
     ? (nd ? `<div class="dup-hint">Pronađeno ${nd} ${nd === 1 ? 'moguć duplikat' : 'mogućih duplikata'} (skoro isti nazivi). <button class="btn btn-sm" onclick="openDupes()">Pregledaj</button></div>` : '') + `<div class="edit-help"><span><b>Naziv</b> menjaš direktno u polju (Enter)</span><span><b>Grupu</b> biraš iz menija ispod naziva</span><span>⠿ <b>Prevuci</b> pločicu u drugu grupu ili na tab aparata</span><span>☑ <b>Štikliraj više</b> za premeštanje/brisanje odjednom</span><span>⋯ šifra, količina, minimum</span><span>briše (može ↩ Poništi)</span></div>`
     : (!cartEntries().length && nItems ? `<p class="hint">Klik na pločicu stavlja artikal u listu — svaki sledeći klik dodaje još 1; − smanjuje.</p>` : ''));
   return `<section class="sup-panel" style="border-top:4px solid ${supColor(supId)}"><div class="sup-head">
@@ -1115,8 +1134,8 @@ function rowHtml(i) {
   const def = Number(i.qty) || 1;
   const unit = esc(i.unit || 'kom');
   const due = DUE[i.id] ? `<span class="mk mk-due" title="${esc(dueTitle(DUE[i.id]))}">naručiti</span> ` : '';
-  const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', itemPrice(i) ? fmtRsd(itemPrice(i)) : '', i.stockAt ? `<span class="t-has" title="Stanje sa popisa ${fmtDate(i.stockAt, false)}">ima ${fmtNum(i.stock)}</span>` : ''].filter(Boolean).join(' · ');
-  return `<div class="lrow ${q ? 'in' : ''}" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">
+  const meta = [i.stockAt ? `<span class="t-has" title="Stanje sa popisa ${fmtDate(i.stockAt, false)}">${stockText(i)}</span>` : '', i.perBox ? `${i.perBox} test/pak.` : '', itemPrice(i) ? fmtRsd(itemPrice(i)) : ''].filter(Boolean).join(' · ');
+  return `<div class="lrow ${q ? 'in' : ''}${cntClass(i)}" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">
     <div class="ln">${due}${esc(i.name)}</div>
     <div class="lm">${meta}</div>
     <div class="la">${q
@@ -1131,16 +1150,16 @@ function tileHtml(i) {
   const pend = PENDING[i.id];
   const marks =
     (DUE[i.id] ? `<span class="mk mk-due" title="${esc(dueTitle(DUE[i.id]))}">naručiti</span> ` : '');
-  const meta = [i.code ? '#' + esc(i.code) : '', i.perBox ? `${i.perBox} test/pak.` : '', !q && def > 1 ? `×${def} ${unit}` : '', i.stockAt ? `<span class="t-has" title="Stanje sa popisa ${fmtDate(i.stockAt, false)}">ima ${fmtNum(i.stock)}</span>` : ''].filter(Boolean).join(' · ');
+  const meta = [i.stockAt ? `<span class="t-has" title="Stanje sa popisa ${fmtDate(i.stockAt, false)}">${stockText(i)}</span>` : '', i.perBox ? `${i.perBox} test/pak.` : '', !q && def > 1 ? `×${def} ${unit}` : ''].filter(Boolean).join(' · ');
   const body = `<div class="t-name" title="${esc(i.name)}${itemPrice(i) ? ' · ' + fmtRsd(itemPrice(i)) + ' bez PDV' : ''}">${state.edit ? '' : ''}${marks}${esc(i.name)}</div>${meta ? `<div class="t-meta">${meta}</div>` : ''}`;
   if (state.edit) return `<button class="tile editing" onclick="openItemModal('${i.deviceId}','${i.id}')" title="Uredi artikal">${body}</button>`;
-  if (q) return `<div class="tile in" data-item="${i.id}" role="button" tabindex="0" title="Svaki klik dodaje još 1 ${unit}" onclick="addToCart('${i.id}')" onkeydown="if(event.key==='Enter')addToCart('${i.id}')">
+  if (q) return `<div class="tile in${cntClass(i)}" data-item="${i.id}" role="button" tabindex="0" title="Svaki klik dodaje još 1 ${unit}" onclick="addToCart('${i.id}')" onkeydown="if(event.key==='Enter')addToCart('${i.id}')">
       ${body}
       <div class="tq"><span class="step">
         <button onclick="event.stopPropagation();stepQty('${i.id}',-1)" aria-label="Manje" title="Manje">−</button><b>${q}</b><button onclick="event.stopPropagation();stepQty('${i.id}',1)" aria-label="Više" title="Više">+</button></span><small>${unit}</small>
       </div>
     </div>`;
-  return `<button class="tile" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">${body}</button>`;
+  return `<button class="tile${cntClass(i)}" data-item="${i.id}" onclick="addToCart('${i.id}')" title="Dodaj u listu: ${def} ${unit}">${body}</button>`;
 }
 function toggleDev(id) {
   if (state.edit) return;
@@ -1476,6 +1495,7 @@ function popisCalc(id) {
   const n = popisNeed(id), stock = popisStock(id);
   const el = document.getElementById('pn-' + id);
   el.className = 'need' + (n === null ? '' : n > 0 ? ' go' : ' ok');
+  const tr = el.closest('tr'); if (tr) tr.classList.toggle('counted', stock !== null);
   el.textContent = n === null ? '—' : n > 0 ? n : '✓';
   document.getElementById('ph-' + id).textContent = stock === null ? '' : `ima ${fmtNum(stock)}`;
   const ids = new Set(devicesOf(state.popis).flatMap(d => itemsOf(d.id).map(i => i.id)));
@@ -1530,6 +1550,20 @@ function applyPopis(supId) {
 }
 
 /* ---------- finished counts: review ---------- */
+function countedMap() {
+  const out = {}, latest = {};
+  list('popisi').forEach(x => { if (!latest[x.supId] || x.at > latest[x.supId].at) latest[x.supId] = x; });
+  Object.values(latest).forEach(x => { if (Date.now() - x.at < 30 * 864e5) Object.keys(x.lines || {}).forEach(id => { out[id] = 'done'; }); });
+  Object.keys(data.popis || {}).forEach(id => { out[id] = 'draft'; });
+  return out;
+}
+// what the last count found, in the unit people count in (tests when the pack size is known)
+function stockText(i) {
+  if (!i.stockAt) return '';
+  if (i.perBox) return `ima ${Math.round(Number(i.stock) * Number(i.perBox))} test`;
+  return `ima ${fmtNum(i.stock)} ${esc(i.unit || 'kom')}`;
+}
+function cntClass(i) { return COUNTED[i.id] === 'done' ? ' cnt' : COUNTED[i.id] === 'draft' ? ' cnt-draft' : ''; }
 function popisResultRows(rec) {
   const ls = Object.entries(rec.lines || {}).map(([id, l]) => ({ id, ...l })).sort((a, b) => (a.n || 0) - (b.n || 0));
   const byDev = {};
