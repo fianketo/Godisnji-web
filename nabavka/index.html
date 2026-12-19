@@ -250,6 +250,10 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .u-a { font-size: 11.5px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 1px 8px; color: var(--text2); }
 .u-a b { color: var(--text); }
 .u-bar { position: sticky; bottom: 12px; z-index: 15; margin: 12px 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 2px solid var(--accent2); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow); }
+.u-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.u-part { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 4px 3px 10px; }
+.u-part button { border: 0; background: transparent; color: var(--text3); font-size: 15px; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; }
+.u-part button:hover { background: var(--danger); color: #fff; }
 .u-bar .grow { flex: 1 1 220px; min-width: 0; }
 .u-more { padding: 10px 14px; margin-top: 10px; }
 .u-more summary { cursor: pointer; font-weight: 600; }
@@ -1639,22 +1643,64 @@ function parseUsageLines(lines) {
   const days = from && to ? Math.round((to - from) / 864e5) + 1 : 30;
   return { rows, from, to, days, title };
 }
-async function importUsagePdf(file) {
-  if (!file) return;
+// Several PDFs (e.g. two labs / two programs for the same month) are summed into one report.
+async function importUsagePdf(files, addTo) {
+  files = [...(files || [])].filter(Boolean);
+  if (!files.length) return;
   try {
-    toast('Čitam PDF…', '');
-    const rep = parseUsageLines(await pdfLines(file));
-    if (rep.rows.length < 3) throw new Error('U PDF-u nisam našao tabelu „Naziv — Broj analiza”.');
-    const id = newId();
-    save({ ['usage/' + id]: { at: Date.now(), file: file.name, from: rep.from, to: rep.to, days: rep.days, title: rep.title, rows: rep.rows } });
+    toast(files.length > 1 ? `Čitam ${files.length} PDF-a…` : 'Čitam PDF…', '');
+    const parts = {};
+    for (const f of files) {
+      const r = parseUsageLines(await pdfLines(f));
+      if (r.rows.length < 3) throw new Error(`U „${f.name}” nisam našao tabelu „Naziv — Broj analiza”.`);
+      parts[newId()] = { file: f.name, at: Date.now(), from: r.from, to: r.to, days: r.days, rows: r.rows };
+    }
+    const old = addTo && data.usage && data.usage[addTo];
+    const id = old ? addTo : newId();
+    const all = Object.assign({}, old ? usagePartsObj(old) : {}, parts);
+    const ps = Object.values(all);
+    const first = ps.filter(x => x.from).sort((a, b) => a.from - b.from)[0] || ps[0];
+    save({ ['usage/' + id]: { at: old ? old.at : Date.now(), from: first.from || null, to: first.to || null, days: first.days || 30, parts: all } });
     state.usageId = id;
     setView('potrosnja');
-    toast(`Uvezeno ${rep.rows.length} analiza${rep.from ? ` (${fmtDate(rep.from, false)} – ${fmtDate(rep.to, false)})` : ''} ✔`, 'ok');
+    const differ = ps.some(x => x.days !== (first.days || 30));
+    toast(`${old ? 'Dodato i sabrano' : 'Uvezeno'}: ${Object.keys(parts).length === 1 ? Object.values(parts)[0].file : Object.keys(parts).length + ' PDF-a'}${ps.length > 1 ? ` — ukupno ${ps.length} izveštaja se sabira` : ''}${differ ? ' (periodi se razlikuju — preračunato na isti broj dana)' : ''} ✔`, 'ok');
   } catch (e) { console.error(e); toast('PDF nije uvezen: ' + e.message, 'error'); }
+}
+function usagePartsObj(rep) {
+  if (rep.parts) return rep.parts;
+  return { _: { file: rep.file, at: rep.at, from: rep.from, to: rep.to, days: rep.days, rows: rep.rows } };
+}
+function usageParts(rep) { return Object.entries(usagePartsObj(rep)).map(([pid, x]) => ({ pid, ...x })).sort((a, b) => (a.at || 0) - (b.at || 0)); }
+function removeUsagePart(id, pid) {
+  const rep = data.usage[id]; if (!rep) return;
+  const ps = usageParts(rep);
+  const left = ps.filter(x => x.pid !== pid);
+  if (!confirm(left.length ? `Izbaciti „${(ps.find(x => x.pid === pid) || {}).file}” iz zbira?` : 'Obrisati ovaj izveštaj?')) return;
+  const before = snapshot();
+  if (!left.length) save({ ['usage/' + id]: null });
+  else {
+    const obj = {}; left.forEach(x => { const { pid: k, ...v } = x; obj[k] = v; });
+    save({ ['usage/' + id]: { at: rep.at, from: left[0].from || null, to: left[0].to || null, days: left[0].days || 30, parts: obj } });
+  }
+  undoable('Izveštaj izbačen.', before);
 }
 function usageReports() { return list('usage').sort((a, b) => (b.to || b.at) - (a.to || a.at) || b.at - a.at); }
 function curUsage() { const all = usageReports(); return all.find(r => r.id === state.usageId) || all[0] || null; }
-function usageRows(rep) { return Object.values(rep.rows || {}).filter(r => r && r.name); }
+// rows of all parts summed by name, each part scaled to the report's period
+function usageRows(rep) {
+  const base = rep.days || 30, out = {};
+  usageParts(rep).forEach(pt => {
+    const f = base / (pt.days || base);
+    Object.values(pt.rows || {}).forEach(r => {
+      if (!r || !r.name) return;
+      const id = r.id || r.name;
+      const o = out[id] || (out[id] = { id, name: r.name, n: 0 });
+      o.n += (Number(r.n) || 0) * f;
+    });
+  });
+  return Object.values(out).map(r => ({ ...r, n: Math.round(r.n) }));
+}
 
 // name matching: analysis names from the lab report ↔ reagent names in the catalog
 const U_ALIAS = {
@@ -1733,12 +1779,13 @@ function usageCalc(rep) {
 }
 function usageHtml() {
   const rep = curUsage();
-  const pick = `<label class="btn btn-primary">${rep ? 'Uvezi novi PDF' : 'Izaberi PDF fajl'}<input type="file" accept="application/pdf,.pdf" class="hidden" onchange="importUsagePdf(this.files[0]);this.value=''"></label>`;
-  if (!rep) return `<div class="card empty u-drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();importUsagePdf(event.dataTransfer.files[0])">
+  const pick = `<label class="btn ${rep ? '' : 'btn-primary'}" title="Novi mesec — može se izabrati više PDF-ova odjednom, sabiraju se">${rep ? 'Novi mesec' : 'Izaberi PDF fajl(ove)'}<input type="file" accept="application/pdf,.pdf" multiple class="hidden" onchange="importUsagePdf(this.files);this.value=''"></label>`;
+  if (!rep) return `<div class="card empty u-drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();importUsagePdf(event.dataTransfer.files)">
       <h3>Projekcija potrošnje za mesec dana</h3>
       <p>Uvezite PDF izveštaj iz laboratorijskog programa — <b>„Bilans po analizama”</b> (Naziv · Broj analiza) za neki period, npr. prošli mesec.
       Aplikacija poveže analize sa reagensima iz kataloga, preračuna na mesec dana, doda rezervu, oduzme ono što ima sa popisa i predloži koliko pakovanja treba naručiti.</p>
-      <div style="margin-top:12px">${pick}</div><p class="small muted" style="margin-top:8px">Možete i prevući PDF ovde.</p></div>`;
+      <p>Ako imate <b>više PDF-ova za isti mesec</b> (npr. iz dva programa ili dve laboratorije), izaberite ih zajedno — brojevi se <b>sabiraju</b>. Drugi možete dodati i kasnije.</p>
+      <div style="margin-top:12px">${pick}</div><p class="small muted" style="margin-top:8px">Možete i prevući PDF-ove ovde.</p></div>`;
   const c = usageCalc(rep);
   const sel = state.usageSup || 'all';
   const sups = suppliers().filter(s => c.lines.some(l => l.aids.length && data.devices[l.i.deviceId].supplierId === s.id));
@@ -1775,7 +1822,9 @@ function usageHtml() {
   return `<div class="u-head card">
       <div class="grow">
         <h2>Projekcija potrošnje</h2>
-        <div class="small muted">${esc(rep.file || 'PDF')} · ${rep.from ? `${fmtDate(rep.from, false)} – ${fmtDate(rep.to, false)} (${rep.days} dana)` : `${rep.days} dana`} · ${usageRows(rep).length} analiza · uvezeno ${fmtDate(rep.at, false)}</div>
+        <div class="small muted">${rep.from ? `${fmtDate(rep.from, false)} – ${fmtDate(rep.to, false)} (${rep.days} dana)` : `${rep.days} dana`} · ${usageRows(rep).length} analiza${usageParts(rep).length > 1 ? ` · zbir ${usageParts(rep).length} izveštaja` : ''}</div>
+        <div class="u-parts">${usageParts(rep).map(pt => `<span class="u-part" title="${pt.from ? fmtDate(pt.from, false) + ' – ' + fmtDate(pt.to, false) : ''}">📄 ${esc(pt.file || 'PDF')} <b>${Object.values(pt.rows || {}).reduce((n, r) => n + (Number(r && r.n) || 0), 0).toLocaleString('sr-RS')}</b> anal.<button onclick="removeUsagePart('${rep.id}','${pt.pid}')" title="Izbaci iz zbira">×</button></span>`).join('')}
+          <label class="btn btn-sm btn-primary" title="Dodaj još jedan PDF za isti period — brojevi se sabiraju">＋ Dodaj PDF (sabira se)<input type="file" accept="application/pdf,.pdf" multiple class="hidden" onchange="importUsagePdf(this.files,'${rep.id}');this.value=''"></label></div>
         ${reports.length > 1 ? `<div class="hist-filter" style="margin-top:6px">${reports.slice(0, 6).map(r => `<button class="fchip ${r.id === rep.id ? 'active' : ''}" onclick="state.usageId='${r.id}';render()">${r.from ? fmtDate(r.from, false).slice(3) : fmtDate(r.at, false)}</button>`).join('')}</div>` : ''}
       </div>
       <div class="u-set">
@@ -1865,7 +1914,7 @@ function printUsage() {
     @page{margin:10mm} body{font:9pt Arial,sans-serif;color:#000} h2{font-size:13pt;margin:0 0 2px} .m{margin:0 0 8px;color:#333}
     h3{font-size:10pt;margin:10px 0 3px} table{width:100%;border-collapse:collapse} tr{break-inside:avoid}
     th,td{border:1px solid #777;padding:2px 5px;text-align:center} th:first-child,td:first-child{text-align:left}
-  </style></head><body><h2>Projekcija potrošnje za ${c.days} dana</h2><p class="m">Na osnovu: ${esc(rep.file || '')} ${rep.from ? `(${fmtDate(rep.from, false)} – ${fmtDate(rep.to, false)})` : ''} · rezerva ${c.reserve}%${c.subtract ? ' · oduzeto stanje sa popisa' : ''}</p>${body}</body></html>`);
+  </style></head><body><h2>Projekcija potrošnje za ${c.days} dana</h2><p class="m">Na osnovu: ${esc(usageParts(rep).map(x => x.file).join(' + '))} ${rep.from ? `(${fmtDate(rep.from, false)} – ${fmtDate(rep.to, false)})` : ''} · rezerva ${c.reserve}%${c.subtract ? ' · oduzeto stanje sa popisa' : ''}</p>${body}</body></html>`);
 }
 
 /* ---------- finished counts: review ---------- */

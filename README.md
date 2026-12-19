@@ -129,7 +129,8 @@ vraća i na drugom računaru.
 - **Potrošnja:** uvoz PDF-a „Bilans po analizama” iz laboratorijskog programa;
   analize se automatski povezuju sa reagensima (ručne izmene se pamte), broj
   analiza se preračuna na izabrani broj dana + rezerva − stanje sa popisa i
-  predloži broj pakovanja za Listu trebovanja. PDF se čita u pregledaču (pdf.js).
+  predloži broj pakovanja za Listu trebovanja. Više PDF-ova za isti period se
+  sabira (npr. dva programa). PDF se čita u pregledaču (pdf.js).
 - **Telefon + računar:** prijava OdmorPro administratorskim nalogom (⚙ Podešavanja →
   Telefon i računar) — podaci se čuvaju u istoj Firebase bazi pod `/nabavka`
   (pravilo u `database.rules.json`: samo admin) i usklađuju uživo. Popis se može
