@@ -1030,7 +1030,7 @@ function supplierHtml(s, supId) {
     s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : `<button class="warn-chip" onclick="openContacts()" title="Upišite mejl dobavljača">bez mejla — upiši</button>`,
     s.contact ? `<span>${esc(s.contact)}</span>` : '',
     s.phone ? `<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : '',
-    lastPopis ? `<span>Popis: <button class="linkish" onclick="openPopisResult('${lastPopis.id}')" title="Pogledaj poslednji završeni popis">${fmtDate(lastPopis.at, false)}</button></span>` : '',
+    lastPopis ? `<span>Popis: <button class="linkish" onclick="openPopisResult('${lastPopis.id}')" title="Pogledaj poslednji završeni popis">${fmtDate(lastPopis.at, false)}</button> <button class="linkish danger small" onclick="undoPopis('${lastPopis.id}')" title="Vrati stanje kakvo je bilo pre ovog popisa">poništi</button></span>` : '',
     last ? `<span>Poslednja: ${fmtDate(last.sentAt, false)} <button class="btn btn-sm btn-ghost" style="padding:2px 8px" onclick="repeatOrder('${last.id}')">Ponovi</button></span>` : ''
   ].filter(Boolean).join('');
   const nItems = devs.reduce((n, d) => n + itemsOf(d.id).length, 0);
@@ -1573,9 +1573,13 @@ function applyPopis(supId) {
       up[`items/${i.id}/stockStore`] = popisVal('ps-', i.id);
       up[`items/${i.id}/stockAt`] = Date.now();
       const need = popisNeed(i.id);
-      if (need > 0) { up['cart/' + i.id] = { qty: Math.max(need, cartQty(i.id)), at: Date.now() }; added++; }
+      const prevCart = cartQty(i.id) || 0;
+      if (need > 0) { up['cart/' + i.id] = { qty: Math.max(need, prevCart), at: Date.now() }; added++; }
       lines[i.id] = { name: i.name, dev: d.name, unit: i.unit || 'kom', a: popisVal('pa-', i.id), m: popisVal('ps-', i.id),
-        stock: Math.round(stock * 100) / 100, min: minR, need: need === null ? null : need, n: Object.keys(lines).length };
+        stock: Math.round(stock * 100) / 100, min: minR, need: need === null ? null : need, n: Object.keys(lines).length,
+        // what was there before, so the count can be undone later
+        prev: { stock: i.stock ?? null, stockDev: i.stockDev ?? null, stockStore: i.stockStore ?? null, stockAt: i.stockAt ?? null },
+        cartPrev: prevCart, cartSet: need > 0 ? Math.max(need, prevCart) : null };
     }
   }));
   if (counted) {
@@ -1938,6 +1942,40 @@ function popisResultRows(rec) {
   ls.forEach(l => { (byDev[l.dev] = byDev[l.dev] || []).push(l); });
   return { ls, byDev };
 }
+function isLatestPopis(id) {
+  const rec = data.popisi && data.popisi[id];
+  if (!rec) return false;
+  return !list('popisi').some(x => x.supId === rec.supId && x.at > rec.at);
+}
+// Undo a finished count: stock goes back to what it was before, the list loses what this count put in.
+function undoPopis(id) {
+  const rec = data.popisi && data.popisi[id];
+  if (!rec || !isLatestPopis(id)) return;
+  if (!confirm(`Poništiti popis ${rec.supName} od ${fmtDate(rec.at)}?\n\nStanje artikala se vraća na ono pre popisa, a iz Liste trebovanja se uklanja ono što je ovaj popis ubacio.`)) return;
+  const before = snapshot(), up = {};
+  // older counts (no saved "prev") fall back to the supplier's previous count
+  const older = list('popisi').filter(x => x.supId === rec.supId && x.at < rec.at).sort((a, b) => b.at - a.at)[0];
+  let removed = 0;
+  Object.entries(rec.lines || {}).forEach(([iid, l]) => {
+    const it = data.items[iid];
+    if (!it) return;
+    if (it.stockAt && it.stockAt > rec.at + 60000) return;   // counted again since — leave it
+    let pv = l.prev;
+    if (!pv) { const ol = older && older.lines && older.lines[iid]; pv = ol ? { stock: ol.stock, stockDev: ol.a, stockStore: ol.m, stockAt: older.at } : {}; }
+    ['stock', 'stockDev', 'stockStore', 'stockAt'].forEach(f => { up[`items/${iid}/${f}`] = pv[f] ?? null; });
+    const c = cartQty(iid);
+    const set = l.cartSet != null ? l.cartSet : (l.need > 0 ? l.need : null);
+    if (set != null && c === set) {
+      const back = l.cartPrev || 0;
+      up['cart/' + iid] = back ? { qty: back, at: Date.now() } : null;
+      removed++;
+    }
+  });
+  up['popisi/' + id] = null;
+  save(up);
+  closeModal();
+  undoable(`Popis je poništen${removed ? ` — iz liste uklonjeno ${removed} ${removed === 1 ? 'artikal' : 'artikala'}` : ''}.`, before);
+}
 function openPopisResult(id) {
   const rec = data.popisi && data.popisi[id];
   if (!rec) return;
@@ -1957,6 +1995,7 @@ function openPopisResult(id) {
     <div class="modal-foot">
       <button class="btn" onclick="printPopisResult('${id}')">${IC.print} Štampaj</button>
       ${need.length ? `<button class="btn" onclick="closeModal();toggleCart(true)">Lista trebovanja</button>` : ''}
+      ${isLatestPopis(id) ? `<button class="linkish danger" onclick="undoPopis('${id}')" title="Vrati stanje kakvo je bilo pre ovog popisa">Poništi popis</button>` : ''}
       <button class="btn btn-primary" onclick="closeModal()">U redu</button>
     </div>`, 'x');
 }
