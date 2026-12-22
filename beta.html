@@ -4305,10 +4305,59 @@ function saintIconSvg(s, width = 120) {
     <text x="60" y="150.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" font-weight="700" fill="#f6dc8e" letter-spacing=".4"${long ? ' textLength="100" lengthAdjust="spacingAndGlyphs"' : ''}>${escapeHtml(label)}</text>
   </svg>`;
 }
-// Icon for a group: the uploaded photo if there is one, else the drawing.
+// Real icons: public-domain images hot-linked from Wikimedia Commons (sources in slave/IZVORI.md).
+const SAINT_IMG = {
+ "ignjatije": "https://upload.wikimedia.org/wikipedia/commons/0/00/Ignatius_of_Antioch%2C_Ignatius_Theophoros.jpg",
+ "stevanjdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/012_Saint_Stephen_Icon_from_Saint_Paraskevi_Church_in_Langadas.jpg/330px-012_Saint_Stephen_Icon_from_Saint_Paraskevi_Church_in_Langadas.jpg",
+ "vasilije": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Basil_of_Caesarea_icon.jpg/330px-Basil_of_Caesarea_icon.jpg",
+ "jovanjdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Early_baroque_Serbian_orthodox_icon_of_Saint_John%2C_1760%2C_attributed_to_Mojsej_Popovic.jpg/330px-Early_baroque_Serbian_orthodox_icon_of_Saint_John%2C_1760%2C_attributed_to_Mojsej_Popovic.jpg",
+ "savindan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Bg_0341_Sveti-Sava_sveta-ikona.jpg/330px-Bg_0341_Sveti-Sava_sveta-ikona.jpg",
+ "tri-jerarha": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/3HolyHierarchs.jpg/330px-3HolyHierarchs.jpg",
+ "trifundan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Icon_of_Saint_Tryphon.jpg/330px-Icon_of_Saint_Tryphon.jpg",
+ "haralampije": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Ico_st.Harlamij.jpg/330px-Ico_st.Harlamij.jpg",
+ "simeon": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/%D0%A1%D0%B2._%D0%A1%D0%B0%D0%B2%D0%B0_%D0%B8_%D1%81%D0%B2._%D0%A1%D0%B8%D0%BC%D0%B5%D0%BE%D0%BD.jpg/330px-%D0%A1%D0%B2._%D0%A1%D0%B0%D0%B2%D0%B0_%D0%B8_%D1%81%D0%B2._%D0%A1%D0%B8%D0%BC%D0%B5%D0%BE%D0%BD.jpg",
+ "aleksije": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Alexios_of_Rome_Cretan_Icon.jpg",
+ "blagovesti": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Annunciation._Late_16th_century_illustration_by_a_South_Slavonic_painter.jpg/330px-Annunciation._Late_16th_century_illustration_by_a_South_Slavonic_painter.jpg",
+ "djurdjevdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/064_Saint_George_Icon_from_Saint_Paraskevi_Church_in_Langadas.jpg/330px-064_Saint_George_Icon_from_Saint_Paraskevi_Church_in_Langadas.jpg",
+ "markovdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/029_Saint_Mark_Icon_from_Saint_Paraskevi_Church_in_Langadas.jpg/330px-029_Saint_Mark_Icon_from_Saint_Paraskevi_Church_in_Langadas.jpg",
+ "jeremija": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/John_in_Korovniki_church_-_prophet_06_Jeremiah_%28c._1654%2C_Yaroslavl%29.jpg/330px-John_in_Korovniki_church_-_prophet_06_Jeremiah_%28c._1654%2C_Yaroslavl%29.jpg",
+ "nikola-letnji": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Nikola_zaraysk_n.novgorod.jpg/330px-Nikola_zaraysk_n.novgorod.jpg",
+ "cirilo-metodije": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Cyril_and_Methodius.jpg/330px-Cyril_and_Methodius.jpg",
+ "vidovdan": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Lazar_Hrebeljanovic.jpg",
+ "ivanjdan": "https://upload.wikimedia.org/wikipedia/commons/4/43/Icon_01024_Rozhdestvo_sv._Ioanna_Krestitelya.jpg",
+ "petrovdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Petr-and-Pavel.jpg/330px-Petr-and-Pavel.jpg",
+ "vraci-letnji": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Cosmas_and_Damian.jpg/330px-Cosmas_and_Damian.jpg",
+ "prokopije": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/S._Procopius_%28Greece%2C_17_c.%29.jpg/330px-S._Procopius_%28Greece%2C_17_c.%29.jpg",
+ "gavrilo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Archangel_Gabriel_Icon_wearing_sacred_blue.png/330px-Archangel_Gabriel_Icon_wearing_sacred_blue.png",
+ "kirik-julita": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Greek_Icon_of_Saints_Kyrikos_and_Ioulitte.jpg/330px-Greek_Icon_of_Saints_Kyrikos_and_Ioulitte.jpg",
+ "ilindan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Elijah_%2815_c.%2C_Yaroslavl_museum%29.jpg/330px-Elijah_%2815_c.%2C_Yaroslavl_museum%29.jpg",
+ "pantelejmon": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Saint_Pantaleon%2C_d._305%2C_full%2C_standing%2C_facing_slightly_right_LCCN2007681126.jpg/330px-Saint_Pantaleon%2C_d._305%2C_full%2C_standing%2C_facing_slightly_right_LCCN2007681126.jpg",
+ "preobrazenje": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Icon_of_the_Transfiguration_from_Saint_Catherine%27s%2C_Sinai.jpg/330px-Icon_of_the_Transfiguration_from_Saint_Catherine%27s%2C_Sinai.jpg",
+ "velika-gospojina": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Dormition-of-the-Theotokos_Icon.jpg/330px-Dormition-of-the-Theotokos_Icon.jpg",
+ "usekovanje": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Execution_of_John_the_Baptist_icon01.jpg/330px-Execution_of_John_the_Baptist_icon01.jpg",
+ "mala-gospojina": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Birth_of_Mary.jpg/330px-Birth_of_Mary.jpg",
+ "krstovdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Feast_of_the_Cross.jpg/330px-Feast_of_the_Cross.jpg",
+ "tomindan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Apostol_Toma_od_Ohrid.png/330px-Apostol_Toma_od_Ohrid.png",
+ "petkovdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Miraculous_Icon_of_Saint_Paraskevi%2C_Ierochori%2C_Kastoria.jpg/330px-Miraculous_Icon_of_Saint_Paraskevi%2C_Ierochori%2C_Kastoria.jpg",
+ "lukindan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Sv_ev_Luka.jpg/330px-Sv_ev_Luka.jpg",
+ "mitrovdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Saint_Demetrios%2C_icon_from_Vatopedi.png/330px-Saint_Demetrios%2C_icon_from_Vatopedi.png",
+ "vraci-jesenji": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Cosmas_of_Rome_by_O.Chirikov_%28Muz.ist.relig%29.jpg/330px-Cosmas_of_Rome_by_O.Chirikov_%28Muz.ist.relig%29.jpg",
+ "djurdjic": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/28_Saint_George_Icon_from_Saint_Paraskevi_Church_in_Adam.jpg/330px-28_Saint_George_Icon_from_Saint_Paraskevi_Church_in_Adam.jpg",
+ "arandjelovdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Mixail.jpg/330px-Mixail.jpg",
+ "mratindan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Baranjski-majstor-SvStefan-Decanski.jpg/330px-Baranjski-majstor-SvStefan-Decanski.jpg",
+ "zlatousti": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/%D0%A1%D0%92%D0%AF%D0%A2%D0%98%D0%A2%D0%95%D0%9B%D0%AC_%D0%98%D0%9E%D0%90%D0%9D%D0%9D_%D0%97%D0%9B%D0%90%D0%A2%D0%9E%D0%A3%D0%A1%D0%A2_1.jpg/330px-%D0%A1%D0%92%D0%AF%D0%A2%D0%98%D0%A2%D0%95%D0%9B%D0%AC_%D0%98%D0%9E%D0%90%D0%9D%D0%9D_%D0%97%D0%9B%D0%90%D0%A2%D0%9E%D0%A3%D0%A1%D0%A2_1.jpg",
+ "vavedenje": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Presentation_of_Mary%2C_II_Half_of_XIV_Century%2C_St_Mary_Perivleptos_Church%2C_Ohrid_Icon_Gallery.jpg/330px-Presentation_of_Mary%2C_II_Half_of_XIV_Century%2C_St_Mary_Perivleptos_Church%2C_Ohrid_Icon_Gallery.jpg",
+ "andrijevdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/089_Andrew_the_Apostle_Icon_from_Saint_Paraskevi_Church_in_Langadas.jpg/330px-089_Andrew_the_Apostle_Icon_from_Saint_Paraskevi_Church_in_Langadas.jpg",
+ "nikoljdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/13th-century_unknown_painters_-_Icon_of_St_Nicholas_-_WGA23492.jpg/330px-13th-century_unknown_painters_-_Icon_of_St_Nicholas_-_WGA23492.jpg",
+ "spiridon": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Agios_Spyridon_Hosios_Loukas.jpg/330px-Agios_Spyridon_Hosios_Loukas.jpg"
+};
+function saintImgSrc(s) { return (s && SAINT_IMG[s.id]) || null; }
+// image could not load (offline, blocked) — fall back to the drawn icon
+function saintImgFail(el, id, w) { const s = SLAVA_BY_ID[id]; if (s) el.outerHTML = saintIconSvg(s, w); }
+// Icon for a group: the uploaded photo if there is one, else the real icon, else the drawing.
 function slavaIconHtml(s, group, width = 120) {
-  const photo = slavaPhoto(group);
-  if (photo) return `<img class="saint-icon saint-photo" src="${photo}" alt="${escapeHtml(s.name)}" width="${width}" height="${Math.round(width * 4 / 3)}" loading="lazy">`;
+  const photo = slavaPhoto(group) || saintImgSrc(s);
+  if (photo) return `<img class="saint-icon saint-photo" src="${photo}" alt="${escapeHtml(s.name)}" width="${width}" height="${Math.round(width * 4 / 3)}" loading="lazy" referrerpolicy="no-referrer"${slavaPhoto(group) ? '' : ` onerror="saintImgFail(this,'${escapeHtml(s.id)}',${width})"`}>`;
   return saintIconSvg(s, width);
 }
 
@@ -4395,7 +4444,7 @@ function slavaPickerHtml(empId, current) {
   const custom = (getEmployees().find(e => e.id === empId) || {}).slava || {};
   return `<p class="text-sm text-muted" style="margin-bottom:.75rem">Izaberite svoju krsnu slavu — kolege će je videti u kalendaru i na ovoj strani.</p>
     <div class="slava-pick">
-      <div class="slava-pick-preview">${preview ? saintIconSvg(preview, 96) : '<div class="slava-pick-empty">🕯️</div>'}</div>
+      <div class="slava-pick-preview">${preview ? slavaIconHtml(preview, null, 96) : '<div class="slava-pick-empty">🕯️</div>'}</div>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.5rem">
         <select id="slava-select" onchange="slavaPickDraft={id:this.value};renderPage()">${slavaOptions(sel)}</select>
         ${sel === 'custom' ? `<input type="text" id="slava-custom-name" placeholder="Naziv slave (npr. Sveti Kirilo)" value="${escapeHtml(custom.id === 'custom' ? custom.name || '' : '')}">
