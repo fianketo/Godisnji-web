@@ -4305,9 +4305,12 @@ function saintIconSvg(s, width = 120) {
     <text x="60" y="150.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" font-weight="700" fill="#f6dc8e" letter-spacing=".4"${long ? ' textLength="100" lengthAdjust="spacingAndGlyphs"' : ''}>${escapeHtml(label)}</text>
   </svg>`;
 }
-// Icon for a group: the uploaded photo if there is one, else the drawing.
+// Real icons (public-domain images from Wikimedia Commons, see slave/IZVORI.md), one per slava.
+const SAINT_IMG = new Set([/*SAINT_IMG*/]);
+function saintImgSrc(s) { return s && SAINT_IMG.has(s.id) ? 'slave/' + s.id + '.jpg' : null; }
+// Icon for a group: the uploaded photo if there is one, else the real icon, else the drawing.
 function slavaIconHtml(s, group, width = 120) {
-  const photo = slavaPhoto(group);
+  const photo = slavaPhoto(group) || saintImgSrc(s);
   if (photo) return `<img class="saint-icon saint-photo" src="${photo}" alt="${escapeHtml(s.name)}" width="${width}" height="${Math.round(width * 4 / 3)}" loading="lazy">`;
   return saintIconSvg(s, width);
 }
@@ -4395,7 +4398,7 @@ function slavaPickerHtml(empId, current) {
   const custom = (getEmployees().find(e => e.id === empId) || {}).slava || {};
   return `<p class="text-sm text-muted" style="margin-bottom:.75rem">Izaberite svoju krsnu slavu — kolege će je videti u kalendaru i na ovoj strani.</p>
     <div class="slava-pick">
-      <div class="slava-pick-preview">${preview ? saintIconSvg(preview, 96) : '<div class="slava-pick-empty">🕯️</div>'}</div>
+      <div class="slava-pick-preview">${preview ? slavaIconHtml(preview, null, 96) : '<div class="slava-pick-empty">🕯️</div>'}</div>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.5rem">
         <select id="slava-select" onchange="slavaPickDraft={id:this.value};renderPage()">${slavaOptions(sel)}</select>
         ${sel === 'custom' ? `<input type="text" id="slava-custom-name" placeholder="Naziv slave (npr. Sveti Kirilo)" value="${escapeHtml(custom.id === 'custom' ? custom.name || '' : '')}">
