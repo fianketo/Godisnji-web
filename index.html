@@ -1965,6 +1965,9 @@ html, body { overscroll-behavior-x: none; }
 .rs-pick input { width: 18px; height: 18px; flex-shrink: 0; }
 .rs-pick-sub { font-size: .75rem; color: var(--text2); }
 .rs-pick-sub.warn { color: var(--warning); }
+.rs-double-btn { margin-top: .3rem; border: 1px solid var(--primary); background: none; color: var(--primary); border-radius: 99px; padding: .15rem .6rem; font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
+.rs-double-btn:hover { background: var(--primary-light); }
+.rs-double { display: inline-block; padding: 0 .35rem; border-radius: 99px; background: rgba(0,0,0,.18); font-size: .6875rem; font-weight: 800; }
 .rs-time-cell { display: flex; align-items: center; gap: .25rem; min-width: 0; }
 .rs-time-cell label { display: inline-flex; align-items: center; gap: .125rem; font-size: .75rem; color: var(--text2); cursor: pointer; flex-shrink: 0; }
 .rs-time-cell input[type="text"] { min-width: 0; }
@@ -7897,6 +7900,9 @@ function renderRaspored() {
     </button>`;
   }).join('');
 
+  const shiftCount = {};
+  const selDay = extraGet('lab_schedule')[sel] || {};
+  labs.forEach(l => labShifts(l).forEach(s => Object.keys((selDay[l.id] || {})[s.id] || {}).forEach(id => { shiftCount[id] = (shiftCount[id] || 0) + 1; })));
   const labsHtml = labs.map((lab, i) => {
     const color = lab.color || LAB_COLORS[i % LAB_COLORS.length];
     let total = 0;
@@ -7910,7 +7916,7 @@ function renderRaspored() {
         const pending = !leave && pendingLeaveOn(emp, sel);
         return `<span class="rs-pill ${id === myEmp ? 'me' : ''} ${leave ? 'on-leave' : ''}" style="background:${c.bg};color:${c.text}"
             title="${escapeHtml(emp.name)}${leave ? ' — na odsustvu: ' + escapeHtml(leave.leaveType) : pending ? ' — traži odsustvo (na čekanju): ' + escapeHtml(pending.leaveType) : ''}">
-          ${makeAvatar(emp.name)}${escapeHtml(emp.name)}${leave ? ' 🌴' : pending ? ' ⏳' : ''}
+          ${makeAvatar(emp.name)}${escapeHtml(emp.name)}${shiftCount[id] > 1 ? ` <span class="rs-double" title="Radi duplu smenu">${shiftCount[id]}×</span>` : ''}${leave ? ' 🌴' : pending ? ' ⏳' : ''}
           ${admin ? `<button class="rs-pill-x" onclick="rsUnassign('${lab.id}','${s.id}','${id}')" title="Ukloni iz smene">✕</button>` : ''}
         </span>`;
       }).join('');
@@ -8078,20 +8084,21 @@ function renderShiftPickerList() {
         <div>${escapeHtml(e.name)}</div>
         ${leave ? `<div class="rs-pick-sub warn">🌴 Na odsustvu: ${escapeHtml(leave.leaveType)}</div>` : ''}
         ${pendingLeave ? `<div class="rs-pick-sub warn">⏳ Traži odsustvo (na čekanju): ${escapeHtml(pendingLeave.leaveType)}</div>` : ''}
-        ${elsewhere.length ? `<div class="rs-pick-sub warn">${checked ? '⚠️ Takođe u' : '↪️ Biće premešten/a iz'}: ${escapeHtml(elsewhere.join('; '))}</div>` : ''}
+        ${elsewhere.length ? `<div class="rs-pick-sub warn">${checked ? '🔁 Dupla smena — radi i u' : '↪️ Biće premešten/a iz'}: ${escapeHtml(elsewhere.join('; '))}</div>` : ''}
+        ${elsewhere.length && !checked ? `<button type="button" class="rs-double-btn" onclick="event.preventDefault();event.stopPropagation();rsToggleAssign('${e.id}', true, true)">➕ Dupla smena (ostaje i tamo)</button>` : ''}
         ${!leave && !elsewhere.length && e.department ? `<div class="rs-pick-sub">${escapeHtml(e.department)}</div>` : ''}
       </div>
     </label>`).join('') : '<div class="text-muted text-sm">Nema radnika.</div>';
 }
 
-function rsToggleAssign(empId, on) {
+function rsToggleAssign(empId, on, keepOther) {
   if (!pickerCtx) return;
   const { labId, shiftId, date } = pickerCtx;
   const updates = { [`lab_schedule/${date}/${labId}/${shiftId}/${empId}`]: on ? true : null };
   // One person, one place per day: adding someone who's already scheduled
   // elsewhere that day moves them here instead of double-booking them.
   const movedFrom = [];
-  if (on) {
+  if (on && !keepOther) {
     const day = extraGet('lab_schedule')[date] || {};
     labsList().forEach(l => labShifts(l).forEach(s => {
       if ((l.id !== labId || s.id !== shiftId) && day[l.id] && day[l.id][s.id] && day[l.id][s.id][empId]) {
@@ -8102,6 +8109,7 @@ function rsToggleAssign(empId, on) {
   }
   extraUpdate(updates);
   if (movedFrom.length) notifyShiftMove(empId, movedFrom, labId, shiftId, date);
+  else if (keepOther) toast('Dodato kao dupla smena 🔁', 'success');
   renderShiftPickerList();
 }
 
