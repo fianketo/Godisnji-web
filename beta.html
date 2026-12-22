@@ -2237,6 +2237,22 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 .cal-slava span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .cal-slava-ic .saint-icon { border-radius: 2px; box-shadow: none; }
 .cal-slava-ic { flex: 0 0 auto; display: inline-flex; }
+.cal-slava-ic .saint-photo { border-width: 1px; }
+.cal-bozic { background: linear-gradient(90deg, #cfe3c4, #8fbf7a); color: #173d12; }
+.bozic-pick { display: flex; gap: .75rem; flex-wrap: wrap; }
+.bozic-opt { flex: 1 1 200px; display: flex; align-items: center; gap: .75rem; padding: .625rem; border-radius: var(--radius-sm); border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bozic-opt:hover { border-color: var(--primary); }
+.bozic-opt.sel { border-color: var(--primary); background: var(--primary-light); }
+.bozic-opt .saint-icon { flex: 0 0 auto; border-radius: 4px; box-shadow: none; }
+.bozic-opt strong { display: block; font-size: 1rem; }
+.bozic-opt small { color: var(--text2); font-size: .8125rem; }
+.slava-admin-sel { display: flex; gap: .5rem; flex: 1 1 320px; flex-wrap: wrap; }
+.slava-admin-sel select { flex: 1 1 200px; min-width: 0; }
+.slava-admin-sel .bozic-sel { flex: 0 1 170px; }
+@media (max-width: 600px) {
+  .cal-slava { justify-content: center; padding: 1px; }
+  .cal-slava span:last-child { display: none; }
+}
 .slava-tl { cursor: pointer; }
 .slava-dash { margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: .5rem; cursor: pointer; }
 .slava-dash-row { display: flex; align-items: center; gap: .875rem; padding: .75rem 1rem; border-radius: var(--radius-sm);
@@ -4190,6 +4206,32 @@ const SLAVE = [
 ];
 const SLAVA_BY_ID = Object.fromEntries(SLAVE.map(s => [s.id, s]));
 
+/* Božić — every employee picks Orthodox (7. jan) or Catholic (25. dec) Christmas
+   (emp.bozic = 'pravoslavni' | 'katolicki'). Shown in the calendar like a slava. */
+const BOZIC = {
+  pravoslavni: { id: 'bozic-pravoslavni', name: 'Rođenje Hristovo', short: 'Božić', feast: 'Pravoslavni Božić', m: 1, d: 7, kind: 'feast', robe: '#8c1d1d', bozic: 'pravoslavni' },
+  katolicki: { id: 'bozic-katolicki', name: 'Rođenje Hristovo', short: 'Božić', feast: 'Katolički Božić', m: 12, d: 25, kind: 'feast', robe: '#1d3c8c', bozic: 'katolicki' }
+};
+SLAVA_BY_ID['bozic-pravoslavni'] = BOZIC.pravoslavni;
+SLAVA_BY_ID['bozic-katolicki'] = BOZIC.katolicki;
+function bozicGroups(emps = getEmployees()) {
+  return Object.keys(BOZIC).map(k => ({ slava: BOZIC[k], emps: emps.filter(e => e.bozic === k), bozic: true })).filter(g => g.emps.length);
+}
+function bozicOn(month, day, emps) {
+  return bozicGroups(emps).filter(g => g.slava.m === month && g.slava.d === day);
+}
+function setEmpBozic(empId, value, quiet) {
+  mutateEmployee(empId, e => { if (BOZIC[value]) e.bozic = value; else delete e.bozic; });
+  if (!quiet) { toast(BOZIC[value] ? `Sačuvano: ${BOZIC[value].feast} 🎄` : 'Božić je uklonjen.', 'success'); renderPage(); }
+}
+function bozicPickHtml(empId, cur, onclickFn = 'setEmpBozic') {
+  return `<div class="bozic-pick">${Object.keys(BOZIC).map(k => { const b = BOZIC[k]; return `
+    <button type="button" class="bozic-opt ${cur === k ? 'sel' : ''}" data-bozic="${k}" onclick="${onclickFn}('${empId}','${k}', this)">
+      ${slavaIconHtml(b, { emps: [], bozic: true }, 64)}
+      <span><strong>${k === 'pravoslavni' ? 'Pravoslavni' : 'Katolički'}</strong><small>${b.d}. ${b.m === 1 ? 'januar' : 'decembar'}</small></span>
+    </button>`; }).join('')}</div>`;
+}
+
 const CYR_MAP = { lj: 'љ', nj: 'њ', 'dž': 'џ', a: 'а', b: 'б', c: 'ц', 'č': 'ч', 'ć': 'ћ', d: 'д', 'đ': 'ђ', e: 'е', f: 'ф', g: 'г', h: 'х', i: 'и', j: 'ј', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', r: 'р', s: 'с', 'š': 'ш', t: 'т', u: 'у', v: 'в', z: 'з', 'ž': 'ж' };
 function toCyrillic(text) {
   return String(text || '').toLowerCase().replace(/lj|nj|dž|[a-zčćđšž]/g, ch => CYR_MAP[ch] || ch).toUpperCase();
@@ -4233,6 +4275,7 @@ function slavaWhen(days) {
 }
 // A photo of this slava's icon uploaded by anyone who celebrates it.
 function slavaPhoto(group) {
+  if (group && group.bozic) return null;
   const withPhoto = group && group.emps.find(e => e.slavaIcon);
   return withPhoto ? withPhoto.slavaIcon : null;
 }
@@ -4351,6 +4394,8 @@ const SAINT_IMG = {
  "nikoljdan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/13th-century_unknown_painters_-_Icon_of_St_Nicholas_-_WGA23492.jpg/330px-13th-century_unknown_painters_-_Icon_of_St_Nicholas_-_WGA23492.jpg",
  "spiridon": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Agios_Spyridon_Hosios_Loukas.jpg/330px-Agios_Spyridon_Hosios_Loukas.jpg"
 };
+SAINT_IMG['bozic-pravoslavni'] = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Nativity_%2815th_c.%2C_Annunciation_Cathedral_in_Moscow%29.jpg/330px-Nativity_%2815th_c.%2C_Annunciation_Cathedral_in_Moscow%29.jpg';
+SAINT_IMG['bozic-katolicki'] = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Giotto_-_Scrovegni_-_-17-_-_Nativity%2C_Birth_of_Jesus.jpg/330px-Giotto_-_Scrovegni_-_-17-_-_Nativity%2C_Birth_of_Jesus.jpg';
 function saintImgSrc(s) { return (s && SAINT_IMG[s.id]) || null; }
 // image could not load (offline, blocked) — fall back to the drawn icon
 function saintImgFail(el, id, w) { const s = SLAVA_BY_ID[id]; if (s) el.outerHTML = saintIconSvg(s, w); }
@@ -4359,6 +4404,53 @@ function slavaIconHtml(s, group, width = 120) {
   const photo = slavaPhoto(group) || saintImgSrc(s);
   if (photo) return `<img class="saint-icon saint-photo" src="${photo}" alt="${escapeHtml(s.name)}" width="${width}" height="${Math.round(width * 4 / 3)}" loading="lazy" referrerpolicy="no-referrer"${slavaPhoto(group) ? '' : ` onerror="saintImgFail(this,'${escapeHtml(s.id)}',${width})"`}>`;
   return saintIconSvg(s, width);
+}
+
+/* ---------- Božić / slava prompt: pops up for everyone who hasn't chosen ---------- */
+let bozicPromptChoice = null;
+function maybeShowBozicPrompt() {
+  if (!currentUser || !currentUser.employeeId || document.getElementById('bozic-prompt')) return;
+  const me = getEmployees().find(e => e.id === currentUser.employeeId);
+  if (!me || me.bozic) return;
+  bozicPromptChoice = null;
+  const hasSlava = !!empSlava(me);
+  const ov = openExtraModal('bozic-prompt', '🎄 Božić i slava',
+    `<p style="margin-bottom:.75rem">Molimo vas da izaberete <strong>koji Božić slavite</strong> — kolege će to videti u kalendaru.</p>
+    ${bozicPickHtml(me.id, null, 'bozicPromptPick')}
+    ${hasSlava ? '' : `<label class="form-label" style="margin-top:1rem;display:block">🕯️ Krsna slava <span class="text-muted">(ako slavite)</span></label>
+      <select id="bozic-prompt-slava">${slavaOptions('').replace('<option value="custom" >Druga slava…</option>', '').replace('— nije upisano —', '— ne slavim / kasnije —')}</select>
+      <p class="text-xs text-muted mt-2">Druga slava koje nema na spisku? Upišite je kasnije na strani „Slave”.</p>`}`,
+    `<button class="btn btn-primary" id="bozic-prompt-save" disabled onclick="saveBozicPrompt('${me.id}')">Sačuvaj</button>`);
+  // Mandatory: no closing with ✕ or by clicking outside.
+  const x = ov.querySelector('.modal-close'); if (x) x.remove();
+  ov.replaceWith(ov.cloneNode(true));
+}
+function bozicPromptPick(empId, k, btn) {
+  bozicPromptChoice = k;
+  document.querySelectorAll('#bozic-prompt .bozic-opt').forEach(b => b.classList.toggle('sel', b.dataset.bozic === k));
+  const s = document.getElementById('bozic-prompt-save'); if (s) s.disabled = false;
+}
+function saveBozicPrompt(empId) {
+  if (!BOZIC[bozicPromptChoice]) { toast('Izaberite Božić.', 'warning'); return; }
+  const sel = document.getElementById('bozic-prompt-slava');
+  setEmpBozic(empId, bozicPromptChoice, true);
+  if (sel && sel.value && SLAVA_BY_ID[sel.value]) mutateEmployee(empId, e => { e.slava = { id: sel.value }; });
+  closeExtraModal('bozic-prompt');
+  toast('Hvala! Sačuvano 🎄', 'success');
+  renderPage();
+}
+async function emailBozicReminder() {
+  const list = getEmployees().filter(e => !e.bozic && hasRealEmail(e));
+  if (!list.length) { toast('Nema kome da se pošalje (niko bez izbora nema pravi mejl).', 'info'); return; }
+  if (!confirm(`Poslati mejl za ${list.length} radnika koji nisu izabrali Božić?`)) return;
+  const link = location.origin + location.pathname;
+  let ok = 0, fail = 0;
+  toast(`Šaljem ${list.length} mejlova…`, 'info');
+  await Promise.all(list.map(e => sendEmailRaw(e.email, e.name,
+    'OdmorPro: izaberite Božić i svoju slavu',
+    `Poštovani/a ${e.name.split(' ')[0]},\n\nmolimo vas da u aplikaciji OdmorPro izaberete koji Božić slavite (pravoslavni 7. januara ili katolički 25. decembra), a ako slavite krsnu slavu — i nju.\n\nKada se prijavite, izbor će vam se sam ponuditi:\n${link}\n\nHvala!`)
+    .then(() => ok++, () => fail++)));
+  toast(fail ? `Poslato ${ok}, nije uspelo ${fail}.` : `Poslato ${ok} mejlova. ✉️`, fail ? 'warning' : 'success');
 }
 
 /* ---------- Slave page ---------- */
@@ -4371,6 +4463,7 @@ function renderSlave() {
   const mine = me ? empSlava(me) : null;
   const myGroup = mine && groups.find(g => g.slava.id === mine.id);
   const without = emps.filter(e => !empSlava(e));
+  const noBozic = emps.filter(e => !e.bozic);
 
   const myCard = !me ? '' : `<div class="card slava-mine" style="margin-bottom:1.5rem">
     <div class="card-header"><div class="card-title">🕯️ Moja slava</div></div>
@@ -4409,20 +4502,24 @@ function renderSlave() {
     </button>`).join('')}</div>` : '';
 
   const adminCard = !isAdmin() ? '' : `<div class="card" style="margin-top:1.5rem">
-    <div class="card-header"><div class="card-title">👥 Slave radnika</div><span class="text-sm text-muted" style="margin-left:auto">${without.length ? `bez slave: ${without.length}` : 'svi su upisali'}</span></div>
+    <div class="card-header" style="flex-wrap:wrap;gap:.5rem"><div class="card-title">👥 Slave i Božić radnika</div><span class="text-sm text-muted" style="margin-left:auto">${without.length ? `bez slave: ${without.length}` : 'svi su upisali slavu'} · ${noBozic.length ? `bez Božića: ${noBozic.length}` : 'svi su izabrali Božić'}</span></div>
+    ${noBozic.length ? `<div class="card-body" style="padding-bottom:0"><button class="btn btn-secondary btn-sm" onclick="emailBozicReminder()">📧 Pošalji mejl onima koji nisu izabrali Božić (${noBozic.filter(hasRealEmail).length})</button></div>` : ''}
     <div class="card-body slava-admin">${emps.slice().sort((a, b) => a.name.localeCompare(b.name)).map(e => {
       const s = empSlava(e);
       return `<div class="slava-admin-row"><span>${makeAvatar(e.name, 'avatar-sm')} ${escapeHtml(e.name)}</span>
-        <select onchange="setEmpSlava('${e.id}', this.value)">${slavaOptions(s ? (s.custom ? 'custom' : s.id) : '')}</select></div>`;
+        <span class="slava-admin-sel"><select onchange="setEmpSlava('${e.id}', this.value)">${slavaOptions(s ? (s.custom ? 'custom' : s.id) : '')}</select>
+        <select class="bozic-sel" onchange="setEmpBozic('${e.id}', this.value)"><option value="">🎄 Božić?</option><option value="pravoslavni" ${e.bozic === 'pravoslavni' ? 'selected' : ''}>🎄 Pravoslavni (7.1.)</option><option value="katolicki" ${e.bozic === 'katolicki' ? 'selected' : ''}>🎄 Katolički (25.12.)</option></select></span></div>`;
     }).join('')}
     <p class="text-xs text-muted mt-2">Za „Druga slava” radnik sam upisuje naziv i datum u svom delu.</p></div></div>`;
 
   main.innerHTML = `
     <div class="page-header"><div>
       <div class="page-title">Slave</div>
-      <div class="page-subtitle">Krsne slave u kolektivu — vide se i u kalendaru</div>
+      <div class="page-subtitle">Krsne slave i Božić u kolektivu — vide se i u kalendaru</div>
     </div></div>
     ${myCard}
+    ${!me ? '' : `<div class="card" style="margin-bottom:1.5rem"><div class="card-header"><div class="card-title">🎄 Moj Božić</div>${me.bozic ? '' : '<span class="badge" style="margin-left:auto;background:#fde68a;color:#7c2d12">izaberite</span>'}</div>
+      <div class="card-body">${bozicPickHtml(me.id, me.bozic)}</div></div>`}
     <div class="card" style="margin-bottom:1.5rem">
       <div class="card-header"><div class="card-title">📅 Sledeće slave</div></div>
       <div class="slava-list">${upcoming}</div>
@@ -4495,11 +4592,11 @@ function removeSlavaIcon(empId) {
 }
 
 function openSlavaIcon(slavaId) {
-  const g = slavaGroups().find(x => x.slava.id === slavaId);
+  const g = slavaGroups().concat(bozicGroups()).find(x => x.slava.id === slavaId);
   const s = g ? g.slava : SLAVA_BY_ID[slavaId];
   if (!s) return;
   const { days } = slavaDaysUntil(s);
-  openExtraModal('slava-icon', `🕯️ ${escapeHtml(s.feast)}`,
+  openExtraModal('slava-icon', `${s.bozic ? '🎄' : '🕯️'} ${escapeHtml(s.feast)}`,
     `<div class="slava-modal">
       <div class="slava-modal-icon">${slavaIconHtml(s, g, 200)}</div>
       <div class="slava-modal-name">${escapeHtml(s.name)}</div>
@@ -4511,18 +4608,19 @@ function openSlavaIcon(slavaId) {
 
 // Calendar chip for a day's slavas (admin and employee calendars).
 function slavaCalChips(month, day, emps) {
-  return slavasOn(month, day, emps).map(g => `<div class="cal-slava" title="Slava: ${escapeHtml(g.slava.feast)} — ${g.emps.map(e => escapeHtml(e.name)).join(', ')}">
-    <span class="cal-slava-ic">${slavaIconHtml(g.slava, g, 14)}</span><span>${escapeHtml(g.emps.length === 1 ? g.emps[0].name.split(' ')[0] : g.slava.feast)}</span></div>`).join('');
+  const groups = bozicOn(month, day, emps).concat(slavasOn(month, day, emps));
+  return groups.map(g => `<div class="cal-slava${g.bozic ? ' cal-bozic' : ''}" title="${g.bozic ? '' : 'Slava: '}${escapeHtml(g.slava.feast)} — ${g.emps.map(e => escapeHtml(e.name)).join(', ')}">
+    <span class="cal-slava-ic">${slavaIconHtml(g.slava, g, 26)}</span><span>${escapeHtml(g.bozic ? 'Božić' : g.emps.length === 1 ? g.emps[0].name.split(' ')[0] : g.slava.feast)}</span></div>`).join('');
 }
 
 // Dashboard: today's and this week's slavas.
 function slavaDashboardHtml() {
-  const soon = slavaGroups().map(g => Object.assign(g, slavaDaysUntil(g.slava))).filter(g => g.days <= 7).sort((a, b) => a.days - b.days);
+  const soon = bozicGroups().concat(slavaGroups()).map(g => Object.assign(g, slavaDaysUntil(g.slava))).filter(g => g.days <= 7).sort((a, b) => a.days - b.days);
   if (!soon.length) return '';
   return `<div class="slava-dash" onclick="navigateTo('slave')">${soon.map(g => `
     <div class="slava-dash-row">${slavaIconHtml(g.slava, g, 34)}
-      <div><strong>${g.days === 0 ? 'Danas slavi' : g.days === 1 ? 'Sutra slavi' : 'Uskoro slavi'}: ${g.emps.map(e => escapeHtml(e.name.split(' ')[0])).join(', ')}</strong>
-      <span>${escapeHtml(g.slava.feast)} · ${slavaDateLabel(g.slava)}${g.days === 0 ? ' — srećna slava! 🕯️' : g.days > 1 ? ' · za ' + g.days + ' dana' : ''}</span></div>
+      <div><strong>${g.bozic ? `${escapeHtml(g.slava.feast)} ${g.days === 0 ? 'je danas' : g.days === 1 ? 'je sutra' : 'za ' + g.days + ' dana'} 🎄` : `${g.days === 0 ? 'Danas slavi' : g.days === 1 ? 'Sutra slavi' : 'Uskoro slavi'}: ${g.emps.map(e => escapeHtml(e.name.split(' ')[0])).join(', ')}`}</strong>
+      <span>${g.bozic ? `${slavaDateLabel(g.slava)} · slave: ${g.emps.length === 1 ? escapeHtml(g.emps[0].name) : g.emps.length + ' kolega'}${g.days === 0 ? ' — Hristos se rodi! ⭐' : ''}` : `${escapeHtml(g.slava.feast)} · ${slavaDateLabel(g.slava)}${g.days === 0 ? ' — srećna slava! 🕯️' : g.days > 1 ? ' · za ' + g.days + ' dana' : ''}`}</span></div>
     </div>`).join('')}</div>`;
 }
 
@@ -5114,11 +5212,11 @@ function renderCalendar() {
 function openDayEventsModal(dateStr) {
   const dayEvents = calendarEventsCache[dateStr] || [];
   const [, mm, dd] = dateStr.split('-').map(Number);
-  const slavas = slavasOn(mm, dd);
+  const slavas = bozicOn(mm, dd).concat(slavasOn(mm, dd));
   if (!dayEvents.length && !slavas.length) return;
   document.getElementById('day-events-title').textContent = `${dayEvents.length ? 'Odsutni — ' : ''}${formatDate(new Date(dateStr))}`;
   document.getElementById('day-events-list').innerHTML = slavas.map(g => `<div class="timeline-item slava-tl" onclick="openSlavaIcon('${escapeHtml(g.slava.id)}')">
-      <div class="timeline-title">🕯️ ${escapeHtml(g.slava.feast)} — slava</div>
+      <div class="timeline-title">${g.bozic ? '🎄 ' + escapeHtml(g.slava.feast) : '🕯️ ' + escapeHtml(g.slava.feast) + ' — slava'}</div>
       <div class="timeline-sub">${g.emps.map(e => escapeHtml(e.name)).join(', ')}</div>
     </div>`).join('') + dayEvents.map(ev => {
     const c = LEAVE_COLORS[ev.type] || { bg: '#e0e7ff', text: '#3730a3' };
@@ -9544,6 +9642,7 @@ async function startApp() {
   renderSidebar();
   renderPage();
   setTimeout(maybeShowEventPopup, 700);
+  setTimeout(maybeShowBozicPrompt, 1200);
   startCloudListeners();
   startPasswordListener();
   adminSecurityMaintenance();
