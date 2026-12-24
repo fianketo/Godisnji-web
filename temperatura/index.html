@@ -116,6 +116,7 @@ table.mt tr.off td { color: var(--text2); opacity: .6; }
   <div class="top">
     <div class="brand"><img src="icon.svg" alt="">Kontrola temperature</div>
     <span id="who" class="muted"></span>
+    <span id="folder-badge"></span>
     <span class="clock" id="clock"></span>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -156,7 +157,120 @@ function load() {
   try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.forms) return Object.assign(defaultData(), x); } catch (e) {}
   return defaultData();
 }
-function save() { D.savedAt = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('Greška pri čuvanju!'); } }
+// The person typing is per computer, not part of the shared data in the folder.
+const USER_KEY = 'temp-user';
+function localUser() { try { return localStorage.getItem(USER_KEY) || ''; } catch (e) { return ''; } }
+D.settings.user = localUser() || D.settings.user || '';
+function save(noFolder) {
+  D.savedAt = new Date().toISOString();
+  try { localStorage.setItem(KEY, JSON.stringify(D)); localStorage.setItem(USER_KEY, D.settings.user || ''); } catch (e) { toast('Greška pri čuvanju!'); }
+  if (!noFolder) folderWriteSoon();
+}
+
+/* ---------------- folder on this computer (File System Access, Chrome/Edge) ----------------
+   After the user picks a folder once, every change is written to
+   <folder>/temperature-podaci.json, plus one copy a day in <folder>/kopije/.
+   The folder handle is remembered in IndexedDB. On start (and when the window
+   gets focus) the file is read back and merged record by record, so two
+   computers sharing one network folder don't erase each other's entries. */
+const FILE_NAME = 'temperature-podaci.json';
+const canFolder = 'showDirectoryPicker' in window;
+let dirHandle = null, folderState = 'none'; // none | ok | needs-permission | error
+function idb() {
+  return new Promise((res, rej) => { const r = indexedDB.open('temp-kontrola', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function idbGet(k) { const db = await idb(); return new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); }
+async function idbSet(k, v) { const db = await idb(); return new Promise(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => res(); }); }
+async function pickFolder() {
+  if (!canFolder) return toast('Ovo radi u Chrome-u ili Edge-u na računaru.');
+  try {
+    const h = await window.showDirectoryPicker({ id: 'temp-kontrola', mode: 'readwrite' });
+    dirHandle = h; await idbSet('dir', h); folderState = 'ok';
+    const merged = await folderRead();
+    await folderWrite();
+    toast(merged ? `Folder „${h.name}” izabran — učitani i podaci koji su već bili u njemu.` : `Podaci se sada čuvaju u folderu „${h.name}”.`);
+    render();
+  } catch (e) { if (e && e.name !== 'AbortError') { toast('Folder ne može da se koristi.'); console.warn(e); } }
+}
+async function folderInit() {
+  if (!canFolder) return;
+  try { dirHandle = await idbGet('dir'); } catch (e) { dirHandle = null; }
+  if (!dirHandle) { folderState = 'none'; render(); return; }
+  const p = await dirHandle.queryPermission({ mode: 'readwrite' });
+  if (p === 'granted') { folderState = 'ok'; await folderRead(); await folderWrite(); }
+  else folderState = 'needs-permission';
+  render();
+}
+async function folderAllow() {
+  if (!dirHandle) return pickFolder();
+  try {
+    const p = await dirHandle.requestPermission({ mode: 'readwrite' });
+    if (p !== 'granted') return toast('Bez dozvole aplikacija ne može da piše u folder.');
+    folderState = 'ok'; await folderRead(); await folderWrite(); render(); toast('Čuvanje u folder je uključeno.');
+  } catch (e) { folderState = 'error'; render(); }
+}
+function recStamp(r) {
+  if (!r) return '';
+  const h = r.hist && r.hist.length ? r.hist[r.hist.length - 1].at : '';
+  return [r.at || '', r.editedAt || '', r.noteAt || '', r.restoredAt || '', h].sort().pop();
+}
+// Merge file data into D; returns true if something came from the file.
+function mergeIn(x) {
+  if (!x || !x.rec) return false;
+  let changed = false;
+  Object.keys(x.rec).forEach(k => { if (recStamp(x.rec[k]) > recStamp(D.rec[k])) { D.rec[k] = x.rec[k]; changed = true; } });
+  if (x.formsAt && (!D.formsAt || x.formsAt > D.formsAt)) { D.forms = x.forms; D.formsAt = x.formsAt; changed = true; }
+  if (x.settingsAt && (!D.settingsAt || x.settingsAt > D.settingsAt)) { const u = D.settings.user; D.settings = Object.assign({}, D.settings, x.settings, { user: u }); D.settingsAt = x.settingsAt; changed = true; }
+  return changed;
+}
+async function folderRead() {
+  if (!dirHandle || folderState !== 'ok') return false;
+  try {
+    const fh = await dirHandle.getFileHandle(FILE_NAME);
+    const x = JSON.parse(await (await fh.getFile()).text());
+    const changed = mergeIn(x);
+    if (changed) save(true);
+    return changed;
+  } catch (e) { if (e && e.name !== 'NotFoundError') console.warn(e); return false; }
+}
+let folderTimer = null, folderWriting = false, lastFolderAt = null;
+function folderWriteSoon() { if (folderState !== 'ok') return; clearTimeout(folderTimer); folderTimer = setTimeout(folderWrite, 800); }
+async function folderWrite() {
+  if (!dirHandle || folderState !== 'ok') return;
+  if (folderWriting) return folderWriteSoon();
+  folderWriting = true;
+  try {
+    await folderRead(); // pick up what another computer wrote meanwhile
+    const data = JSON.parse(JSON.stringify(D)); data.settings.user = '';
+    const text = JSON.stringify(data, null, 1);
+    const fh = await dirHandle.getFileHandle(FILE_NAME, { create: true });
+    const w = await fh.createWritable(); await w.write(text); await w.close();
+    const day = ymd(new Date());
+    if (D.folderCopyDay !== day) {
+      const sub = await dirHandle.getDirectoryHandle('kopije', { create: true });
+      const ch = await sub.getFileHandle(`temperature-${day}.json`, { create: true });
+      const w2 = await ch.createWritable(); await w2.write(text); await w2.close();
+      D.folderCopyDay = day; D.backupAt = new Date().toISOString(); save(true);
+    }
+    lastFolderAt = new Date(); updateFolderBadge();
+  } catch (e) {
+    console.warn(e);
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) folderState = 'needs-permission';
+    else folderState = 'error';
+    render();
+  } finally { folderWriting = false; }
+}
+function updateFolderBadge() {
+  const el = document.getElementById('folder-badge'); if (!el) return;
+  el.innerHTML = folderBadgeHtml();
+}
+function folderBadgeHtml() {
+  if (!canFolder) return '';
+  if (folderState === 'ok') return `<span class="pill done" title="Poslednje čuvanje: ${lastFolderAt ? lastFolderAt.toLocaleTimeString('sr-Latn-RS') : '—'}">📁 ${esc(dirHandle.name)}${lastFolderAt ? ' · sačuvano ' + lastFolderAt.toLocaleTimeString('sr-Latn-RS', { hour: '2-digit', minute: '2-digit' }) : ''}</span>`;
+  if (folderState === 'needs-permission') return `<button class="btn sm" onclick="folderAllow()">📁 Dozvoli čuvanje u „${esc(dirHandle.name)}”</button>`;
+  if (folderState === 'error') return `<button class="btn sm danger" onclick="pickFolder()">⚠ Folder nedostupan — izaberi ponovo</button>`;
+  return `<button class="btn sm" onclick="pickFolder()">📁 Izaberi folder za čuvanje</button>`;
+}
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -190,7 +304,7 @@ function setRec(f, date, dev, slot, vals, note) {
   const now = new Date();
   const r = Object.assign({}, old || {});
   fields(f).forEach(k => { if (k in vals) { const n = num(vals[k]); if (n == null) delete r[k]; else r[k] = n; } });
-  if (note !== undefined) { if (note) r.note = note; else delete r.note; }
+  if (note !== undefined && note !== (r.note || '')) { if (note) r.note = note; else delete r.note; r.noteAt = now.toISOString(); }
   if (!fields(f).some(k => r[k] != null) && !r.note) { if (old) { D.rec[key] = { hist: (old.hist || []).concat([{ at: now.toISOString(), by: D.settings.user, deleted: true }]) }; } save(); return; }
   const w = slotWin(slot);
   const mins = now.getHours() * 60 + now.getMinutes();
@@ -233,6 +347,7 @@ const TABS = [['danas', 'Danas'], ['mesec', 'Mesečni pregled / štampa'], ['pod
 function render() {
   document.getElementById('tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab ${view === k ? 'on' : ''}" onclick="view='${k}';render()">${n}</button>`).join('');
   document.getElementById('who').textContent = D.settings.user ? `· upisuje: ${D.settings.user}` : '';
+  updateFolderBadge();
   const m = document.getElementById('main');
   if (!D.settings.user) { m.innerHTML = whoHtml(); return; }
   m.innerHTML = view === 'danas' ? todayHtml() : view === 'mesec' ? monthHtml() : settingsHtml();
@@ -442,10 +557,10 @@ function settingsHtml() {
   const s = D.settings;
   return `<div class="card"><div class="card-h"><h2>Opšte</h2></div><div class="card-b">
     <div class="fld"><label>Ko upisuje na ovom računaru (Potpis)</label><div class="row"><input id="s-user" value="${esc(s.user)}"><button class="btn" onclick="setWho(document.getElementById('s-user').value)">Sačuvaj</button></div></div>
-    <div class="fld"><label>Naziv u zaglavlju obrasca</label><div class="row"><input id="s-lab" value="${esc(s.lab)}"><button class="btn" onclick="D.settings.lab=document.getElementById('s-lab').value.trim();save();toast('Sačuvano')">Sačuvaj</button></div></div>
+    <div class="fld"><label>Naziv u zaglavlju obrasca</label><div class="row"><input id="s-lab" value="${esc(s.lab)}"><button class="btn" onclick="D.settings.lab=document.getElementById('s-lab').value.trim();touchSettings();save();toast('Sačuvano')">Sačuvaj</button></div></div>
     <div class="fld"><label>Dani kada se meri</label><div class="week">${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" ${s.days.includes(d) ? 'checked' : ''} onchange="toggleDay(${d},this.checked)">${DAYS[d]}</label>`).join('')}</div></div>
-    <div class="row"><div class="fld"><label>Podsetnik pre termina (min)</label><input type="number" min="0" max="60" value="${s.early}" onchange="D.settings.early=+this.value;save()"></div>
-    <div class="fld"><label>Termin „8h” važi još (min)</label><input type="number" min="15" max="180" value="${s.grace}" onchange="D.settings.grace=+this.value;save()"></div></div>
+    <div class="row"><div class="fld"><label>Podsetnik pre termina (min)</label><input type="number" min="0" max="60" value="${s.early}" onchange="D.settings.early=+this.value;touchSettings();save()"></div>
+    <div class="fld"><label>Termin „8h” važi još (min)</label><input type="number" min="15" max="180" value="${s.grace}" onchange="D.settings.grace=+this.value;touchSettings();save()"></div></div>
     <div class="row"><button class="btn" onclick="enableNotify()">🔔 ${s.notify ? 'Podsetnik je uključen — probaj' : 'Uključi podsetnik'}</button></div>
   </div></div>
   ${D.forms.map(f => `<div class="card"><div class="card-h"><h2>${esc(f.code)} · ${esc(f.title.toLowerCase())}</h2></div><div class="card-b">
@@ -459,31 +574,38 @@ function settingsHtml() {
     ${f.devices.map(d => `<div class="set-dev"><input value="${esc(d.name)}" onchange="renameDev('${f.id}','${d.id}',this.value)"><button class="btn sm danger" onclick="removeDev('${f.id}','${d.id}')">Ukloni</button></div>`).join('')}
     <button class="btn sm" onclick="addDev('${f.id}')">+ Dodaj</button>
   </div></div>`).join('')}
+  <div class="card"><div class="card-h"><h2>📁 Folder za čuvanje</h2></div><div class="card-b">
+    ${!canFolder ? '<p class="muted">Čuvanje u folder radi u Chrome-u ili Edge-u na računaru. Ovde koristite rezervnu kopiju ispod.</p>' : `
+    <p class="muted">Aplikacija posle svake promene sama upisuje sve u <strong>${FILE_NAME}</strong> u izabranom folderu, a jednom dnevno pravi i kopiju u podfolderu <strong>kopije</strong>. Ako se isti folder (npr. na mrežnom disku) izabere i na drugom računaru, upisi sa oba računara se spajaju.</p>
+    <div class="row">${folderState === 'ok' ? `<span class="pill done">📁 ${esc(dirHandle.name)}</span><button class="btn" onclick="pickFolder()">Promeni folder</button><button class="btn" onclick="folderRead().then(c=>{render();toast(c?'Učitane novije vrednosti iz foldera.':'U folderu nema ništa novije.')})">Učitaj iz foldera</button>` : folderBadgeHtml()}</div>`}
+  </div></div>
   <div class="card"><div class="card-h"><h2>Rezervna kopija</h2></div><div class="card-b">
-    <p class="muted">Podaci su sačuvani samo u ovom pregledaču na ovom računaru. Povremeno sačuvajte kopiju (npr. na USB ili mrežni disk).${D.backupAt ? ` Poslednja kopija: ${new Date(D.backupAt).toLocaleString('sr-Latn-RS')}.` : ''}</p>
+    <p class="muted">${folderState === 'ok' ? 'Podaci se već čuvaju u folderu. Ovde možete i ručno sačuvati kopiju (npr. na USB).' : 'Dok folder nije izabran, podaci su samo u ovom pregledaču na ovom računaru. Povremeno sačuvajte kopiju (npr. na USB ili mrežni disk).'}${D.backupAt ? ` Poslednja kopija: ${new Date(D.backupAt).toLocaleString('sr-Latn-RS')}.` : ''}</p>
     <div class="row"><button class="btn primary" onclick="exportJson()">💾 Sačuvaj kopiju</button>
     <label class="btn">📂 Vrati iz kopije<input type="file" accept=".json,application/json" hidden onchange="importJson(this)"></label></div>
   </div></div>`;
 }
-function toggleDay(d, on) { const s = new Set(D.settings.days); on ? s.add(d) : s.delete(d); D.settings.days = [...s]; save(); }
-function setF(id, k, v) { const f = D.forms.find(x => x.id === id); const n = num(v); if (n == null) return toast('Upišite broj'); f[k] = n; save(); toast('Sačuvano'); }
+const touchSettings = () => { D.settingsAt = new Date().toISOString(); };
+const touchForms = () => { D.formsAt = new Date().toISOString(); };
+function toggleDay(d, on) { const s = new Set(D.settings.days); on ? s.add(d) : s.delete(d); D.settings.days = [...s]; touchSettings(); save(); }
+function setF(id, k, v) { const f = D.forms.find(x => x.id === id); const n = num(v); if (n == null) return toast('Upišite broj'); f[k] = n; touchForms(); save(); toast('Sačuvano'); }
 function setSlots(id, v) {
   const list = v.split(',').map(x => x.trim().replace(/h$/i, '')).filter(x => /^\d{1,2}(-\d{1,2})?$/.test(x));
   if (!list.length) return toast('Upišite termine, npr. 8, 11, 14, 17');
-  D.forms.find(x => x.id === id).slots = list; save(); toast('Sačuvano'); render();
+  D.forms.find(x => x.id === id).slots = list; touchForms(); save(); toast('Sačuvano'); render();
 }
-function renameDev(fid, did, v) { const d = D.forms.find(x => x.id === fid).devices.find(x => x.id === did); if (v.trim()) { d.name = v.trim(); save(); toast('Sačuvano'); } }
+function renameDev(fid, did, v) { const d = D.forms.find(x => x.id === fid).devices.find(x => x.id === did); if (v.trim()) { d.name = v.trim(); touchForms(); save(); toast('Sačuvano'); } }
 function addDev(fid) {
   const f = D.forms.find(x => x.id === fid);
   const name = prompt(f.type === 'room' ? 'Naziv prostorije (npr. Prostorija br. 12):' : f.type === 'bag' ? 'Naziv torbe:' : 'Naziv frižidera (npr. Frižider, inv. br. 5):');
   if (!name || !name.trim()) return;
-  f.devices.push({ id: 'x' + Date.now().toString(36), name: name.trim() }); save(); render();
+  f.devices.push({ id: 'x' + Date.now().toString(36), name: name.trim() }); touchForms(); save(); render();
 }
 function removeDev(fid, did) {
   const f = D.forms.find(x => x.id === fid);
   if (f.devices.length === 1) return toast('Mora ostati bar jedan.');
   if (!confirm('Ukloniti? Već upisane vrednosti ostaju sačuvane u kopiji, ali se više ne prikazuju.')) return;
-  f.devices = f.devices.filter(d => d.id !== did); save(); render();
+  f.devices = f.devices.filter(d => d.id !== did); touchForms(); save(); render();
 }
 function exportJson() {
   const blob = new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' });
@@ -496,10 +618,15 @@ function importJson(input) {
     const x = JSON.parse(t);
     if (!x || !x.forms || !x.rec) throw new Error();
     if (!confirm('Zameniti sve podatke na ovom računaru podacima iz kopije?')) return;
-    D = Object.assign(defaultData(), x); save(); render(); toast('Podaci vraćeni iz kopije.');
+    const u = D.settings.user;
+    D = Object.assign(defaultData(), x); D.settings.user = u; const now = new Date().toISOString(); D.formsAt = now; D.settingsAt = now;
+    Object.keys(D.rec).forEach(k => { D.rec[k].restoredAt = now; });
+    save(); render(); toast('Podaci vraćeni iz kopije.');
   }).catch(() => toast('To nije ispravna kopija.'));
 }
 function backupHint() {
+  if (canFolder && folderState !== 'ok') return `<div class="banner warn">📁 ${folderState === 'needs-permission' ? 'Pregledač traži ponovnu dozvolu za folder.' : 'Izaberite folder na računaru u koji će se podaci sami čuvati.'} ${folderBadgeHtml()}</div>`;
+  if (folderState === 'ok') return '';
   const last = D.backupAt ? new Date(D.backupAt) : null;
   if (last && Date.now() - last < 7 * 864e5) return '';
   return `<div class="banner warn">💾 ${last ? 'Kopija nije pravljena više od 7 dana.' : 'Još niste sačuvali rezervnu kopiju.'} <button class="btn sm" onclick="exportJson()">Sačuvaj kopiju</button></div>`;
@@ -557,7 +684,8 @@ setInterval(() => {
   lastMinute = m;
 }, 20000);
 window.addEventListener('storage', e => { if (e.key === KEY) { D = load(); render(); } });
-render(); tick();
+render(); tick(); folderInit();
+window.addEventListener('focus', () => { if (folderState === 'ok') folderRead().then(c => { if (c && !(document.activeElement && document.activeElement.matches('input'))) render(); }); });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {}));

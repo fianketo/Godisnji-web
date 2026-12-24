@@ -172,5 +172,6 @@ vlažnost prostorije) i F-54 (terenske torbe). Adresa:
 `https://fianketo.github.io/Godisnji-web/temperatura/` — može da se instalira
 kao aplikacija na računaru. Podsetnik (zvuk + obaveštenje) u vreme merenja,
 upozorenje van opsega sa upisom preduzete mere, naknadni upisi i ispravke se
-beleže, mesečna štampa u izgledu obrazaca. Podaci su u pregledaču tog računara
-(rezervna kopija = JSON fajl).
+beleže, mesečna štampa u izgledu obrazaca. Podaci se sami čuvaju u folderu koji se
+izabere na računaru (`temperature-podaci.json` + dnevne kopije u `kopije/`,
+Chrome/Edge); isti folder na mrežnom disku spaja upise sa više računara.
