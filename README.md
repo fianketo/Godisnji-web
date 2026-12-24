@@ -164,3 +164,13 @@ vraća i na drugom računaru.
 
 - **Bez Firebase-a (demo režim)**: `admin` / `admin123`.
 - **Sa Firebase-om**: nema unapred zadatog naloga. Prva registracija (preko `index.html?register`) postaje Admin; sve ostale naloge admin dodaje kroz *Dodaj radnika*.
+
+## Kontrola temperature (posebna aplikacija, `temperatura/`)
+
+Upis očitanih temperatura po obrascima F-52 (frižideri), F-53 (temperatura i
+vlažnost prostorije) i F-54 (terenske torbe). Adresa:
+`https://fianketo.github.io/Godisnji-web/temperatura/` — može da se instalira
+kao aplikacija na računaru. Podsetnik (zvuk + obaveštenje) u vreme merenja,
+upozorenje van opsega sa upisom preduzete mere, naknadni upisi i ispravke se
+beleže, mesečna štampa u izgledu obrazaca. Podaci su u pregledaču tog računara
+(rezervna kopija = JSON fajl).

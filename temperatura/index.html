@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperature – dnevna kontrola</title>
+<meta name="theme-color" content="#0E7490">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --bg: #eef4f7; --surface: #fff; --surface2: #f5f8fa; --text: #0f1f2b; --text2: #51606d; --border: #d6e0e7;
+  --primary: #0e7490; --primary-light: #dff3f8; --ok: #15803d; --ok-bg: #e5f6ea; --bad: #b91c1c; --bad-bg: #fdeaea;
+  --warn: #b45309; --warn-bg: #fff4de; --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b141b; --surface: #121e27; --surface2: #182631; --text: #e7eef3; --text2: #9fb0bd; --border: #273946;
+    --primary: #22b5d6; --primary-light: #123543; --ok: #4ade80; --ok-bg: #12301f; --bad: #f87171; --bad-bg: #3a1717; --warn: #fbbf24; --warn-bg: #3a2c10; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border); }
+.top { display: flex; align-items: center; gap: 12px; max-width: 1100px; margin: 0 auto; padding: 10px 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+.brand img { width: 30px; height: 30px; }
+.clock { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text2); font-weight: 600; }
+.tabs { display: flex; gap: 4px; max-width: 1100px; margin: 0 auto; padding: 0 12px; overflow-x: auto; }
+.tab { border: none; background: none; padding: 9px 12px; border-bottom: 3px solid transparent; font-weight: 700; color: var(--text2); cursor: pointer; white-space: nowrap; }
+.tab.on { color: var(--primary); border-bottom-color: var(--primary); }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+.card-h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.card-h h2 { margin: 0; font-size: 1rem; }
+.card-b { padding: 14px 16px; }
+.muted { color: var(--text2); font-size: .85rem; }
+.btn { border: 1px solid var(--border); background: var(--surface2); border-radius: 9px; padding: 7px 13px; font-weight: 700; cursor: pointer; }
+.btn:hover { border-color: var(--primary); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.sm { padding: 4px 9px; font-size: .82rem; }
+.btn.danger { color: var(--bad); }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: .78rem; font-weight: 800; }
+.pill.now { background: var(--primary); color: #fff; }
+.pill.done { background: var(--ok-bg); color: var(--ok); }
+.pill.late { background: var(--warn-bg); color: var(--warn); }
+.pill.wait { background: var(--surface2); color: var(--text2); }
+.banner { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: var(--radius); margin-bottom: 14px; font-weight: 700; flex-wrap: wrap; }
+.banner.now { background: var(--primary); color: #fff; }
+.banner.ok { background: var(--ok-bg); color: var(--ok); }
+.banner.warn { background: var(--warn-bg); color: var(--warn); }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.dev { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--surface2); }
+.dev.has { background: var(--ok-bg); border-color: transparent; }
+.dev.out { background: var(--bad-bg); border-color: var(--bad); }
+.dev-name { font-weight: 800; font-size: .9rem; margin-bottom: 6px; }
+.dev-row { display: flex; gap: 6px; align-items: center; }
+.dev-row input { width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 1.05rem; font-weight: 700; text-align: center; }
+.dev-row input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+.dev-row .u { color: var(--text2); font-size: .8rem; font-weight: 700; }
+.dev-sub { font-size: .75rem; color: var(--text2); margin-top: 5px; }
+.dev-sub.bad { color: var(--bad); font-weight: 700; }
+.lbl { font-size: .72rem; font-weight: 800; color: var(--text2); text-transform: uppercase; letter-spacing: .3px; margin: 4px 0 2px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.slots-line { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 10px; }
+.slot-btn { border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 4px 11px; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.slot-btn.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+.slot-btn.done { color: var(--ok); }
+.slot-btn.miss { color: var(--warn); }
+table.mt { border-collapse: collapse; width: 100%; font-size: .8rem; font-variant-numeric: tabular-nums; }
+table.mt th, table.mt td { border: 1px solid var(--border); padding: 3px 4px; text-align: center; }
+table.mt th { background: var(--surface2); font-weight: 700; }
+table.mt td:first-child { white-space: nowrap; }
+table.mt td.c { cursor: pointer; min-width: 34px; }
+table.mt td.c:hover { background: var(--primary-light); }
+table.mt td.bad { color: var(--bad); font-weight: 800; background: var(--bad-bg); }
+table.mt td.lt { box-shadow: inset 0 -2px 0 var(--warn); }
+table.mt tr.today td { background: var(--primary-light); }
+table.mt tr.off td { color: var(--text2); opacity: .6; }
+.scroll { overflow-x: auto; }
+.fld { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.fld input, .fld select { padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.set-dev { display: flex; gap: 6px; margin-bottom: 6px; }
+.set-dev input { flex: 1; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.modal-ov { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.modal { background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 420px; max-height: 90vh; overflow: auto; }
+.modal-h { padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 800; display: flex; }
+.modal-h button { margin-left: auto; border: none; background: none; cursor: pointer; font-size: 1.1rem; }
+.modal-b { padding: 14px 16px; }
+.modal-f { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-weight: 700; z-index: 60; }
+.week { display: flex; gap: 4px; flex-wrap: wrap; }
+.week label { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; }
+@media (max-width: 600px) { .slot-grid { grid-template-columns: 1fr 1fr; } main { padding: 12px; } }
+#print { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 12mm 10mm; }
+  body { background: #fff; color: #000; font: 10pt "Times New Roman", serif; }
+  header, main, .toast, .modal-ov { display: none !important; }
+  #print { display: block; }
+  .pg { page-break-after: always; position: relative; min-height: 270mm; }
+  .pg:last-child { page-break-after: auto; }
+  .ph { width: 100%; border-collapse: collapse; margin-bottom: 4mm; }
+  .ph td { border: 1px solid #000; padding: 1px 4px; font-weight: bold; text-align: center; }
+  .pt { width: 100%; border-collapse: collapse; }
+  .pt th, .pt td { border: 1px solid #000; padding: 0 2px; text-align: center; font-weight: normal; height: 6.6mm; font-size: 9.5pt; }
+  .pt th { font-size: 9pt; }
+  .pt td.bad { font-weight: bold; text-decoration: underline; }
+  .pf { position: absolute; bottom: 0; left: 0; right: 0; border-top: 1px solid #000; display: flex; justify-content: space-between; font-size: 8pt; padding-top: 1mm; }
+  .pnote { font-size: 8pt; margin-top: 3mm; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><img src="icon.svg" alt="">Kontrola temperature</div>
+    <span id="who" class="muted"></span>
+    <span class="clock" id="clock"></span>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="main"></main>
+<div id="print"></div>
+
+<script>
+/* ================================================================
+   Kontrola temperature — beleženje PRAVIH očitavanja (F-52, F-53, F-54).
+   Svi podaci su u ovom pregledaču (localStorage); rezervna kopija = JSON.
+   Svaki upis čuva i stvarno vreme upisa i ko je upisao; upis posle
+   termina je označen kao naknadni, a svaka izmena ostaje u istoriji.
+   ================================================================ */
+const KEY = 'temp-kontrola-v1';
+const MONTHS = ['JANUAR','FEBRUAR','MART','APRIL','MAJ','JUN','JUL','AVGUST','SEPTEMBAR','OKTOBAR','NOVEMBAR','DECEMBAR'];
+const DAYS = ['ned','pon','uto','sre','čet','pet','sub'];
+
+function defaultData() {
+  return {
+    settings: { user: '', days: [1, 2, 3, 4, 5, 6, 0], lab: 'BIOTEST', notify: false, early: 15, grace: 90 },
+    forms: [
+      { id: 'f52g', code: 'F-52; R-0', title: 'KONTROLA TEMPERATURE U FRIŽIDERIMA', type: 'fridge', min: 2, max: 8, slots: ['8', '11', '14', '17'],
+        devices: [{ id: 'd1', name: 'Frižider, inv. br. 1' }, { id: 'd2', name: 'Frižider, inv. br. 2' }, { id: 'd4', name: 'Frižider, inv. br. 4' }, { id: 'd2z', name: 'Frižider, inv. br. 2/z' }] },
+      { id: 'f52p', code: 'F-52; R-0', title: 'KONTROLA TEMPERATURE U FRIŽIDERIMA', type: 'fridge', min: 2, max: 8, slots: ['8', '11', '14', '17'],
+        devices: [{ id: 'd3', name: 'Frižider, inv. br. 3' }] },
+      { id: 'f53', code: 'F-53; R-0', title: 'KONTROLA TEMPERATURE I VLAŽNOSTI VAZDUHA', type: 'room', min: 18, max: 26, hmin: 40, hmax: 60, slots: ['8', '11', '14', '17'],
+        devices: [{ id: 'r14', name: 'Prostorija br. 14' }] },
+      { id: 'f54', code: 'F-54; R-1', title: 'KONTROLA TEMPERATURE U TERENSKIM TORBAMA', type: 'bag', min: 2, max: 8, slots: ['8-10', '11-13', '17-19'],
+        devices: [{ id: 'b1', name: 'Terenska torba' }] }
+    ],
+    rec: {},   // "formId|YYYY-MM-DD|devId|slot" -> { t, h, at, by, late, note, hist:[...] }
+    savedAt: null, backupAt: null
+  };
+}
+let D = load();
+function load() {
+  try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.forms) return Object.assign(defaultData(), x); } catch (e) {}
+  return defaultData();
+}
+function save() { D.savedAt = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('Greška pri čuvanju!'); } }
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+const fmt = v => v == null ? '' : String(v).replace('.', ',');
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+// slot "8" -> window [8:00-early, 8:00+grace]; slot "8-10" -> [8:00-early, 10:00]
+function slotWin(slot) {
+  const [a, b] = slot.split('-').map(Number);
+  const s = D.settings;
+  return { from: a * 60 - (+s.early || 0), start: a * 60, to: b ? b * 60 : a * 60 + (+s.grace || 90) };
+}
+function slotLabel(f, slot) { return f.type === 'bag' ? `${slot}h` : `${slot}h`; }
+const fields = f => f.type === 'room' ? ['t', 'h'] : f.type === 'bag' ? ['p', 'd'] : ['t'];
+const fieldName = { t: '°C', h: '%', p: 'Polazak °C', d: 'Dolazak °C' };
+function rk(f, date, dev, slot) { return `${f.id}|${date}|${dev}|${slot}`; }
+function outOfRange(f, k, v) {
+  if (v == null) return false;
+  if (k === 'h') return (f.hmin != null && v < f.hmin) || (f.hmax != null && v > f.hmax);
+  return v < f.min || v > f.max;
+}
+function recBad(f, r) { return !!r && fields(f).some(k => outOfRange(f, k, num(r[k]))); }
+function recFull(f, r) { return !!r && fields(f).every(k => num(r[k]) != null); }
+const workday = d => D.settings.days.includes(d.getDay());
+
+function setRec(f, date, dev, slot, vals, note) {
+  const key = rk(f, date, dev, slot);
+  const old = D.rec[key];
+  const now = new Date();
+  const r = Object.assign({}, old || {});
+  fields(f).forEach(k => { if (k in vals) { const n = num(vals[k]); if (n == null) delete r[k]; else r[k] = n; } });
+  if (note !== undefined) { if (note) r.note = note; else delete r.note; }
+  if (!fields(f).some(k => r[k] != null) && !r.note) { if (old) { D.rec[key] = { hist: (old.hist || []).concat([{ at: now.toISOString(), by: D.settings.user, deleted: true }]) }; } save(); return; }
+  const w = slotWin(slot);
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (!old || !fields(f).some(k => old[k] != null)) {
+    r.at = now.toISOString(); r.by = D.settings.user;
+    r.late = date !== ymd(now) || mins > w.to;
+  } else {
+    const changed = fields(f).some(k => old[k] != null && old[k] !== r[k]);
+    if (changed) { r.hist = (old.hist || []).concat([{ at: now.toISOString(), by: D.settings.user, was: Object.fromEntries(fields(f).map(k => [k, old[k]])) }]); r.editedAt = now.toISOString(); }
+  }
+  D.rec[key] = r;
+  save();
+}
+
+/* ---------------- current slot ---------------- */
+function slotState(f, slot, now = new Date()) {
+  const m = now.getHours() * 60 + now.getMinutes();
+  const w = slotWin(slot);
+  if (m < w.from) return 'wait';
+  if (m <= w.to) return 'now';
+  return 'past';
+}
+function slotDone(f, date, slot) { return f.devices.every(d => recFull(f, D.rec[rk(f, date, d.id, slot)])); }
+function dueNow(now = new Date()) {
+  if (!workday(now)) return [];
+  const out = [];
+  D.forms.forEach(f => f.slots.forEach(s => { if (slotState(f, s, now) === 'now' && !slotDone(f, ymd(now), s)) out.push({ f, s }); }));
+  return out;
+}
+function missedToday(now = new Date()) {
+  if (!workday(now)) return [];
+  const out = [];
+  D.forms.forEach(f => f.slots.forEach(s => { if (slotState(f, s, now) === 'past' && !slotDone(f, ymd(now), s)) out.push({ f, s }); }));
+  return out;
+}
+
+/* ---------------- UI ---------------- */
+let view = 'danas', sel = {}, monthSel = null;
+const TABS = [['danas', 'Danas'], ['mesec', 'Mesečni pregled / štampa'], ['podesavanja', 'Podešavanja']];
+function render() {
+  document.getElementById('tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab ${view === k ? 'on' : ''}" onclick="view='${k}';render()">${n}</button>`).join('');
+  document.getElementById('who').textContent = D.settings.user ? `· upisuje: ${D.settings.user}` : '';
+  const m = document.getElementById('main');
+  if (!D.settings.user) { m.innerHTML = whoHtml(); return; }
+  m.innerHTML = view === 'danas' ? todayHtml() : view === 'mesec' ? monthHtml() : settingsHtml();
+}
+function whoHtml() {
+  return `<div class="card"><div class="card-h"><h2>Ko upisuje na ovom računaru?</h2></div><div class="card-b">
+    <div class="fld"><label>Ime ili inicijali (ide u kolonu „Potpis”)</label><input id="who-in" placeholder="npr. M.P." onkeydown="if(event.key==='Enter')setWho()"></div>
+    <button class="btn primary" onclick="setWho()">Nastavi</button></div></div>`;
+}
+function setWho(v) {
+  const x = (v != null ? v : document.getElementById('who-in').value).trim();
+  if (!x) return toast('Upišite ime ili inicijale.');
+  D.settings.user = x.slice(0, 20); save(); render();
+}
+
+function todayHtml() {
+  const now = new Date(), date = ymd(now);
+  const due = dueNow(now), missed = missedToday(now);
+  let banner;
+  if (!workday(now)) banner = `<div class="banner ok">Danas nije radni dan za merenje (vidi Podešavanja).</div>`;
+  else if (due.length) banner = `<div class="banner now">⏰ Vreme je za merenje: ${due.map(x => `${esc(shortName(x.f))} ${x.s}h`).join(', ')}</div>`;
+  else banner = `<div class="banner ok">✓ Trenutno nema merenja koje čeka.${nextSlotText(now)}</div>`;
+  if (missed.length) banner += `<div class="banner warn">Nije upisano: ${missed.map(x => `${esc(shortName(x.f))} ${x.s}h`).join(', ')} — možete upisati naknadno (biće označeno kao naknadni upis).</div>`;
+  if (!D.settings.notify && 'Notification' in window) banner += `<div class="banner warn">🔔 Uključite podsetnik da vam računar javi kad je vreme za merenje. <button class="btn sm" onclick="enableNotify()">Uključi podsetnik</button></div>`;
+  return banner + D.forms.map(f => formTodayCard(f, date, now)).join('') + backupHint();
+}
+function shortName(f) { return f.type === 'fridge' ? (f.devices.length === 1 ? f.devices[0].name : 'Frižideri') : f.type === 'room' ? f.devices.map(d => d.name).join(', ') : 'Terenske torbe'; }
+function nextSlotText(now) {
+  const m = now.getHours() * 60 + now.getMinutes();
+  let best = null;
+  D.forms.forEach(f => f.slots.forEach(s => { const w = slotWin(s); if (w.start > m && (!best || w.start < best.start)) best = { start: w.start, s }; }));
+  return best ? ` Sledeće u ${Math.floor(best.start / 60)}:${pad(best.start % 60)}.` : ' Za danas je sve završeno.';
+}
+function curSlot(f, now) {
+  if (sel[f.id]) return sel[f.id];
+  const st = f.slots.map(s => [s, slotState(f, s, now)]);
+  const n = st.find(x => x[1] === 'now'); if (n) return n[0];
+  const past = st.filter(x => x[1] === 'past'); if (past.length) return past[past.length - 1][0];
+  return f.slots[0];
+}
+function formTodayCard(f, date, now) {
+  const slot = curSlot(f, now);
+  const st = slotState(f, slot, now);
+  const line = f.slots.map(s => {
+    const done = slotDone(f, date, s), state = slotState(f, s, now);
+    return `<button class="slot-btn ${s === slot ? 'sel' : ''} ${done ? 'done' : state === 'past' ? 'miss' : ''}" onclick="sel['${f.id}']='${s}';render()">${done ? '✓ ' : state === 'now' ? '⏰ ' : ''}${s}h</button>`;
+  }).join('');
+  const pillHtml = slotDone(f, date, slot) ? '<span class="pill done">upisano</span>' : st === 'now' ? '<span class="pill now">sada</span>' : st === 'past' ? '<span class="pill late">naknadni upis</span>' : '<span class="pill wait">još nije vreme</span>';
+  const range = `${fmt(f.min)}–${fmt(f.max)} °C${f.type === 'room' ? ` · ${fmt(f.hmin)}–${fmt(f.hmax)} %` : ''}`;
+  const devs = f.devices.map(d => {
+    const r = D.rec[rk(f, date, d.id, slot)];
+    const bad = recBad(f, r), has = recFull(f, r);
+    const inputs = fields(f).map(k => `${fields(f).length > 1 ? `<div class="lbl">${f.type === 'bag' ? (k === 'p' ? 'Polazak' : 'Dolazak') : k === 't' ? 'Temperatura' : 'Vlažnost'}</div>` : ''}
+      <div class="dev-row"><input inputmode="decimal" data-f="${f.id}" data-d="${d.id}" data-s="${slot}" data-k="${k}" value="${r && r[k] != null ? fmt(r[k]) : ''}" placeholder="—"
+        onchange="saveInput(this)" onkeydown="if(event.key==='Enter'){this.blur();focusNext(this)}"><span class="u">${k === 'h' ? '%' : '°C'}</span></div>`).join('');
+    return `<div class="dev ${bad ? 'out' : has ? 'has' : ''}"><div class="dev-name">${esc(d.name)}</div>${inputs}
+      ${r && r.at ? `<div class="dev-sub ${bad ? 'bad' : ''}">${bad ? '⚠ VAN OPSEGA · ' : ''}${esc(r.by || '')} u ${new Date(r.at).toLocaleTimeString('sr-Latn-RS', { hour: '2-digit', minute: '2-digit' })}${r.late ? ' (naknadno)' : ''}${r.editedAt ? ' · izmenjeno' : ''}</div>` : ''}
+      ${bad || (r && r.note) ? `<div class="dev-sub"><button class="btn sm" onclick="openNote('${f.id}','${date}','${d.id}','${slot}')">${r && r.note ? '📝 ' + esc(r.note.slice(0, 40)) : '📝 Upiši preduzetu meru'}</button></div>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="card"><div class="card-h"><h2>${f.type === 'fridge' ? (f.devices.length === 1 ? esc(f.devices[0].name) : 'Frižideri') : esc(f.title.charAt(0) + f.title.slice(1).toLowerCase())}</h2><span class="muted">${esc(f.code)} · dozvoljeno ${range}</span><span style="margin-left:auto">${pillHtml}</span></div>
+    <div class="card-b"><div class="slots-line">${line}</div><div class="slot-grid">${devs}</div></div></div>`;
+}
+function saveInput(el) {
+  const f = D.forms.find(x => x.id === el.dataset.f);
+  const raw = el.value.trim();
+  if (raw && num(raw) == null) { toast('Upišite broj, npr. 4,5'); el.value = ''; return; }
+  const v = num(raw);
+  if (v != null && el.dataset.k !== 'h' && (v < -40 || v > 60)) { if (!confirm(`Vrednost ${fmt(v)} °C izgleda pogrešno. Sačuvati?`)) { el.value = ''; return; } }
+  setRec(f, ymd(new Date()), el.dataset.d, el.dataset.s, { [el.dataset.k]: raw });
+  const r = D.rec[rk(f, ymd(new Date()), el.dataset.d, el.dataset.s)];
+  if (outOfRange(f, el.dataset.k, v)) { beep(2); toast('⚠ Vrednost je van dozvoljenog opsega — upišite preduzetu meru.'); }
+  const pos = { f: el.dataset.f, d: el.dataset.d, k: el.dataset.k };
+  render();
+  restoreFocus(pos);
+}
+let focusAfter = null;
+function focusNext(el) { focusAfter = { f: el.dataset.f, d: el.dataset.d, k: el.dataset.k, next: true }; setTimeout(() => { if (focusAfter) { restoreFocus(focusAfter); focusAfter = null; } }, 0); }
+function restoreFocus(pos) {
+  const all = [...document.querySelectorAll('input[data-f]')];
+  const i = all.findIndex(x => x.dataset.f === pos.f && x.dataset.d === pos.d && x.dataset.k === pos.k);
+  const t = pos.next ? all[i + 1] : null;
+  if (t) t.focus(); else if (pos.next && all[i]) all[i].blur();
+}
+
+function openNote(fid, date, dev, slot) {
+  const f = D.forms.find(x => x.id === fid);
+  const r = D.rec[rk(f, date, dev, slot)] || {};
+  modal('Preduzeta mera', `<div class="fld"><label>${esc(f.devices.find(d => d.id === dev).name)} · ${date.split('-').reverse().join('.')} · ${slot}h</label>
+    <input id="note-in" value="${esc(r.note || '')}" placeholder="npr. Podešen termostat, ponovljeno merenje u 11:20 – 5,1 °C"></div>`,
+    `<button class="btn" onclick="closeModal()">Otkaži</button><button class="btn primary" onclick="setRec(D.forms.find(x=>x.id==='${fid}'),'${date}','${dev}','${slot}',{},document.getElementById('note-in').value.trim());closeModal();render()">Sačuvaj</button>`);
+  setTimeout(() => document.getElementById('note-in').focus(), 30);
+}
+function modal(title, body, foot) {
+  closeModal();
+  const o = document.createElement('div'); o.className = 'modal-ov'; o.id = 'modal';
+  o.innerHTML = `<div class="modal"><div class="modal-h">${title}<button onclick="closeModal()">✕</button></div><div class="modal-b">${body}</div>${foot ? `<div class="modal-f">${foot}</div>` : ''}</div>`;
+  o.onclick = e => { if (e.target === o) closeModal(); };
+  document.body.appendChild(o);
+}
+function closeModal() { const m = document.getElementById('modal'); if (m) m.remove(); }
+
+/* ---------------- month ---------------- */
+function monthKey() { if (!monthSel) { const n = new Date(); monthSel = `${n.getFullYear()}-${pad(n.getMonth() + 1)}`; } return monthSel; }
+function monthDays(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); }
+function shiftMonth(n) { const [y, m] = monthKey().split('-').map(Number); const d = new Date(y, m - 1 + n, 1); monthSel = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; render(); }
+function monthHtml() {
+  const ym = monthKey(); const [y, m] = ym.split('-').map(Number);
+  const head = `<div class="card"><div class="card-b row"><button class="btn" onclick="shiftMonth(-1)">‹</button><strong style="min-width:150px;text-align:center">${MONTHS[m - 1]} ${y}</strong><button class="btn" onclick="shiftMonth(1)">›</button>
+    <span style="margin-left:auto"></span><button class="btn primary" onclick="printMonth()">🖨️ Štampaj sve obrasce za mesec</button></div></div>`;
+  return head + D.forms.map(f => sheetsOf(f).map(devs => `<div class="card"><div class="card-h"><h2>${esc(f.code.split(';')[0])} · ${esc(devs.map(d => d.name).join(', '))}</h2>
+    <span class="muted">${countMonth(f, devs, ym)}</span><button class="btn sm" style="margin-left:auto" onclick="printMonth('${f.id}')">🖨️ Štampaj</button></div>
+    <div class="card-b scroll">${monthTable(f, devs, ym, false)}</div></div>`).join('')).join('') +
+    `<p class="muted">Klik na polje — upis ili ispravka (ispravka ostaje zabeležena). Crveno = van opsega; podvučeno narandžasto = naknadni upis.</p>`;
+}
+// F-53 and F-54 have one room / one bag per sheet; F-52 keeps the fridges of a form together.
+function sheetsOf(f) { return f.type === 'fridge' ? [f.devices] : f.devices.map(d => [d]); }
+function countMonth(f, devs, ym) {
+  let need = 0, have = 0, bad = 0;
+  // count only from the day this form was first used, so the first month isn't "missing" days before the app existed
+  const first = Object.keys(D.rec).filter(k => k.startsWith(f.id + '|')).map(k => k.split('|')[1]).sort()[0] || ymd(new Date());
+  for (let i = 1; i <= monthDays(ym); i++) {
+    const date = `${ym}-${pad(i)}`; const dd = new Date(date + 'T12:00');
+    if (date > ymd(new Date()) || date < first || !workday(dd)) continue;
+    devs.forEach(d => f.slots.forEach(s => { need++; const r = D.rec[rk(f, date, d.id, s)]; if (recFull(f, r)) have++; if (recBad(f, r)) bad++; }));
+  }
+  return `upisano ${have}/${need}${bad ? ` · van opsega: ${bad}` : ''}`;
+}
+function signOf(f, devs, date) {
+  const by = new Set();
+  devs.forEach(d => f.slots.forEach(s => { const r = D.rec[rk(f, date, d.id, s)]; if (r && r.by && fields(f).some(k => r[k] != null)) by.add(r.by); }));
+  return [...by].join(', ');
+}
+function monthTable(f, devs, ym, print) {
+  const today = ymd(new Date());
+  const cell = (d, s, k, date) => {
+    const r = D.rec[rk(f, date, d.id, s)]; const v = r ? r[k] : null;
+    const bad = outOfRange(f, k, v);
+    return print ? `<td class="${bad ? 'bad' : ''}">${fmt(v)}</td>`
+      : `<td class="c ${bad ? 'bad' : ''} ${r && r.late && v != null ? 'lt' : ''}" title="${r && r.at ? esc(`${r.by || ''} ${new Date(r.at).toLocaleString('sr-Latn-RS')}${r.late ? ' (naknadno)' : ''}${r.note ? ' — ' + r.note : ''}`) : ''}" onclick="openCell('${f.id}','${date}','${d.id}','${s}')">${fmt(v)}${r && r.note ? '*' : ''}</td>`;
+  };
+  let h1, h2, h3 = '';
+  if (f.type === 'fridge') {
+    h1 = `<tr><th rowspan="2">Datum</th>${devs.map(d => `<th colspan="${f.slots.length}">${esc(d.name)}<br>°C</th>`).join('')}<th rowspan="2">Potpis</th></tr>`;
+    h2 = `<tr>${devs.map(() => f.slots.map(s => `<th>${s}h</th>`).join('')).join('')}</tr>`;
+  } else if (f.type === 'room') {
+    h1 = `<tr><th rowspan="2">Datum</th>${f.slots.map(s => `<th colspan="2">${s}h</th>`).join('')}<th rowspan="2">Potpis</th></tr>`;
+    h2 = `<tr>${f.slots.map(() => '<th>°C</th><th>%</th>').join('')}</tr>`;
+  } else {
+    const ord = ['Prvi', 'Drugi', 'Treći', 'Četvrti', 'Peti'];
+    h1 = `<tr><th rowspan="2">Datum</th>${f.slots.map((s, i) => `<th colspan="2">${ord[i] || (i + 1) + '.'} obilazak (${s}h)</th>`).join('')}<th rowspan="2">Potpis</th></tr>`;
+    h2 = `<tr>${f.slots.map(() => '<th>Polazak<br>(°C)</th><th>Dolazak<br>(°C)</th>').join('')}</tr>`;
+  }
+  let rows = '';
+  for (let i = 1; i <= 31; i++) {
+    const exists = i <= monthDays(ym); const date = `${ym}-${pad(i)}`;
+    const dd = new Date(date + 'T12:00');
+    let cells;
+    if (!exists) cells = devs.map(() => f.slots.map(() => fields(f).map(() => '<td></td>').join('')).join('')).join('') + '<td></td>';
+    else cells = devs.map(d => f.slots.map(s => fields(f).map(k => cell(d, s, k, date)).join('')).join('')).join('') + `<td>${esc(signOf(f, devs, date))}</td>`;
+    rows += `<tr class="${!print && date === today ? 'today' : ''} ${!print && exists && !workday(dd) ? 'off' : ''}"><td>${pad(i)}.${!print && exists ? ` <span class="muted">${DAYS[dd.getDay()]}</span>` : ''}</td>${cells}</tr>`;
+  }
+  return `<table class="${print ? 'pt' : 'mt'}"><thead>${h1}${h2}${h3}</thead><tbody>${rows}</tbody></table>`;
+}
+function openCell(fid, date, dev, slot) {
+  const f = D.forms.find(x => x.id === fid);
+  const r = D.rec[rk(f, date, dev, slot)] || {};
+  const hist = (r.hist || []).map(h => `<li>${new Date(h.at).toLocaleString('sr-Latn-RS')} · ${esc(h.by || '')}: ${h.deleted ? 'obrisano' : 'bilo ' + fields(f).map(k => fmt(h.was && h.was[k]) || '—').join(' / ')}</li>`).join('');
+  modal(`${esc(f.devices.find(d => d.id === dev).name)} · ${date.split('-').reverse().join('.')} · ${slot}h`,
+    fields(f).map(k => `<div class="fld"><label>${fieldName[k]}</label><input id="cell-${k}" inputmode="decimal" value="${fmt(r[k])}"></div>`).join('') +
+    `<div class="fld"><label>Preduzeta mera / napomena</label><input id="cell-note" value="${esc(r.note || '')}"></div>
+     ${r.at ? `<p class="muted">Upisao/la ${esc(r.by || '')} ${new Date(r.at).toLocaleString('sr-Latn-RS')}${r.late ? ' — naknadni upis' : ''}</p>` : ''}
+     ${hist ? `<div class="muted">Istorija izmena:<ul>${hist}</ul></div>` : ''}`,
+    `<button class="btn" onclick="closeModal()">Otkaži</button><button class="btn primary" onclick="saveCell('${fid}','${date}','${dev}','${slot}')">Sačuvaj</button>`);
+}
+function saveCell(fid, date, dev, slot) {
+  const f = D.forms.find(x => x.id === fid);
+  const vals = {};
+  for (const k of fields(f)) { const raw = document.getElementById('cell-' + k).value.trim(); if (raw && num(raw) == null) return toast('Upišite broj, npr. 4,5'); vals[k] = raw; }
+  setRec(f, date, dev, slot, vals, document.getElementById('cell-note').value.trim());
+  closeModal(); render();
+}
+
+/* ---------------- print ---------------- */
+function printMonth(fid) {
+  const ym = monthKey(); const [y, m] = ym.split('-').map(Number);
+  const forms = fid ? D.forms.filter(f => f.id === fid) : D.forms;
+  const lab = esc(D.settings.lab || '');
+  const pages = [];
+  forms.forEach(f => sheetsOf(f).forEach(devs => {
+    const notes = [];
+    for (let i = 1; i <= monthDays(ym); i++) devs.forEach(d => f.slots.forEach(s => { const r = D.rec[rk(f, `${ym}-${pad(i)}`, d.id, s)]; if (r && r.note) notes.push(`${pad(i)}. ${devs.length > 1 ? d.name + ' ' : ''}${s}h: ${r.note}`); }));
+    const range = f.type === 'room' ? `Dozvoljena temperatura: ${fmt(f.min)}-${fmt(f.max)} °C &nbsp;&nbsp;&nbsp; Dozvoljena vlažnost vazduha: ${fmt(f.hmin)}-${fmt(f.hmax)}%` : `Dozvoljena temperatura: ${fmt(f.min)}-${fmt(f.max)} °C`;
+    const title = f.type === 'room' ? `${esc(f.title)}<br>U PROSTORIJI: ${esc(devs[0].name.replace(/^prostorija\s*/i, '').toUpperCase())}` : esc(f.title);
+    pages.push(`<div class="pg"><table class="ph"><tr><td rowspan="3" style="width:22%">${lab}</td><td>${title}</td></tr>
+      <tr><td>Mesec: ${MONTHS[m - 1]} &nbsp;&nbsp; Godina: ${y}</td></tr><tr><td>${range}</td></tr></table>
+      ${monthTable(f, devs, ym, true)}
+      ${notes.length ? `<div class="pnote"><strong>Preduzete mere:</strong> ${notes.map(esc).join('; ')}</div>` : ''}
+      <div class="pf"><span>${esc(f.code)}</span><span>Strana od ukupno strana: <strong>1 / 1</strong></span></div></div>`);
+  }));
+  document.getElementById('print').innerHTML = pages.join('');
+  window.print();
+}
+
+/* ---------------- settings ---------------- */
+function settingsHtml() {
+  const s = D.settings;
+  return `<div class="card"><div class="card-h"><h2>Opšte</h2></div><div class="card-b">
+    <div class="fld"><label>Ko upisuje na ovom računaru (Potpis)</label><div class="row"><input id="s-user" value="${esc(s.user)}"><button class="btn" onclick="setWho(document.getElementById('s-user').value)">Sačuvaj</button></div></div>
+    <div class="fld"><label>Naziv u zaglavlju obrasca</label><div class="row"><input id="s-lab" value="${esc(s.lab)}"><button class="btn" onclick="D.settings.lab=document.getElementById('s-lab').value.trim();save();toast('Sačuvano')">Sačuvaj</button></div></div>
+    <div class="fld"><label>Dani kada se meri</label><div class="week">${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" ${s.days.includes(d) ? 'checked' : ''} onchange="toggleDay(${d},this.checked)">${DAYS[d]}</label>`).join('')}</div></div>
+    <div class="row"><div class="fld"><label>Podsetnik pre termina (min)</label><input type="number" min="0" max="60" value="${s.early}" onchange="D.settings.early=+this.value;save()"></div>
+    <div class="fld"><label>Termin „8h” važi još (min)</label><input type="number" min="15" max="180" value="${s.grace}" onchange="D.settings.grace=+this.value;save()"></div></div>
+    <div class="row"><button class="btn" onclick="enableNotify()">🔔 ${s.notify ? 'Podsetnik je uključen — probaj' : 'Uključi podsetnik'}</button></div>
+  </div></div>
+  ${D.forms.map(f => `<div class="card"><div class="card-h"><h2>${esc(f.code)} · ${esc(f.title.toLowerCase())}</h2></div><div class="card-b">
+    <div class="row">
+      <div class="fld"><label>Min °C</label><input type="number" step="0.1" value="${f.min}" onchange="setF('${f.id}','min',this.value)"></div>
+      <div class="fld"><label>Max °C</label><input type="number" step="0.1" value="${f.max}" onchange="setF('${f.id}','max',this.value)"></div>
+      ${f.type === 'room' ? `<div class="fld"><label>Min %</label><input type="number" value="${f.hmin}" onchange="setF('${f.id}','hmin',this.value)"></div><div class="fld"><label>Max %</label><input type="number" value="${f.hmax}" onchange="setF('${f.id}','hmax',this.value)"></div>` : ''}
+      <div class="fld"><label>Termini (zarezom${f.type === 'bag' ? ', npr. 8-10, 11-13' : ', npr. 8, 11, 14, 17'})</label><input value="${esc(f.slots.join(', '))}" onchange="setSlots('${f.id}',this.value)"></div>
+    </div>
+    <div class="lbl">${f.type === 'room' ? 'Prostorije (svaka svoj obrazac)' : f.type === 'bag' ? 'Torbe (svaka svoj obrazac)' : 'Frižideri na ovom obrascu'}</div>
+    ${f.devices.map(d => `<div class="set-dev"><input value="${esc(d.name)}" onchange="renameDev('${f.id}','${d.id}',this.value)"><button class="btn sm danger" onclick="removeDev('${f.id}','${d.id}')">Ukloni</button></div>`).join('')}
+    <button class="btn sm" onclick="addDev('${f.id}')">+ Dodaj</button>
+  </div></div>`).join('')}
+  <div class="card"><div class="card-h"><h2>Rezervna kopija</h2></div><div class="card-b">
+    <p class="muted">Podaci su sačuvani samo u ovom pregledaču na ovom računaru. Povremeno sačuvajte kopiju (npr. na USB ili mrežni disk).${D.backupAt ? ` Poslednja kopija: ${new Date(D.backupAt).toLocaleString('sr-Latn-RS')}.` : ''}</p>
+    <div class="row"><button class="btn primary" onclick="exportJson()">💾 Sačuvaj kopiju</button>
+    <label class="btn">📂 Vrati iz kopije<input type="file" accept=".json,application/json" hidden onchange="importJson(this)"></label></div>
+  </div></div>`;
+}
+function toggleDay(d, on) { const s = new Set(D.settings.days); on ? s.add(d) : s.delete(d); D.settings.days = [...s]; save(); }
+function setF(id, k, v) { const f = D.forms.find(x => x.id === id); const n = num(v); if (n == null) return toast('Upišite broj'); f[k] = n; save(); toast('Sačuvano'); }
+function setSlots(id, v) {
+  const list = v.split(',').map(x => x.trim().replace(/h$/i, '')).filter(x => /^\d{1,2}(-\d{1,2})?$/.test(x));
+  if (!list.length) return toast('Upišite termine, npr. 8, 11, 14, 17');
+  D.forms.find(x => x.id === id).slots = list; save(); toast('Sačuvano'); render();
+}
+function renameDev(fid, did, v) { const d = D.forms.find(x => x.id === fid).devices.find(x => x.id === did); if (v.trim()) { d.name = v.trim(); save(); toast('Sačuvano'); } }
+function addDev(fid) {
+  const f = D.forms.find(x => x.id === fid);
+  const name = prompt(f.type === 'room' ? 'Naziv prostorije (npr. Prostorija br. 12):' : f.type === 'bag' ? 'Naziv torbe:' : 'Naziv frižidera (npr. Frižider, inv. br. 5):');
+  if (!name || !name.trim()) return;
+  f.devices.push({ id: 'x' + Date.now().toString(36), name: name.trim() }); save(); render();
+}
+function removeDev(fid, did) {
+  const f = D.forms.find(x => x.id === fid);
+  if (f.devices.length === 1) return toast('Mora ostati bar jedan.');
+  if (!confirm('Ukloniti? Već upisane vrednosti ostaju sačuvane u kopiji, ali se više ne prikazuju.')) return;
+  f.devices = f.devices.filter(d => d.id !== did); save(); render();
+}
+function exportJson() {
+  const blob = new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `temperature-kopija-${ymd(new Date())}.json`; a.click();
+  D.backupAt = new Date().toISOString(); save(); setTimeout(render, 100);
+}
+function importJson(input) {
+  const file = input.files[0]; if (!file) return;
+  file.text().then(t => {
+    const x = JSON.parse(t);
+    if (!x || !x.forms || !x.rec) throw new Error();
+    if (!confirm('Zameniti sve podatke na ovom računaru podacima iz kopije?')) return;
+    D = Object.assign(defaultData(), x); save(); render(); toast('Podaci vraćeni iz kopije.');
+  }).catch(() => toast('To nije ispravna kopija.'));
+}
+function backupHint() {
+  const last = D.backupAt ? new Date(D.backupAt) : null;
+  if (last && Date.now() - last < 7 * 864e5) return '';
+  return `<div class="banner warn">💾 ${last ? 'Kopija nije pravljena više od 7 dana.' : 'Još niste sačuvali rezervnu kopiju.'} <button class="btn sm" onclick="exportJson()">Sačuvaj kopiju</button></div>`;
+}
+
+/* ---------------- reminders ---------------- */
+let audioCtx = null;
+function beep(n = 3) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < n; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * .35; o.start(t); o.stop(t + .2);
+    }
+  } catch (e) {}
+}
+function enableNotify() {
+  if (!('Notification' in window)) return toast('Ovaj pregledač ne podržava obaveštenja.');
+  Notification.requestPermission().then(p => {
+    D.settings.notify = p === 'granted'; save(); render();
+    if (p === 'granted') { notify('Podsetnik je uključen', 'Javiću vam kad je vreme za merenje — ostavite aplikaciju otvorenu.'); beep(1); }
+    else toast('Obaveštenja nisu dozvoljena u pregledaču.');
+  });
+}
+function notify(title, body) {
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, icon: 'icon-192.png', tag: 'temp', renotify: true, requireInteraction: true }));
+    else new Notification(title, { body, icon: 'icon-192.png', tag: 'temp', requireInteraction: true });
+  } catch (e) {}
+}
+const remindedKey = 'temp-reminded';
+function tick() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleString('sr-Latn-RS', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const due = dueNow(now);
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem(remindedKey)) || {}; } catch (e) {}
+  const fresh = due.filter(x => !done[`${ymd(now)}|${x.f.id}|${x.s}`]);
+  if (fresh.length) {
+    fresh.forEach(x => { done[`${ymd(now)}|${x.f.id}|${x.s}`] = 1; });
+    try { localStorage.setItem(remindedKey, JSON.stringify(done)); } catch (e) {}
+    beep(3);
+    if (D.settings.notify && Notification.permission === 'granted') notify('⏰ Vreme je za merenje temperature', fresh.map(x => `${shortName(x.f)} ${x.s}h`).join(', '));
+    document.title = '⏰ Merenje! – Temperature';
+    if (view === 'danas' && !document.activeElement.matches('input')) { sel = {}; render(); }
+  } else if (!due.length) document.title = 'Temperature – dnevna kontrola';
+}
+let lastMinute = -1;
+setInterval(() => {
+  const m = new Date().getMinutes();
+  tick();
+  // refresh the "Danas" view every few minutes so slot states move on, unless typing
+  if (m !== lastMinute && m % 5 === 0 && view === 'danas' && !(document.activeElement && document.activeElement.matches('input')) && !document.getElementById('modal')) render();
+  lastMinute = m;
+}, 20000);
+window.addEventListener('storage', e => { if (e.key === KEY) { D = load(); render(); } });
+render(); tick();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {}));
+}
+</script>
+</body>
+</html>
