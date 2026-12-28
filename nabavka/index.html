@@ -223,6 +223,8 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
 .popis td.c { text-align: center; }
 .popis tr.dev td { font-weight: 700; color: var(--text2); background: var(--primary-light); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; padding: 7px 10px; }
 .popis .sub { display: block; font-size: 11px; color: var(--text3); }
+.popis tr.pcat td { font-weight: 800; font-size: 12.5px; color: var(--accent2); padding: 10px 6px 4px; border-top: 0; letter-spacing: .02em; }
+.popis tr.prow { scroll-margin-top: 80px; }
 .pi { width: 64px; text-align: center; font-weight: 700; padding: 7px 4px; border: 1px solid var(--border); background: var(--surface2); border-radius: 10px; outline: none; -moz-appearance: textfield; }
 .pi::-webkit-outer-spin-button, .pi::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .pi:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
@@ -266,7 +268,7 @@ label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--text2
   .u-table tr:not(.dev) { display: grid; grid-template-columns: 26px 1fr 1fr 1fr; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
   .u-table tr:not(.dev) td { border: 0; padding: 0; }
   .u-table tr:not(.dev) td:nth-child(2) { grid-column: 2 / -1; }
-  .u-table tr:not(.dev) td:nth-child(3) { grid-column-start: 2; }
+  .u-table tr:not(.dev) td:nth-child(3), .u-table tr:not(.dev) td.u-have { grid-column-start: 2; }
   .u-table tr:not(.dev) td.c::before { content: attr(data-l); display: block; font-size: 10.5px; color: var(--text3); text-transform: uppercase; }
   .u-table tr:not(.dev) td.u-q { grid-column: 2 / -1; text-align: left; }
   .u-bar { position: static; padding: 10px; }
@@ -636,15 +638,21 @@ table.items tr.dev td { font-weight: 700; color: var(--text2); background: var(-
   .hide-m { display: none !important; }
   .popis-help { display: none; }
   .popis-bar { gap: 8px; padding: 8px 10px; }
+  .popis-bar { bottom: 8px; }
   .popis-bar .grow { font-size: 13px; flex-basis: 100%; }
+  .popis-bar .btn { padding: 8px 10px; }
   .popis-bar .btn { flex: 1; }
-  .popis tr.prow { display: grid; grid-template-columns: 1fr 1fr 1fr 64px; gap: 6px 8px; padding: 10px 2px; border-top: 1px solid var(--border); align-items: end; }
+  .popis tr.prow { display: grid; grid-template-columns: 1fr 1fr 58px 58px; gap: 4px 8px; padding: 8px 2px; border-top: 1px solid var(--border); align-items: end; }
+  .popis tr.pcat td { display: block; padding: 12px 4px 2px; font-size: 13px; }
+  .popis tr.prow .pi.min { height: 36px; font-size: 14px; }
+  body.popis-typing .popis-bar { display: none; }
+  body.popis-mode .cat-bar { display: none; }
   .popis tr.prow td { border: 0; padding: 0; }
   .popis tr.prow.counted { background: color-mix(in srgb, var(--success) 10%, transparent); box-shadow: inset 3px 0 0 var(--success); border-radius: 6px; padding-left: 8px; }
   .popis tr.prow.counted td, .popis tr.prow.counted td.pname { background: none; box-shadow: none; }
-  .popis tr.prow td.pname { grid-column: 1 / -1; font-weight: 600; font-size: 15px; }
+  .popis tr.prow td.pname { grid-column: 1 / -1; font-weight: 600; font-size: 15px; line-height: 1.25; }
   .popis tr.prow td.c::before { content: attr(data-l); display: block; font-size: 10.5px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
-  .popis tr.prow .pi { width: 100%; height: 42px; font-size: 17px; }
+  .popis tr.prow .pi { width: 100%; height: 44px; font-size: 18px; }
   .popis tr.dev td { display: block; }
   .toast-wrap { bottom: 86px; }
   .brand .sub { display: none; }
@@ -1425,6 +1433,8 @@ function linesValue(lines) {   // [{price, qty}] → { sum, priced, total }
 function valueText(v) { return v.priced ? `≈ ${fmtRsd(v.sum)}${v.priced < v.total ? ` <span class="muted">(${v.priced}/${v.total} sa cenom)</span>` : ''}` : ''; }
 function fmtNum(x) { return String(Math.round(Number(x) * 10) / 10).replace('.', ','); }
 function packLabel(i) { return i.perBox ? `${i.perBox} test/${i.unit || 'kom'}` : (i.unit || 'kom'); }
+// order in which things are counted: consumables, reagents, calibrators, controls
+const POPIS_CATS = ['cons', 'reag', 'cal', 'ctrl'];
 function popisHtml(s, supId, allDevs) {
   const sel = allDevs.some(d => d.id === state.popisDev) ? state.popisDev : (allDevs.length > 1 && window.innerWidth <= 700 ? allDevs[0].id : 'all');
   const devs = sel === 'all' ? allDevs : allDevs.filter(d => d.id === sel);
@@ -1433,7 +1443,10 @@ function popisHtml(s, supId, allDevs) {
   const rows = devs.map(d => {
     const items = itemsOf(d.id);
     if (!items.length) return '';
-    return `<tr class="dev"><td colspan="7">${esc(d.name)}</td></tr>` + items.map(i => {
+    return `<tr class="dev"><td colspan="7">${esc(d.name)}</td></tr>` + POPIS_CATS.map(k => {
+      const its = items.filter(i => itemCat(i) === k).sort(byName);
+      if (!its.length) return '';
+      return `<tr class="pcat"><td colspan="7">${esc(CATS.find(c => c[0] === k)[1])}</td></tr>` + its.map(i => {
       const pend = PENDING[i.id];
       const unit = esc(i.unit || 'kom');
       const dr = (data.popis && data.popis[i.id]) || {};
@@ -1441,15 +1454,16 @@ function popisHtml(s, supId, allDevs) {
         i.stockAt ? `prošli popis: ${fmtNum(i.stock)} ${unit} (${fmtDate(i.stockAt, false)})` : '',
         pend ? `na putu ${pend.qty}` : ''
       ].filter(Boolean).join(' · ');
-      return `<tr class="prow">
+      return `<tr class="prow" id="pr-${i.id}">
         <td class="pname">${esc(i.name)} <span class="small muted">${esc(packLabel(i))}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</td>
-        <td class="c" data-l="Min"><input class="pi min" type="number" min="0" inputmode="numeric" id="pm-${i.id}" value="${i.min ?? ''}" placeholder="—" oninput="popisCalc('${i.id}')" onchange="popisField('${i.id}','min',this.value)" title="Minimum na stanju (${unit})"></td>
-        <td class="c hide-m"><input class="pi min" type="number" min="1" inputmode="numeric" id="pb-${i.id}" value="${i.perBox || ''}" placeholder="—" oninput="popisCalc('${i.id}')" onchange="popisField('${i.id}','perBox',this.value)" title="Koliko testova ima u jednom pakovanju (${unit}) — prazno ako se ne broji na testove"></td>
-        <td class="c" data-l="Aparat"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="pa-${i.id}" data-id="${i.id}" value="${dr.a ?? ''}" placeholder="${i.perBox ? 'test' : unit}" oninput="popisCalc('${i.id}');popisDraft('${i.id}')" onkeydown="popisKey(event)" title="Na aparatu — ${i.perBox ? 'broj preostalih testova' : unit}"></td>
-        <td class="c" data-l="Magacin"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" id="ps-${i.id}" data-id="${i.id}" value="${dr.m ?? ''}" placeholder="${unit}" oninput="popisCalc('${i.id}');popisDraft('${i.id}')" onkeydown="popisKey(event)" title="U magacinu (${unit})"></td>
+        <td class="c" data-l="Aparat${i.perBox ? ' (test)' : ''}"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="next" id="pa-${i.id}" data-id="${i.id}" value="${dr.a ?? ''}" placeholder="${i.perBox ? 'test' : unit}" oninput="popisCalc('${i.id}');popisDraft('${i.id}')" onkeydown="popisKey(event)" title="Na aparatu — ${i.perBox ? 'broj preostalih testova' : unit}"></td>
+        <td class="c" data-l="Magacin (${unit})"><input class="pi stock" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="next" id="ps-${i.id}" data-id="${i.id}" value="${dr.m ?? ''}" placeholder="${unit}" oninput="popisCalc('${i.id}');popisDraft('${i.id}')" onkeydown="popisKey(event)" title="U magacinu (${unit})"></td>
+        <td class="c" data-l="Min"><input class="pi min" type="number" min="0" inputmode="numeric" tabindex="-1" id="pm-${i.id}" value="${i.min ?? ''}" placeholder="—" oninput="popisCalc('${i.id}')" onchange="popisField('${i.id}','min',this.value)" title="Minimum na stanju (${unit})"></td>
+        <td class="c hide-m"><input class="pi min" type="number" min="1" inputmode="numeric" tabindex="-1" id="pb-${i.id}" value="${i.perBox || ''}" placeholder="—" oninput="popisCalc('${i.id}')" onchange="popisField('${i.id}','perBox',this.value)" title="Koliko testova ima u jednom pakovanju (${unit}) — prazno ako se ne broji na testove"></td>
         <td class="c hide-m">${pend ? pend.qty : ''}</td>
         <td class="c" data-l="Treba"><span class="need" id="pn-${i.id}">—</span><span class="sub" id="ph-${i.id}"></span></td>
       </tr>`;
+      }).join('');
     }).join('');
   }).join('');
   setTimeout(() => {
@@ -1460,23 +1474,23 @@ function popisHtml(s, supId, allDevs) {
   return `<div class="sup-head">
       <div class="grow">
         <h2>Popis — ${esc(s.name)}</h2>
-        <div class="sup-meta popis-help"><span>Upišite koliko je ostalo <b>na aparatu</b> (u testovima, ako je zadato „test/pak.”) i <b>u magacinu</b> (u pakovanjima). Aplikacija preračuna stanje u pakovanja i izračuna koliko treba: <b>minimum − stanje − na putu</b>. Enter prelazi na sledeće polje.</span></div>
+        <div class="sup-meta popis-help"><span>Upišite koliko je ostalo <b>na aparatu</b> (u testovima, ako je zadato „test/pak.”) i <b>u magacinu</b> (u pakovanjima). Aplikacija preračuna stanje u pakovanja i izračuna koliko treba: <b>minimum − stanje − na putu</b>. Enter prelazi na sledeće polje, a posle magacina na sledeći artikal.</span></div>
       </div>
       <div class="row-wrap hide-m"><button class="btn btn-sm" onclick="openPrintModal('${supId}')">Lista za popis</button></div>
     </div>
     ${chips}
     <div class="card" style="padding:4px 10px 8px;overflow-x:auto">
       <table class="popis">
-        <thead><tr><th>Artikal</th><th title="Minimum na stanju (u pakovanjima)">Min</th><th class="hide-m" title="Testova u jednom pakovanju">Test/pak.</th><th>Aparat</th><th>Magacin</th><th class="hide-m" title="Naručeno, još nije stiglo">Na putu</th><th>Treba</th></tr></thead>
+        <thead><tr><th>Artikal</th><th>Aparat</th><th>Magacin</th><th title="Minimum na stanju (u pakovanjima)">Min</th><th class="hide-m" title="Testova u jednom pakovanju">Test/pak.</th><th class="hide-m" title="Naručeno, još nije stiglo">Na putu</th><th>Treba</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
     <div class="popis-bar">
-      <div class="grow">Treba naručiti: <b id="popis-sum">0</b> <span id="popis-sum-l">artikala</span></div>
+      <div class="grow">Upisano <b id="popis-done">0</b>/<span id="popis-all">0</span> · treba naručiti: <b id="popis-sum">0</b> <span id="popis-sum-l">artikala</span></div>
       <button class="btn" onclick="state.popis=null;render()" title="Zatvori — upisani brojevi ostaju sačuvani dok ne završite popis">Zatvori</button>
       ${popisDraftCount(supId) ? `<button class="linkish danger" onclick="if(confirm('Poništiti ovaj popis? Sve upisano se briše.'))clearPopisDraft('${supId}')">Poništi popis</button>` : ''}
       <button class="btn btn-accent" onclick="applyPopis('${supId}')">✔ Završi popis<span class="hide-m"> i ubaci u listu</span></button>
-      <div class="popis-saved small muted" style="flex-basis:100%">Upisano se čuva samo od sebe — možete prekinuti i nastaviti kasnije.</div>
+      <div class="popis-saved small muted hide-m" style="flex-basis:100%">Upisano se čuva samo od sebe — možete prekinuti i nastaviti kasnije.</div>
     </div>`;
 }
 
@@ -1544,9 +1558,10 @@ function popisCalc(id) {
   el.textContent = n === null ? '—' : n > 0 ? n : '✓';
   document.getElementById('ph-' + id).textContent = stock === null ? '' : `ima ${fmtNum(stock)}`;
   const ids = new Set(devicesOf(state.popis).flatMap(d => itemsOf(d.id).map(i => i.id)));
-  let sum = 0;
-  ids.forEach(x => { if ((popisNeed(x) || 0) > 0) sum++; });
+  let sum = 0, done = 0;
+  ids.forEach(x => { if ((popisNeed(x) || 0) > 0) sum++; if (popisStock(x) !== null) done++; });
   document.getElementById('popis-sum').textContent = sum;
+  const de = document.getElementById('popis-done'); if (de) { de.textContent = done; document.getElementById('popis-all').textContent = ids.size; }
   document.getElementById('popis-sum-l').textContent = sum === 1 ? 'artikal' : 'artikala';
 }
 function popisKey(e) {
@@ -1554,8 +1569,27 @@ function popisKey(e) {
   e.preventDefault();
   const all = [...document.querySelectorAll('.pi.stock')];
   const next = all[all.indexOf(e.target) + 1];
-  if (next) { next.focus(); next.select(); } else e.target.blur();
+  if (next) { next.focus({ preventScroll: true }); next.select(); popisScrollTo(next); } else e.target.blur();
 }
+// keep the field being filled near the top, above the phone keyboard
+function popisScrollTo(el) {
+  const row = el.closest('tr');
+  if (!row) return;
+  const r = row.getBoundingClientRect();
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  // whatever sticks to the top of the screen (app header, search bar) covers the first pixels
+  const top = [...document.querySelectorAll('header, .cat-bar')].reduce((m, el) => { const b = el.getBoundingClientRect(); return b.top <= 1 && b.height ? Math.max(m, b.bottom) : m; }, 0) + 8;
+  if (r.top < top || r.bottom > vh * 0.6) window.scrollBy({ top: r.top - top, behavior: 'smooth' });
+}
+document.addEventListener('focusin', e => {
+  if (!e.target.matches || !e.target.matches('.popis .pi')) return;
+  document.body.classList.add('popis-typing');
+  if (window.innerWidth <= 700) setTimeout(() => popisScrollTo(e.target), 250);
+});
+document.addEventListener('focusout', e => {
+  if (!e.target.matches || !e.target.matches('.popis .pi')) return;
+  setTimeout(() => { if (!(document.activeElement && document.activeElement.matches && document.activeElement.matches('.popis .pi'))) document.body.classList.remove('popis-typing'); }, 150);
+});
 function applyPopis(supId) {
   const before = snapshot();
   const up = {};
@@ -1808,14 +1842,16 @@ function usageHtml() {
     return ((data.suppliers[da.supplierId] || {}).order || 0) - ((data.suppliers[db.supplierId] || {}).order || 0) || (da.order || 0) - (db.order || 0);
   }).map(([k, arr]) => {
     const d = data.devices[arr[0].i.deviceId];
-    return `<tr class="dev"><td colspan="7"><span class="sdot" style="background:${supColor(d.supplierId)}"></span>${esc((data.suppliers[d.supplierId] || {}).name || '')} · ${esc(d.name)}</td></tr>` + arr.sort((a, b) => byName(a.i, b.i)).map(l => {
+    return `<tr class="dev"><td colspan="9"><span class="sdot" style="background:${supColor(d.supplierId)}"></span>${esc((data.suppliers[d.supplierId] || {}).name || '')} · ${esc(d.name)}</td></tr>` + arr.sort((a, b) => byName(a.i, b.i)).map(l => {
       const on = chk[l.i.id] != null ? chk[l.i.id] : l.packs > 0;
       const qty = state.usageQty && state.usageQty[l.i.id] != null ? state.usageQty[l.i.id] : l.packs;
       return `<tr class="${l.packs > 0 ? 'u-go' : ''}">
         <td class="u-chk"><input type="checkbox" ${on ? 'checked' : ''} ${l.packs === null ? 'disabled' : ''} onchange="state.usageChk['${l.i.id}']=this.checked;updUsageSum()"></td>
         <td><b>${esc(l.i.name)}</b><div class="u-as">${l.aids.map(aChip).join('')} <button class="linkish" onclick="openUsageMap('${l.i.id}')" title="Koje analize troše ovaj reagens">izmeni</button></div></td>
         <td class="c" data-l="Za ${c.days} dana">${v(l.need)}<div class="sub">${v(l.monthly)} + ${c.reserve}%</div></td>
-        <td class="c" data-l="Ima">${l.i.stockAt && c.subtract ? v(l.have) : '<span class="muted">—</span>'}${l.i.stockAt && c.subtract ? `<div class="sub">${fmtDate(l.i.stockAt, false)}</div>` : ''}${l.pend ? `<div class="sub">+ ${v(l.pend)} na putu</div>` : ''}</td>
+        <td class="c" data-l="Aparat${l.pb ? ' (test)' : ''}">${l.i.stockAt && c.subtract && l.i.stockDev != null ? v(l.i.stockDev) : '<span class="muted">—</span>'}</td>
+        <td class="c" data-l="Magacin (${esc(l.i.unit || 'kom')})">${l.i.stockAt && c.subtract && l.i.stockStore != null ? fmtNum(l.i.stockStore) : '<span class="muted">—</span>'}</td>
+        <td class="c u-have" data-l="Ukupno${l.pb ? ' testova' : ''}">${l.i.stockAt && c.subtract ? `<b>${v(l.have)}</b>` : '<span class="muted">—</span>'}${l.i.stockAt && c.subtract ? `<div class="sub">${fmtDate(l.i.stockAt, false)}</div>` : ''}${l.pend ? `<div class="sub">+ ${v(l.pend)} na putu</div>` : ''}</td>
         <td class="c" data-l="Test/pak">${l.pb ? l.pb : `<input class="pi min" type="number" min="1" inputmode="numeric" placeholder="?" title="Koliko testova ima u pakovanju" onchange="popisField('${l.i.id}','perBox',this.value);render()">`}</td>
         <td class="c u-q" data-l="Naručiti">${l.packs === null ? '<span class="muted small">upiši test/pak</span>' : `<input class="pi u-qty" type="number" min="0" inputmode="numeric" value="${qty}" oninput="(state.usageQty=state.usageQty||{})['${l.i.id}']=this.value===''?0:Math.max(0,Math.round(this.value));state.usageChk['${l.i.id}']=+this.value>0;this.closest('tr').querySelector('.u-chk input').checked=+this.value>0;updUsageSum()"> <small>${esc(l.i.unit || 'kom')}</small>`}</td>
       </tr>`;
@@ -1841,7 +1877,7 @@ function usageHtml() {
       </div>
     </div>
     ${sups.length > 1 ? `<div class="hist-filter">${chips}</div>` : ''}
-    ${linked.length ? `<div class="card u-card"><table class="items u-table"><thead><tr><th></th><th>Reagens · analize iz izveštaja</th><th class="c">Treba za ${c.days} dana<br><small>testova</small></th><th class="c">Ima<br><small>testova</small></th><th class="c">Test/pak</th><th class="c">Naručiti</th></tr></thead><tbody>${body}</tbody></table></div>
+    ${linked.length ? `<div class="card u-card"><table class="items u-table"><thead><tr><th></th><th>Reagens · analize iz izveštaja</th><th class="c">Treba za ${c.days} dana<br><small>testova</small></th><th class="c">Aparat<br><small>testova</small></th><th class="c">Magacin<br><small>kutija</small></th><th class="c">Ukupno<br><small>testova</small></th><th class="c">Test/pak</th><th class="c">Naručiti</th></tr></thead><tbody>${body}</tbody></table></div>
     <div class="u-bar"><div class="grow" id="u-sum"></div>
       <label class="row small"><input type="checkbox" id="u-use" checked> upiši mesečnu potrošnju u katalog (za štampu)</label>
       <button class="btn" onclick="printUsage()">${IC.print} Štampaj</button>
@@ -1914,8 +1950,8 @@ function printUsage() {
   const ls = c.lines.filter(l => l.aids.length && (state.usageSup === 'all' || !state.usageSup || data.devices[l.i.deviceId].supplierId === state.usageSup));
   const byDev = {};
   ls.forEach(l => { const d = data.devices[l.i.deviceId]; const k = ((data.suppliers[d.supplierId] || {}).name || '') + ' · ' + d.name; (byDev[k] = byDev[k] || []).push(l); });
-  const body = Object.entries(byDev).map(([k, arr]) => `<h3>${esc(k)}</h3><table><thead><tr><th>Reagens</th><th>Analiza (period)</th><th>Treba za ${c.days} d.</th><th>Ima</th><th>Test/pak</th><th>Naručiti</th></tr></thead><tbody>
-    ${arr.sort((a, b) => byName(a.i, b.i)).map(l => `<tr><td>${esc(l.i.name)}</td><td>${v(l.cnt)}</td><td>${v(l.need)}</td><td>${l.i.stockAt && c.subtract ? v(l.have) : ''}</td><td>${l.pb || ''}</td><td><b>${l.packs === null ? '' : (q[l.i.id] != null ? q[l.i.id] : l.packs) || ''}</b></td></tr>`).join('')}</tbody></table>`).join('');
+  const body = Object.entries(byDev).map(([k, arr]) => `<h3>${esc(k)}</h3><table><thead><tr><th>Reagens</th><th>Analiza (period)</th><th>Treba za ${c.days} d.</th><th>Aparat (test)</th><th>Magacin (kut.)</th><th>Ukupno (test)</th><th>Test/pak</th><th>Naručiti</th></tr></thead><tbody>
+    ${arr.sort((a, b) => byName(a.i, b.i)).map(l => `<tr><td>${esc(l.i.name)}</td><td>${v(l.cnt)}</td><td>${v(l.need)}</td><td>${l.i.stockAt && c.subtract && l.i.stockDev != null ? v(l.i.stockDev) : ''}</td><td>${l.i.stockAt && c.subtract && l.i.stockStore != null ? fmtNum(l.i.stockStore) : ''}</td><td>${l.i.stockAt && c.subtract ? v(l.have) : ''}</td><td>${l.pb || ''}</td><td><b>${l.packs === null ? '' : (q[l.i.id] != null ? q[l.i.id] : l.packs) || ''}</b></td></tr>`).join('')}</tbody></table>`).join('');
   printHtml(`<!doctype html><html><head><meta charset="utf-8"><title>Projekcija potrošnje</title><style>
     @page{margin:10mm} body{font:9pt Arial,sans-serif;color:#000} h2{font-size:13pt;margin:0 0 2px} .m{margin:0 0 8px;color:#333}
     h3{font-size:10pt;margin:10px 0 3px} table{width:100%;border-collapse:collapse} tr{break-inside:avoid}
